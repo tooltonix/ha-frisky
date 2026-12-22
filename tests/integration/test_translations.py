@@ -87,8 +87,9 @@ def test_card_texts_exist_and_are_used() -> None:
     used |= {"stat_matches", "stat_accepted"}
     used |= {"last_7_days", "last_30_days"}
     used |= {"accepted_both", "waiting_for", "accepted_partner"}
-    used |= {"help_show_mood", "help_count_matches"}  # info button of each setting
-    used |= {"help_circle", "help_match_end", "help_withdraw"}  # info button of the result
+    used |= {"help_show_mood", "help_show_mood_both", "help_count_matches"}  # info buttons
+    used |= {"help_circle", "help_circle_half", "help_circle_full"}  # info button of the result
+    used |= {"help_match_end", "help_withdraw"}
     strings = json.loads((BASE / "strings.json").read_text(encoding="utf-8"))
     assert {f"card_{key}" for key in used} == {
         key
@@ -118,7 +119,6 @@ def test_flow_errors_are_translated_where_they_appear() -> None:
         "name_missing",
         "same_name",
         "phone_missing",
-        "mood_missing",
         "invalid_placeholder",
     }
 

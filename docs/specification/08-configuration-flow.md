@@ -25,11 +25,11 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
 
 | Menu entry | Content |
 |------------|---------|
-| **Moods** | List; add, edit (name, emoji, picture, *Always means no*, *Match with*), reorder, delete (`CFG-9`, `CFG-17`, `CFG-18`). |
+| **Moods** | One page (`CFG-17`): add, edit (name, emoji, picture, *Always means no*, *Match with*), reorder, delete (`CFG-9`, `CFG-17`, `CFG-18`). |
 | **Timing** | per partner `default_duration`, `match_hold`, duration presets, `daily_reset_time`, `clear_after_match_minutes`, `expiry_reminder_minutes`, `debounce_seconds`. |
 | **Privacy** | `reciprocal_sharing`. |
-| **Quiet hours** | Pick a partner, then up to three windows (start, end, weekdays). |
-| **Notifications** | Two pages (`CFG-19`): per partner `self_confirmation` and `dashboard_path` (`NOTIF-22`); the message per notification type. |
+| **Quiet hours** | One page (`CFG-20`): per partner up to three windows (start, end, weekdays). |
+| **Notifications** | One page (`CFG-19`): per partner `self_confirmation` and `dashboard_path` (`NOTIF-22`); the message per notification type. |
 | **Statistics** | `statistics_retention_days`, `statistics_summary` (off/weekly/monthly), summary time, *Delete statistics now*. Consent itself is per partner via the *Count our matches* select (`STAT-2`). |
 | **Names and phones** | Change display name and notify service (`CFG-11`). Changing the HA user is not allowed (re-create the entry). |
 
@@ -49,9 +49,11 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
   name (`ENT-9`).
 - **CFG-8** Every page MUST have a *Save* button that stores its changes right away and returns to the menu. There is no
   second step to save, and closing the dialog MUST NOT lose anything that was saved. The menu MUST say so.
-- **CFG-9** One page MUST show everything about a mood: name, emoji, picture, *Always means no* and *Match with*. *Match with*
+- **CFG-9** *Moods* MUST show everything about each mood: name, emoji, picture, *Always means no* and *Match with*. A match stands in
+  the lists of both moods; a change on one side is enough. *Match with*
   offers all other moods that can match and starts with **everything selected** for a new mood, so a yes matches every
-  yes until the couple changes it. *Always means no* is only offered for custom moods. `not_tonight` and `just_cuddle`
+  yes until the couple changes it. *Always means no* can only be changed
+  for custom moods; the built-in ones show it locked, on for `not_tonight` and off for the others. `not_tonight` and `just_cuddle`
   have no list and are never offered in one (`MATCH-17`). While a mood always means no, its list MUST be ignored.
 - **CFG-10** The setup MUST list phones by their device name and the name of the Home Assistant user they belong to,
   before any other notify service. Services that cannot reach one person privately (`persistent_notification`, visible
@@ -76,10 +78,14 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
   users, MUST NOT be offered. When the user changes, the phone chosen before MUST be dropped.
 - **CFG-16** Before anything is created, a summary MUST show both people. Each can be corrected from there without entering the rest
   again.
-- **CFG-17** The list of moods MUST offer *Add a new mood* and *Back to the menu* in words. Picking a mood leads to a page
-  with *Edit*, *Delete* and the way back.
-- **CFG-18** Deleting a mood MUST be a step of its own that names the mood and asks for confirmation.
-- **CFG-19** *Notifications* MUST lead to two pages: one for the switches and the page to open, one for the texts.
+- **CFG-17** Every entry of the menu MUST open exactly one page that shows all its settings at once, ready to edit: no second menu,
+  no list to pick from, nothing folded away. *Moods* has a tab for each mood, the first one open, and a tab with a plus for a new
+  one; *Save* stores all tabs. If something is refused, the tab with the problem MUST open. If the dialog of a Home Assistant
+  version is built differently, the moods stand one below the other (ADR-0012).
+- **CFG-18** Every existing mood MUST end with the switch *Delete this mood*, off at first. Saving with the switch on
+  deletes the mood without another question and ignores its other fields; the text below the switch MUST say so.
+- **CFG-19** *Notifications* MUST show the switches, the page to open and the texts on one page.
+- **CFG-20** *Quiet hours* MUST show the windows of both partners on one page.
 
 ## 3. Default settings
 

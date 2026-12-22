@@ -63,11 +63,12 @@ export function acceptedKey(view) {
   return view.partner_accepted ? "accepted_partner" : null;
 }
 
-/** The two of you, you first, and who accepted (CARD-4). */
-export const answers = (view) => [
-  { name: view.name, accepted: view.match_accepted || view.response === "accepted" },
-  { name: view.partner_name, accepted: view.match_accepted || view.partner_accepted },
-];
+/** Part of the circle that is filled: half once one of you accepted, all of it once you both did (CARD-4). */
+export function acceptedShare(view) {
+  if (view.match_accepted) return 1;
+  if (view.outcome !== "match") return 0;
+  return ((view.response === "accepted") + Boolean(view.partner_accepted)) / 2;
+}
 
 /** The picture of a mood, or its emoji when there is none or it does not load. */
 function symbol(mood) {
@@ -76,9 +77,6 @@ function symbol(mood) {
   image.addEventListener("error", () => image.replaceWith(mood.emoji ?? ""));
   return image;
 }
-
-/** First letter for the circle; also right for names that start with an emoji. */
-export const initial = (name) => [...(name ?? "").trim()][0]?.toUpperCase() ?? "?";
 
 /** Black or white, whichever is easier to read on a colour as the browser reports it (CARD-9). */
 export function readableOn(color) {
@@ -141,7 +139,8 @@ const CLOSE =
 
 const CHECK = "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
 
-const CHEVRON = "M8.59 16.58 13.17 12 8.59 7.41 10 6l6 6-6 6z";
+const PERSON =
+  "M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4";
 
 const BARS = "M3 22V8h4v14H3m7 0V2h4v20h-4m7 0v-8h4v8h-4z";
 
@@ -222,20 +221,13 @@ const STYLE = `
   .outcome { position: relative; }
   .outcome .icon { position: absolute; top: -8px; inset-inline-end: -8px; }
   .outcome .big { padding-inline-end: 28px; }
+  .times span { white-space: nowrap; }
   .outcome .ring span { font-size: 22px; }
-  .answers { flex: none; display: flex; justify-content: center; width: 72px; }
-  .answer { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px;
-    border: 2px solid var(--divider-color); border-radius: 50%; background: var(--card-background-color, #fff);
-    color: var(--secondary-text-color); font-size: 16px; font-weight: 500; }
-  .answer + .answer { margin-inline-start: -4px; }
-  .answer.yes { border-color: var(--primary-color); color: var(--primary-text-color); }
-  .answer svg { position: absolute; bottom: -7px; inset-inline-end: -5px; width: 20px; height: 20px; padding: 3px;
-    border-radius: 50%; background: var(--primary-color); fill: var(--frisky-on-primary, var(--text-primary-color, #fff)); }
+  .outcome .ring .check svg { width: 32px; height: 32px; transform: none; fill: var(--primary-color); }
   .plain-area { padding: 0; background: none; }
-  .partner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px;
-    padding: 8px 12px; border: 0; border-radius: 16px; background: var(--frisky-area); text-align: start; }
-  .partner span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .partner svg { flex: none; width: 24px; height: 24px; fill: var(--secondary-text-color); }
+  .own { position: relative; }
+  .own .partner { position: absolute; top: 4px; inset-inline-end: 4px; }
+  .own .mood:not(:only-child) .big { padding-inline-end: 28px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .buttons button { flex: 1 1 120px; }
   .action { min-height: 48px; padding: 8px 16px; border: 1px solid var(--divider-color); border-radius: 24px;
@@ -251,7 +243,6 @@ const STYLE = `
   .result .buttons:has(.plain) { margin-top: 4px; }
   .settings { margin-top: 24px; }
   .setting { display: flex; align-items: center; min-height: 48px; }
-  .hint { margin: -4px 0 8px; }
   .setting label { padding: 12px 0; cursor: pointer; }
   input[role=switch] { appearance: none; flex: none; position: relative; width: 44px; height: 24px; margin: 0 0 0 auto;
     border-radius: 12px; background: var(--disabled-color, #888); cursor: pointer; transition: background .15s; }
@@ -501,21 +492,13 @@ export class FriskyCard extends Base {
     );
     if (this._denied) return [header, h("div", { class: "small" }, this._t("only_partners"))];
     if (!this._view) return [header, h("div", { class: "small" }, this._t("loading"))];
-    return [header, this._moodButton(), this._partnerButton(), this._result(), ...this._settings()].filter(Boolean);
+    return [header, h("div", { class: "own" }, this._moodButton(), this._partnerButton()), this._result(), ...this._settings()];
   }
 
   /** Opens the partner's mood; only there while both show theirs (CARD-10). */
   _partnerButton() {
     const shared = this._view.partner_mood;
-    return (
-      shared &&
-      h(
-        "button",
-        { class: "partner", type: "button", "data-key": "partner", "aria-haspopup": "dialog", onclick: () => this._openPartnerMood() },
-        h("span", {}, this._t("partner_mood", { name: shared.name })),
-        icon(CHEVRON),
-      )
-    );
+    return shared && iconButton("partner", PERSON, this._t("partner_mood", { name: shared.name }), () => this._openPartnerMood());
   }
 
   _openPartnerMood() {
@@ -587,24 +570,30 @@ export class FriskyCard extends Base {
       h(
         "div",
         { class: "outcome" },
-        view.outcome === "match"
-          ? h("span", { class: "answers", "aria-hidden": "true" }, ...answers(view).map(({ name, accepted }) =>
-              h("span", { class: accepted ? "answer yes" : "answer" }, initial(name), accepted && icon(CHECK))))
-          : h("span", { class: "ring" }, ring(0), h("span", { "aria-hidden": "true" }, "?")),
+        h("span", { class: "ring" }, ring(acceptedShare(view)), view.outcome === "match"
+          ? h("span", { class: "check", "aria-hidden": "true" }, icon(CHECK))
+          : h("span", { "aria-hidden": "true" }, "?")),
         h(
           "div",
           { class: "texts" },
           h("div", { class: "big" }, this._t(resultKey(view))),
-          view.outcome === "match" && h("div", { class: "small" }, this._t("since", { time: this._time(view.outcome_since) })),
-          view.match_until && h("div", { class: "small" }, this._t("match_until", { time: this._time(view.match_until) })),
+          view.outcome === "match" && h("div", { class: "small times" }, ...this._matchTimes(view)),
           acceptedKey(view) && h("div", { class: "small" }, ...this._acceptedBy(view)),
         ),
         iconButton("info-circle", INFO, `${this._t(resultKey(view))}: ${this._t("help")}`, () =>
-          this._explain(this._t("help"), ["help_circle", "help_match_end", "help_withdraw"]),
+          this._explain(this._t("help"), ["help_circle", "help_circle_half", "help_circle_full", "help_match_end", "help_withdraw"]),
         ),
       ),
       actions.length > 0 && h("div", { class: "buttons" }, ...actions),
     );
+  }
+
+  /** Beginning and end of the match in one line; breaks only between the two (CARD-4). */
+  _matchTimes(view) {
+    const since = this._t("since", { time: this._time(view.outcome_since) });
+    if (!view.match_until) return [since];
+    const until = this._t("match_until", { time: this._time(view.match_until) });
+    return [h("span", {}, `${since} ·`), " ", h("span", {}, until)];
   }
 
   /** Who accepted, with the partner's name in bold wherever the language puts it. */
@@ -614,7 +603,7 @@ export class FriskyCard extends Base {
   }
 
   _settings() {
-    const toggle = (key) => {
+    const toggle = (key, more = []) => {
       const input = h("input", {
         type: "checkbox",
         role: "switch",
@@ -631,17 +620,16 @@ export class FriskyCard extends Base {
         "div",
         { class: "setting" },
         h("label", { for: key }, this._t(key)),
-        iconButton(`info-${key}`, INFO, label, () => this._explain(this._t(key), [`help_${key}`])),
+        iconButton(`info-${key}`, INFO, label, () => this._explain(this._t(key), [`help_${key}`, ...more])),
         input,
       );
     };
-    const hint = [this._t("visible_hint"), this._view.show_mood_needs_both && this._t("visible_hint_both")];
+    const both = this._view.show_mood_needs_both ? ["help_show_mood_both"] : [];
     return [
       h(
         "div",
         { class: "settings" },
-        toggle("show_mood"),
-        h("div", { class: "small hint" }, hint.filter(Boolean).join(" ")),
+        toggle("show_mood", both),
         toggle("count_matches"),
       ),
     ];

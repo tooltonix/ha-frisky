@@ -16,14 +16,14 @@ signed in, so both partners can use the same dashboard.
   With one, the dialog MUST say until when it runs and preselect no duration; without a new choice the end stays (`LIFE-21`).
   Nothing MUST be sent before *Done* or *End mood*; closing with the X sends nothing. No swipe gestures.
 - **CARD-4** The result stands in an area like the mood. It is either *No match yet*, with a question mark in a circle, or a
-  match, with a circle for each of the two: the first letter of the name, and a check mark once this person has accepted. Below a match:
-  when it began (`MATCH-20`), how long it lasts (`LIFE-20`) and, on a line of its own, *Waiting for* the partner by name, that the
+  match, with a check mark in a circle: grey while nobody has accepted, half filled once one of the two has, full once both have. Below a match:
+  when it began (`MATCH-20`), how long it lasts (`LIFE-20`), both in one line, and, on a line of its own, *Waiting for* the partner by name, that the
   partner accepted, or that both did (`MATCH-16`). While the viewer can answer, *Accept*, clearly the main button, and *Decline* are
   below it (`can_respond`); after an acceptance a small *Take back* (`MATCH-19`). *No match yet* MUST NOT say why. An info
-  button in the area explains the circles, the end and taking back.
-- **CARD-5** *Visible to everyone* and *Count our matches* are below the result, set off by space, without a heading. Below the
-  first one, the card MUST always say that every user of this Home Assistant sees the mood then, even without a match.
-  Each has its own info button that explains only this setting. Statistics (`STAT-19`) open
+  button in the area explains the circle, the end and taking back.
+- **CARD-5** *Visible to everyone* and *Count our matches* are below the result, set off by space, without a heading.
+  Each has its own info button that explains only this setting. The one of *Visible to everyone* MUST say that every user of this
+  Home Assistant sees the mood then, even without a match, and when both have to switch it on. Statistics (`STAT-19`) open
   in a dialog from a button with three bars at the top right. While not both partners count matches, the dialog says
   how to turn it on.
 - **CARD-6** All texts MUST come from the translation files (section `common`, `I18N-2`). Exception: name and description
@@ -35,9 +35,9 @@ signed in, so both partners can use the same dashboard.
 - **CARD-9** Everything MUST be usable at a width of 320 px without scrolling sideways, by keyboard, and in light and dark
   themes (theme variables only). Text on the main colour MUST be black or white, whichever reads better. A button that cannot be
   used yet MUST look clearly different.
-- **CARD-10** While both show their mood (`PRIV-10`), a row *Mood: name* below the own mood opens the other
-  partner's mood in a dialog: name, symbol, time left as a ring, and when it ends, or that none is set. Otherwise the
-  row MUST NOT be there, and an open dialog MUST close. Nothing says who switched it off.
+- **CARD-10** While both show their mood (`PRIV-10`), a person symbol at the top right of the own mood, labelled
+  *Mood: name*, opens the other partner's mood in a dialog: name, symbol, time left as a ring, and when it ends, or that none is set. Otherwise the
+  symbol MUST NOT be there, and an open dialog MUST close. Nothing says who switched it off.
 - **CARD-11** Dialogs open at the top of the screen, with the title on the left and an X on the right.
 - **CARD-12** Ending the mood or picking another one while the card shows a match MUST first ask: *This also ends your match.* Without a
   match, nothing is asked.

@@ -82,96 +82,334 @@
       },
       "moods": {
         "title": "Moods",
-        "description": "Pick a mood to change or delete it, or add a new one.",
-        "data": {
-          "mood": "Mood"
-        },
-        "data_description": {
-          "mood": "Nothing changes until you save on the next page."
-        }
-      },
-      "mood_edit": {
-        "title": "Mood",
-        "data": {
-          "name": "Name",
-          "emoji": "Emoji",
-          "image": "Picture",
-          "blocks_all": "Always means no",
-          "matches_with": "Match with"
-        },
-        "data_description": {
-          "name": "Shown in the mood list on the dashboard. Example: Movie night.",
-          "emoji": "Optional, shown before the name. Example: 🎬",
-          "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
-          "blocks_all": "On: this mood never leads to a match, whatever the other person picks. The list below then does not count.",
-          "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please."
+        "sections": {
+          "mood_1": {
+            "name": "{mood_1}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_2": {
+            "name": "{mood_2}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_3": {
+            "name": "{mood_3}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_4": {
+            "name": "{mood_4}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_5": {
+            "name": "{mood_5}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_6": {
+            "name": "{mood_6}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_7": {
+            "name": "{mood_7}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_8": {
+            "name": "{mood_8}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_9": {
+            "name": "{mood_9}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_10": {
+            "name": "{mood_10}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_11": {
+            "name": "{mood_11}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "mood_12": {
+            "name": "{mood_12}",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with",
+              "delete": "Delete this mood"
+            },
+            "data_description": {
+              "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: there is never a match with this mood. Fixed for the built-in moods.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
+              "delete": "Removes the mood from the list. If it is active right now, it ends without a message. It is deleted when you save, without asking again."
+            }
+          },
+          "new_mood": {
+            "name": "New mood",
+            "data": {
+              "name": "Name",
+              "emoji": "Emoji",
+              "image": "Picture",
+              "blocks_all": "Always means no",
+              "matches_with": "Match with"
+            },
+            "data_description": {
+              "name": "Leave this empty if you do not want to add a mood. Example: Movie night.",
+              "emoji": "Optional, shown before the name. Example: 🎬",
+              "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
+              "blocks_all": "On: this mood never leads to a match, whatever the other person picks. The list below then does not count.",
+              "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please."
+            }
+          }
         },
         "submit": "Save"
       },
       "quiet_hours": {
         "title": "Quiet hours",
-        "description": "Messages wait until the end of the quiet hours – and only arrive if they are still true.",
-        "menu_options": {
-          "quiet_hours_partner_a": "{partner_a}",
-          "quiet_hours_partner_b": "{partner_b}"
-        }
-      },
-      "quiet_hours_partner_a": {
-        "title": "Quiet hours – {partner}",
         "description": "No messages during these times. Example: night from 22:00 to 07:00. A message from 23:00 then arrives at 07:00, but only if it is still true. Up to three windows.",
-        "data": {
-          "window_1_enabled": "Window 1 active",
-          "window_1_start": "Window 1: from",
-          "window_1_end": "Window 1: until",
-          "window_1_weekdays": "Window 1: on these days (start day)",
-          "window_2_enabled": "Window 2 active",
-          "window_2_start": "Window 2: from",
-          "window_2_end": "Window 2: until",
-          "window_2_weekdays": "Window 2: on these days (start day)",
-          "window_3_enabled": "Window 3 active",
-          "window_3_start": "Window 3: from",
-          "window_3_end": "Window 3: until",
-          "window_3_weekdays": "Window 3: on these days (start day)"
-        },
-        "data_description": {
-          "window_1_enabled": "Only windows that are switched on count.",
-          "window_1_start": "From this time on, messages wait. Example: 22:00.",
-          "window_1_end": "Waiting messages arrive at this time. It may be on the next day. Example: 07:00.",
-          "window_1_weekdays": "The day the window starts. Example: Friday 22:00 to 07:00 ends on Saturday morning."
-        },
-        "submit": "Save"
-      },
-      "quiet_hours_partner_b": {
-        "title": "Quiet hours – {partner}",
-        "description": "No messages during these times. Example: night from 22:00 to 07:00. A message from 23:00 then arrives at 07:00, but only if it is still true. Up to three windows.",
-        "data": {
-          "window_1_enabled": "Window 1 active",
-          "window_1_start": "Window 1: from",
-          "window_1_end": "Window 1: until",
-          "window_1_weekdays": "Window 1: on these days (start day)",
-          "window_2_enabled": "Window 2 active",
-          "window_2_start": "Window 2: from",
-          "window_2_end": "Window 2: until",
-          "window_2_weekdays": "Window 2: on these days (start day)",
-          "window_3_enabled": "Window 3 active",
-          "window_3_start": "Window 3: from",
-          "window_3_end": "Window 3: until",
-          "window_3_weekdays": "Window 3: on these days (start day)"
-        },
-        "data_description": {
-          "window_1_enabled": "Only windows that are switched on count.",
-          "window_1_start": "From this time on, messages wait. Example: 22:00.",
-          "window_1_end": "Waiting messages arrive at this time. It may be on the next day. Example: 07:00.",
-          "window_1_weekdays": "The day the window starts. Example: Friday 22:00 to 07:00 ends on Saturday morning."
+        "sections": {
+          "partner_a": {
+            "name": "{partner_a}",
+            "data": {
+              "window_1_enabled": "Window 1 active",
+              "window_1_start": "Window 1: from",
+              "window_1_end": "Window 1: until",
+              "window_1_weekdays": "Window 1: on these days (start day)",
+              "window_2_enabled": "Window 2 active",
+              "window_2_start": "Window 2: from",
+              "window_2_end": "Window 2: until",
+              "window_2_weekdays": "Window 2: on these days (start day)",
+              "window_3_enabled": "Window 3 active",
+              "window_3_start": "Window 3: from",
+              "window_3_end": "Window 3: until",
+              "window_3_weekdays": "Window 3: on these days (start day)"
+            },
+            "data_description": {
+              "window_1_enabled": "Only windows that are switched on count.",
+              "window_1_start": "From this time on, messages wait. Example: 22:00.",
+              "window_1_end": "Waiting messages arrive at this time. It may be on the next day. Example: 07:00.",
+              "window_1_weekdays": "The day the window starts. Example: Friday 22:00 to 07:00 ends on Saturday morning."
+            }
+          },
+          "partner_b": {
+            "name": "{partner_b}",
+            "data": {
+              "window_1_enabled": "Window 1 active",
+              "window_1_start": "Window 1: from",
+              "window_1_end": "Window 1: until",
+              "window_1_weekdays": "Window 1: on these days (start day)",
+              "window_2_enabled": "Window 2 active",
+              "window_2_start": "Window 2: from",
+              "window_2_end": "Window 2: until",
+              "window_2_weekdays": "Window 2: on these days (start day)",
+              "window_3_enabled": "Window 3 active",
+              "window_3_start": "Window 3: from",
+              "window_3_end": "Window 3: until",
+              "window_3_weekdays": "Window 3: on these days (start day)"
+            }
+          }
         },
         "submit": "Save"
       },
       "notifications": {
         "title": "Notifications",
-        "menu_options": {
-          "notification_settings": "Switches and page",
-          "notification_messages": "Texts of the messages"
-        }
+        "description": "Keep texts discreet: they can appear on a locked screen.",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a}: confirm my mood to me",
+          "partner_b_self_confirmation": "{partner_b}: confirm my mood to me",
+          "dashboard_path": "Page to open",
+          "message_accept_pending": "Accepted, waiting for partner",
+          "message_match": "Match",
+          "message_match_accepted": "Match confirmed",
+          "message_match_declined": "Match declined",
+          "message_match_ended": "Match over",
+          "message_expiry_reminder": "Expires soon",
+          "message_self_confirmation": "Confirmation to yourself",
+          "message_summary_weekly": "Weekly summary",
+          "message_summary_monthly": "Monthly summary"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
+          "partner_b_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
+          "dashboard_path": "The dashboard page that opens when you tap a notification, e.g. /dashboard-us/mood. Open the page with the card in your browser and copy the part of the address after the host name. Empty: Home Assistant opens as usual.",
+          "message_accept_pending": "Sent to you after you accepted, while the other person has not answered yet.",
+          "message_match": "Sent to both of you when your moods match.",
+          "message_match_accepted": "Sent to both of you when both have accepted.",
+          "message_match_declined": "Sent to the other person when one of you declines. No reason is given.",
+          "message_match_ended": "Sent to both of you when a match is over because one of you changed their mood. It does not say who. If the match simply runs out, there is no message.",
+          "message_expiry_reminder": "Sent to you shortly before your mood ends, with an “Extend” button.",
+          "message_self_confirmation": "Only sent if the confirmation is on. {time} becomes the end time, e.g. 21:30.",
+          "message_summary_weekly": "Only sent if the weekly summary is on under Statistics. {matches} becomes for example “3 matches”, {count} only the number.",
+          "message_summary_monthly": "Only sent if the monthly summary is on under Statistics. {matches} becomes for example “3 matches”, {count} only the number."
+        },
+        "submit": "Save"
       },
       "statistics": {
         "title": "Statistics",
@@ -231,61 +469,6 @@
           "partner_b_notify_service": "Pick this person's own phone, not a watch or tablet. Example: after buying a new phone, choose it here."
         },
         "submit": "Save"
-      },
-      "mood": {
-        "title": "Change or delete",
-        "description": "{mood}",
-        "menu_options": {
-          "mood_edit": "Edit",
-          "mood_delete": "Delete this mood",
-          "moods": "Back to all moods"
-        }
-      },
-      "mood_delete": {
-        "title": "Delete this mood",
-        "description": "Really delete “{mood}”?\n\nRemoves the mood from the list. If it is active right now, it ends without a message.",
-        "submit": "Delete"
-      },
-      "notification_settings": {
-        "title": "Switches and page",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a}: confirm my mood to me",
-          "partner_b_self_confirmation": "{partner_b}: confirm my mood to me",
-          "dashboard_path": "Page to open"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
-          "partner_b_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
-          "dashboard_path": "The dashboard page that opens when you tap a notification, e.g. /dashboard-us/mood. Open the page with the card in your browser and copy the part of the address after the host name. Empty: Home Assistant opens as usual."
-        },
-        "submit": "Save"
-      },
-      "notification_messages": {
-        "title": "Texts of the messages",
-        "description": "Keep texts discreet: they can appear on a locked screen.",
-        "data": {
-          "message_accept_pending": "Accepted, waiting for partner",
-          "message_match": "Match",
-          "message_match_accepted": "Match confirmed",
-          "message_match_declined": "Match declined",
-          "message_match_ended": "Match over",
-          "message_expiry_reminder": "Expires soon",
-          "message_self_confirmation": "Confirmation to yourself",
-          "message_summary_weekly": "Weekly summary",
-          "message_summary_monthly": "Monthly summary"
-        },
-        "data_description": {
-          "message_accept_pending": "Sent to you after you accepted, while the other person has not answered yet.",
-          "message_match": "Sent to both of you when your moods match.",
-          "message_match_accepted": "Sent to both of you when both have accepted.",
-          "message_match_declined": "Sent to the other person when one of you declines. No reason is given.",
-          "message_match_ended": "Sent to both of you when a match is over because one of you changed their mood. It does not say who. If the match simply runs out, there is no message.",
-          "message_expiry_reminder": "Sent to you shortly before your mood ends, with an “Extend” button.",
-          "message_self_confirmation": "Only sent if the confirmation is on under “Switches and page”. {time} becomes the end time, e.g. 21:30.",
-          "message_summary_weekly": "Only sent if the weekly summary is on under Statistics. {matches} becomes for example “3 matches”, {count} only the number.",
-          "message_summary_monthly": "Only sent if the monthly summary is on under Statistics. {matches} becomes for example “3 matches”, {count} only the number."
-        },
-        "submit": "Save"
       }
     },
     "error": {
@@ -297,7 +480,6 @@
       "name_missing": "Enter a name.",
       "same_name": "Both people need different names.",
       "phone_missing": "Pick a phone.",
-      "mood_missing": "Pick one of the entries.",
       "invalid_placeholder": "Check the curly braces: only the placeholders named below work here."
     }
   },
@@ -324,12 +506,6 @@
       "options": {
         "accept": "Accept",
         "decline": "Decline"
-      }
-    },
-    "mood_choice": {
-      "options": {
-        "add-mood": "Add a new mood",
-        "back-to-menu": "Back to the menu"
       }
     }
   },
@@ -558,15 +734,16 @@
     "card_help_mood": "Mood: Only you see your mood here. Tap it to change it. Nothing is sent until you tap “Done”.",
     "card_help_duration": "How long: Your mood ends by itself after this time. Example: 15 minutes, set at 9:00 pm, ends at 9:15 pm. The ring shows how much time is left.",
     "card_help_result": "Result: “Match” means your moods fit together. “No match yet” means they do not, or one of you has not chosen anything. You are not told which. The result comes about one minute after the last change, so you can still change your mind.",
-    "card_help_circle": "The two circles are the two of you. A check mark means: this person has accepted.",
+    "card_help_circle": "The circle shows who has accepted a match. Grey: nobody has yet, or there is no match.",
+    "card_help_circle_half": "Half: one of you has accepted. Below it says who.",
+    "card_help_circle_full": "Full: you both accepted. It's a date.",
     "card_help_show_mood": "Off means nobody else sees your mood. On means everybody who can use this Home Assistant may see it, even without a match. Once it is visible, the other person can open it from their card.",
     "card_help_count_matches": "Counts how often you matched, never your moods. It only works if both of you turn it on.",
     "options_help_setup": "Here you say who the two of you are. Each person needs their own Home Assistant user and their own phone.\n\nExample: Alex, user \"Alex\", phone \"Blue phone (Alex)\". You can change name and phone later, but not the user.",
     "options_help_init": "Everything can be set up here. You do not have to change anything, Frisky works as it is.\n\nMoods: rename them or add your own. Quiet hours: when nothing should disturb you. Notifications: change the texts. Statistics: how long matches are kept. Advanced: times and visibility. Names and phones: for example after getting a new phone.",
-    "options_help_moods": "Tap a mood to change or delete it, or “Add a new mood” for your own.\n\nExample: \"Movie night\" 🎬. You need at least two moods.",
-    "options_help_mood_edit": "\"Matches with\" decides what this mood goes with. Example: \"Movie night\" only goes with \"Yes please\". If the other person picks \"Surprise me\", there is no match. The other mood is changed to fit by itself.\n\nIf you both pick the same mood, it always matches. \"Always means no\" never gives a match. \"Cuddle\" only ever matches \"Cuddle\", so it has no list.",
+    "options_help_moods": "\"Matches with\" decides what this mood goes with. Example: \"Movie night\" only goes with \"Yes please\". If the other person picks \"Surprise me\", there is no match. The other mood is changed to fit by itself.\n\nIf you both pick the same mood, it always matches. \"Always means no\" never gives a match. \"Cuddle\" only ever matches \"Cuddle\", so it has no list.\n\nDelete this mood: The mood disappears from the list for both of you. This cannot be undone, but you can add it again.\n\nExample: you no longer need “Movie night”. You need to keep at least two moods.",
     "options_help_quiet_hours": "During quiet hours no message reaches the phone. It waits and arrives afterwards, but only if it is still true.\n\nExample: quiet from 22:00 to 07:00. A match at 23:00 is over by 07:00, so the phone stays silent. Each person has their own quiet hours.",
-    "options_help_notifications": "Two pages: one for the switches and the page a message opens, one for the texts.\n\nExample: to change “It's a match 🔥”, open the texts.",
+    "options_help_notifications": "The confirmation tells you that your own mood is set. The page is what opens when you tap a message.\n\nExample: /dashboard-us/mood opens the page with your card.\n\nHere you change the texts of the messages. An empty field gets the standard text back.\n\nExample: \"It's a match 🔥\" becomes \"Have a look at the app\". Keep in mind that the text may show on the lock screen.",
     "options_help_statistics": "Frisky counts how often you had a match, never your moods. This only works while you both switch on \"Count our matches\" on the card.\n\nExample of a summary: \"This week: 2 matches 🔥\".",
     "options_help_advanced": "These values suit most people, you can simply leave them.\n\nExample: a mood lasts 15 minutes. If you want more time, enter 60 here. After a change Frisky waits a moment, so that a slip does not send a message.",
     "options_help_partners": "Here you change names and phones, for example after getting a new phone. Everything else stays as it is.\n\nThe Home Assistant user cannot be changed. For that you need to set up Frisky again.",
@@ -575,8 +752,7 @@
     "card_waiting_for": "Waiting for {name}",
     "card_withdraw": "Take back",
     "card_partner_mood": "Mood: {name}",
-    "card_visible_hint": "Everybody who uses this Home Assistant then sees your mood, even without a match.",
-    "card_visible_hint_both": "This starts once you have both switched it on.",
+    "card_help_show_mood_both": "This starts once you have both switched it on.",
     "card_runs_until": "Runs until {time}. Only pick a time if you want to change that.",
     "card_ends_match": "This also ends your match.",
     "card_change_anyway": "Change anyway",
@@ -587,10 +763,6 @@
     "card_stat_note": "Only matches that began while you both had counting switched on.",
     "card_help_match_end": "A match ends together with the first of your two moods. Example: yours runs until 17:22, the other one until 17:52, so the match lasts until 17:22. A new match keeps both moods going for a while longer.",
     "card_help_withdraw": "You can take back your yes until the other person has answered. The match stays, and you can answer again. There is no message about it, but the check mark disappears on the other card.",
-    "not_a_known_phone": "{name} – not recognised as a phone",
-    "options_help_notification_messages": "Here you change the texts of the messages. An empty field gets the standard text back.\n\nExample: \"It's a match 🔥\" becomes \"Have a look at the app\". Keep in mind that the text may show on the lock screen.",
-    "options_help_mood": "Tap a mood to change or delete it, or “Add a new mood” for your own.\n\nExample: \"Movie night\" 🎬. You need at least two moods.",
-    "options_help_notification_settings": "The confirmation tells you that your own mood is set. The page is what opens when you tap a message.\n\nExample: /dashboard-us/mood opens the page with your card.",
-    "options_help_mood_delete": "The mood disappears from the list for both of you. This cannot be undone, but you can add it again.\n\nExample: you no longer need “Movie night”. You need to keep at least two moods."
+    "not_a_known_phone": "{name} – not recognised as a phone"
   }
 }

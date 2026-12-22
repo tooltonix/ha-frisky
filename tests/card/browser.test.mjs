@@ -202,9 +202,13 @@ test("SC-93 asks before a match ends", { skip }, async () => {
 });
 
 test("SC-94 accepted: who is missing, and the way back", { skip }, async () => {
+  const filled = `$(".result .ring .left").getAttribute("stroke-dasharray")`;
   await open("view=waiting");
-  assert.match(await run(`$(".result").textContent`), /^AS.*since .*lasts until .*Waiting for Sam.*Take back$/);
-  assert.deepEqual(await run(`$$(".answer").map((el) => el.classList.contains("yes"))`), [true, false]);
+  assert.match(await run(`$(".result").textContent`), /^Match accepted.*since .*lasts until .*Waiting for Sam.*Take back$/);
+  assert.equal(await run(filled), "50 100", "half: one of you");
+  assert.equal(await run(`$$(".result .check svg").length`), 1);
+  const [since, until] = await run(`$$(".times span").map((el) => el.getBoundingClientRect().top)`);
+  assert.equal(since, until, "beginning and end in one line");
   await shot("waiting");
   await run(`$("[data-key=withdraw]").click()`);
   assert.deepEqual(await run("sent"), [{ type: "frisky/own_action", action: "withdraw" }]);
@@ -213,7 +217,7 @@ test("SC-94 accepted: who is missing, and the way back", { skip }, async () => {
   await shot("asked-dark");
   await open("view=accepted&dark");
   assert.match(await run(`$(".result").textContent`), /accepted by both of you$/);
-  assert.equal(await run(`$$(".answer.yes").length`), 2);
+  assert.equal(await run(filled), "100 100", "full: both of you");
   await shot("accepted-dark");
   await open("view=accepted");
   await shot("accepted");
@@ -262,6 +266,9 @@ test("a refused command keeps the dialog open", { skip }, async () => {
 test("SC-83 result, buttons and settings", { skip }, async () => {
   await open("view=shared");
   await shot("shared");
+  const [person, area] = await run(`["[data-key=partner]", ".own .mood"].map((key) => $(key).getBoundingClientRect().toJSON())`);
+  assert.ok(person.top >= area.top && person.right <= area.right && area.right - person.right < 12, "top right in the mood");
+  assert.equal(await run(`$("[data-key=partner]").getAttribute("aria-label")`), "Mood: Sam");
   await run(`$("[data-key=partner]").click()`);
   await shot("partner");
   assert.match(await run(`$("dialog").textContent`), /^Mood: Sam🔥Yes pleaseuntil /);
@@ -303,9 +310,9 @@ test("SC-83 result, buttons and settings", { skip }, async () => {
 
 test("SC-83 every setting explains itself", { skip }, async () => {
   await open("view=empty");
-  assert.match(await run(`$(".settings").textContent`), /even without a match.*once you have both/);
+  assert.equal(await run(`$(".settings").textContent`), "Visible to everyoneCount our matches", "explained only behind the info button");
   await shot("settings");
-  for (const [key, text] of [["show_mood", /^Visible to everyone.*nobody else sees/], ["count_matches", /^Count our matches.*never your moods/], ["circle", /^What does this mean.*A check mark means.*first of your two moods/]]) {
+  for (const [key, text] of [["show_mood", /^Visible to everyone.*nobody else sees.*even without a match.*once you have both/], ["count_matches", /^Count our matches.*never your moods/], ["circle", /^What does this mean.*Grey: nobody has yet.*Half: one of you.*Full: you both.*first of your two moods/]]) {
     await run(`$(".info-${key}").click()`);
     assert.match(await run(`$("dialog").textContent`), text);
     await run(`$("dialog").close()`);

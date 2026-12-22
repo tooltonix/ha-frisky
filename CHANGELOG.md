@@ -5,10 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.1.4] – 2026-12-22
+
+### Changed
+
+- The match shows one circle with a check mark again instead of two initials: grey, half filled once one of you has accepted,
+  full once you both have (CARD-4).
+- The other one's mood opens from a person symbol at the top right of your own mood again, instead of a row of its own (CARD-10).
+- What *Visible to everyone* means is explained behind its info button only, no longer below the switch (CARD-5).
+- Beginning and end of a match stand in one line (CARD-4).
+- Settings: every entry of the menu opens one page with everything on it. No more second menus for *Moods*, *Quiet hours* and
+  *Notifications*. The moods are tabs, with a plus for a new one; deleting a mood is a switch (CFG-17 to CFG-20).
+
 ### Documentation
 
-- README: a third screenshot and a short guide for a mood with its own picture.
-- README: the first screenshot shows a match that both have accepted.
+- README: four screenshots taken in Home Assistant itself, and a short guide for a mood with its own picture.
 
 ## [0.1.3] – 2026-12-22
 
@@ -86,7 +97,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Only the two partners can change anything; moods stay hidden unless their owner shares them (PRIV-*).
 - Supports Home Assistant 2025.4 and newer (ADR-0008).
 
-[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/tooltonix/ha-frisky/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/tooltonix/ha-frisky/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/tooltonix/ha-frisky/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/tooltonix/ha-frisky/compare/v0.1.0...v0.1.1

@@ -82,96 +82,334 @@
       },
       "moods": {
         "title": "Estados",
-        "description": "Elige un estado para cambiarlo o borrarlo, o añade uno nuevo.",
-        "data": {
-          "mood": "Estado"
-        },
-        "data_description": {
-          "mood": "Nada cambia hasta que guardes en la página siguiente."
-        }
-      },
-      "mood_edit": {
-        "title": "Estado",
-        "data": {
-          "name": "Nombre",
-          "emoji": "Emoji",
-          "image": "Imagen",
-          "blocks_all": "Siempre significa no",
-          "matches_with": "Coincide con"
-        },
-        "data_description": {
-          "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
-          "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
-          "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
-          "blocks_all": "Activado: con este estado nunca hay coincidencia, elija lo que elija la otra persona. La lista de abajo no cuenta entonces.",
-          "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor."
+        "sections": {
+          "mood_1": {
+            "name": "{mood_1}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_2": {
+            "name": "{mood_2}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_3": {
+            "name": "{mood_3}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_4": {
+            "name": "{mood_4}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_5": {
+            "name": "{mood_5}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_6": {
+            "name": "{mood_6}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_7": {
+            "name": "{mood_7}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_8": {
+            "name": "{mood_8}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_9": {
+            "name": "{mood_9}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_10": {
+            "name": "{mood_10}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_11": {
+            "name": "{mood_11}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "mood_12": {
+            "name": "{mood_12}",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con",
+              "delete": "Borrar este estado"
+            },
+            "data_description": {
+              "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia. Fijo en los estados integrados.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
+              "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje. Se borra al guardar, sin volver a preguntar."
+            }
+          },
+          "new_mood": {
+            "name": "Estado nuevo",
+            "data": {
+              "name": "Nombre",
+              "emoji": "Emoji",
+              "image": "Imagen",
+              "blocks_all": "Siempre significa no",
+              "matches_with": "Coincide con"
+            },
+            "data_description": {
+              "name": "Déjalo vacío si no quieres añadir un estado. Ejemplo: Noche de cine.",
+              "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+              "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
+              "blocks_all": "Activado: con este estado nunca hay coincidencia, elija lo que elija la otra persona. La lista de abajo no cuenta entonces.",
+              "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor."
+            }
+          }
         },
         "submit": "Guardar"
       },
       "quiet_hours": {
         "title": "Horas de silencio",
-        "description": "Los mensajes esperan al final de las horas de silencio y solo llegan si siguen siendo ciertos.",
-        "menu_options": {
-          "quiet_hours_partner_a": "{partner_a}",
-          "quiet_hours_partner_b": "{partner_b}"
-        }
-      },
-      "quiet_hours_partner_a": {
-        "title": "Horas de silencio – {partner}",
         "description": "No llegan mensajes en estas horas. Ejemplo: noche de 22:00 a 07:00. Un mensaje de las 23:00 llega entonces a las 07:00, pero solo si sigue siendo válido. Hasta tres franjas.",
-        "data": {
-          "window_1_enabled": "Franja 1 activa",
-          "window_1_start": "Franja 1: desde",
-          "window_1_end": "Franja 1: hasta",
-          "window_1_weekdays": "Franja 1: estos días (día de inicio)",
-          "window_2_enabled": "Franja 2 activa",
-          "window_2_start": "Franja 2: desde",
-          "window_2_end": "Franja 2: hasta",
-          "window_2_weekdays": "Franja 2: estos días (día de inicio)",
-          "window_3_enabled": "Franja 3 activa",
-          "window_3_start": "Franja 3: desde",
-          "window_3_end": "Franja 3: hasta",
-          "window_3_weekdays": "Franja 3: estos días (día de inicio)"
-        },
-        "data_description": {
-          "window_1_enabled": "Solo cuentan las franjas activadas.",
-          "window_1_start": "Desde esta hora, los mensajes esperan. Ejemplo: 22:00.",
-          "window_1_end": "A esta hora llegan los mensajes en espera. Puede ser al día siguiente. Ejemplo: 07:00.",
-          "window_1_weekdays": "Cuenta el día en que empieza la franja. Ejemplo: el viernes de 22:00 a 07:00 termina el sábado por la mañana."
-        },
-        "submit": "Guardar"
-      },
-      "quiet_hours_partner_b": {
-        "title": "Horas de silencio – {partner}",
-        "description": "No llegan mensajes en estas horas. Ejemplo: noche de 22:00 a 07:00. Un mensaje de las 23:00 llega entonces a las 07:00, pero solo si sigue siendo válido. Hasta tres franjas.",
-        "data": {
-          "window_1_enabled": "Franja 1 activa",
-          "window_1_start": "Franja 1: desde",
-          "window_1_end": "Franja 1: hasta",
-          "window_1_weekdays": "Franja 1: estos días (día de inicio)",
-          "window_2_enabled": "Franja 2 activa",
-          "window_2_start": "Franja 2: desde",
-          "window_2_end": "Franja 2: hasta",
-          "window_2_weekdays": "Franja 2: estos días (día de inicio)",
-          "window_3_enabled": "Franja 3 activa",
-          "window_3_start": "Franja 3: desde",
-          "window_3_end": "Franja 3: hasta",
-          "window_3_weekdays": "Franja 3: estos días (día de inicio)"
-        },
-        "data_description": {
-          "window_1_enabled": "Solo cuentan las franjas activadas.",
-          "window_1_start": "Desde esta hora, los mensajes esperan. Ejemplo: 22:00.",
-          "window_1_end": "A esta hora llegan los mensajes en espera. Puede ser al día siguiente. Ejemplo: 07:00.",
-          "window_1_weekdays": "Cuenta el día en que empieza la franja. Ejemplo: el viernes de 22:00 a 07:00 termina el sábado por la mañana."
+        "sections": {
+          "partner_a": {
+            "name": "{partner_a}",
+            "data": {
+              "window_1_enabled": "Franja 1 activa",
+              "window_1_start": "Franja 1: desde",
+              "window_1_end": "Franja 1: hasta",
+              "window_1_weekdays": "Franja 1: estos días (día de inicio)",
+              "window_2_enabled": "Franja 2 activa",
+              "window_2_start": "Franja 2: desde",
+              "window_2_end": "Franja 2: hasta",
+              "window_2_weekdays": "Franja 2: estos días (día de inicio)",
+              "window_3_enabled": "Franja 3 activa",
+              "window_3_start": "Franja 3: desde",
+              "window_3_end": "Franja 3: hasta",
+              "window_3_weekdays": "Franja 3: estos días (día de inicio)"
+            },
+            "data_description": {
+              "window_1_enabled": "Solo cuentan las franjas activadas.",
+              "window_1_start": "Desde esta hora, los mensajes esperan. Ejemplo: 22:00.",
+              "window_1_end": "A esta hora llegan los mensajes en espera. Puede ser al día siguiente. Ejemplo: 07:00.",
+              "window_1_weekdays": "Cuenta el día en que empieza la franja. Ejemplo: el viernes de 22:00 a 07:00 termina el sábado por la mañana."
+            }
+          },
+          "partner_b": {
+            "name": "{partner_b}",
+            "data": {
+              "window_1_enabled": "Franja 1 activa",
+              "window_1_start": "Franja 1: desde",
+              "window_1_end": "Franja 1: hasta",
+              "window_1_weekdays": "Franja 1: estos días (día de inicio)",
+              "window_2_enabled": "Franja 2 activa",
+              "window_2_start": "Franja 2: desde",
+              "window_2_end": "Franja 2: hasta",
+              "window_2_weekdays": "Franja 2: estos días (día de inicio)",
+              "window_3_enabled": "Franja 3 activa",
+              "window_3_start": "Franja 3: desde",
+              "window_3_end": "Franja 3: hasta",
+              "window_3_weekdays": "Franja 3: estos días (día de inicio)"
+            }
+          }
         },
         "submit": "Guardar"
       },
       "notifications": {
         "title": "Notificaciones",
-        "menu_options": {
-          "notification_settings": "Avisos y página",
-          "notification_messages": "Textos de los mensajes"
-        }
+        "description": "Mantén los textos discretos: pueden aparecer en la pantalla bloqueada.",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a}: confírmame mi estado de ánimo",
+          "partner_b_self_confirmation": "{partner_b}: confírmame mi estado de ánimo",
+          "dashboard_path": "Página que se abre",
+          "message_accept_pending": "Aceptado, esperando a la otra persona",
+          "message_match": "Coincidencia",
+          "message_match_accepted": "Coincidencia confirmada",
+          "message_match_declined": "Coincidencia rechazada",
+          "message_match_ended": "Coincidencia terminada",
+          "message_expiry_reminder": "Caduca pronto",
+          "message_self_confirmation": "Confirmación para ti",
+          "message_summary_weekly": "Resumen semanal",
+          "message_summary_monthly": "Resumen mensual"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Te envía una notificación breve que indica que tu estado de ánimo está activo y hasta cuándo. Es útil, porque en el panel tu propio estado de ánimo está oculto.",
+          "partner_b_self_confirmation": "Te envía una notificación breve que indica que tu estado de ánimo está activo y hasta cuándo. Es útil, porque en el panel tu propio estado de ánimo está oculto.",
+          "dashboard_path": "La página del panel que se abre al tocar una notificación, p. ej. /dashboard-us/animo. Abre en el navegador la página con la tarjeta y copia la parte de la dirección que va después del nombre del servidor. Vacío: Home Assistant se abre como siempre.",
+          "message_accept_pending": "Te llega a ti cuando has aceptado y la otra persona todavía no ha respondido.",
+          "message_match": "Os llega a los dos cuando vuestros estados coinciden.",
+          "message_match_accepted": "Os llega a los dos cuando ambos han aceptado.",
+          "message_match_declined": "Llega a la otra persona cuando alguien rechaza. No se indica el motivo.",
+          "message_match_ended": "Os llega a los dos cuando una coincidencia termina porque alguien ha cambiado su estado. No dice quién. Si la coincidencia simplemente caduca, no llega ningún mensaje.",
+          "message_expiry_reminder": "Te llega poco antes de que tu estado termine, con el botón “Prolongar”.",
+          "message_self_confirmation": "Solo se envía si la confirmación está activada. {time} se convierte en la hora, p. ej. 21:30.",
+          "message_summary_weekly": "Solo se envía si el resumen semanal está activado en Estadísticas. {matches} se convierte, p. ej., en «3 coincidencias»; {count}, solo en el número.",
+          "message_summary_monthly": "Solo se envía si el resumen mensual está activado en Estadísticas. {matches} se convierte, p. ej., en «3 coincidencias»; {count}, solo en el número."
+        },
+        "submit": "Guardar"
       },
       "statistics": {
         "title": "Estadísticas",
@@ -231,61 +469,6 @@
           "partner_b_notify_service": "Elige el móvil de esta persona, no un reloj ni una tableta. Ejemplo: tras comprar un móvil nuevo, elígelo aquí."
         },
         "submit": "Guardar"
-      },
-      "mood": {
-        "title": "Cambiar o borrar",
-        "description": "{mood}",
-        "menu_options": {
-          "mood_edit": "Editar",
-          "mood_delete": "Borrar este estado",
-          "moods": "Volver a todos los estados"
-        }
-      },
-      "mood_delete": {
-        "title": "Borrar este estado",
-        "description": "¿Borrar «{mood}» de verdad?\n\nQuita el estado de la lista. Si está activo ahora mismo, termina sin mensaje.",
-        "submit": "Borrar"
-      },
-      "notification_settings": {
-        "title": "Avisos y página",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a}: confírmame mi estado de ánimo",
-          "partner_b_self_confirmation": "{partner_b}: confírmame mi estado de ánimo",
-          "dashboard_path": "Página que se abre"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Te envía una notificación breve que indica que tu estado de ánimo está activo y hasta cuándo. Es útil, porque en el panel tu propio estado de ánimo está oculto.",
-          "partner_b_self_confirmation": "Te envía una notificación breve que indica que tu estado de ánimo está activo y hasta cuándo. Es útil, porque en el panel tu propio estado de ánimo está oculto.",
-          "dashboard_path": "La página del panel que se abre al tocar una notificación, p. ej. /dashboard-us/animo. Abre en el navegador la página con la tarjeta y copia la parte de la dirección que va después del nombre del servidor. Vacío: Home Assistant se abre como siempre."
-        },
-        "submit": "Guardar"
-      },
-      "notification_messages": {
-        "title": "Textos de los mensajes",
-        "description": "Mantén los textos discretos: pueden aparecer en la pantalla bloqueada.",
-        "data": {
-          "message_accept_pending": "Aceptado, esperando a la otra persona",
-          "message_match": "Coincidencia",
-          "message_match_accepted": "Coincidencia confirmada",
-          "message_match_declined": "Coincidencia rechazada",
-          "message_match_ended": "Coincidencia terminada",
-          "message_expiry_reminder": "Caduca pronto",
-          "message_self_confirmation": "Confirmación para ti",
-          "message_summary_weekly": "Resumen semanal",
-          "message_summary_monthly": "Resumen mensual"
-        },
-        "data_description": {
-          "message_accept_pending": "Te llega a ti cuando has aceptado y la otra persona todavía no ha respondido.",
-          "message_match": "Os llega a los dos cuando vuestros estados coinciden.",
-          "message_match_accepted": "Os llega a los dos cuando ambos han aceptado.",
-          "message_match_declined": "Llega a la otra persona cuando alguien rechaza. No se indica el motivo.",
-          "message_match_ended": "Os llega a los dos cuando una coincidencia termina porque alguien ha cambiado su estado. No dice quién. Si la coincidencia simplemente caduca, no llega ningún mensaje.",
-          "message_expiry_reminder": "Te llega poco antes de que tu estado termine, con el botón “Prolongar”.",
-          "message_self_confirmation": "Solo se envía si la confirmación está activada en «Avisos y página». {time} se convierte en la hora, p. ej. 21:30.",
-          "message_summary_weekly": "Solo se envía si el resumen semanal está activado en Estadísticas. {matches} se convierte, p. ej., en «3 coincidencias»; {count}, solo en el número.",
-          "message_summary_monthly": "Solo se envía si el resumen mensual está activado en Estadísticas. {matches} se convierte, p. ej., en «3 coincidencias»; {count}, solo en el número."
-        },
-        "submit": "Guardar"
       }
     },
     "error": {
@@ -297,7 +480,6 @@
       "name_missing": "Escribe un nombre.",
       "same_name": "Hacen falta dos nombres distintos.",
       "phone_missing": "Elige un teléfono.",
-      "mood_missing": "Elige una de las opciones.",
       "invalid_placeholder": "Revisa las llaves: aquí solo sirven los marcadores indicados debajo."
     }
   },
@@ -324,12 +506,6 @@
       "options": {
         "accept": "Aceptar",
         "decline": "Rechazar"
-      }
-    },
-    "mood_choice": {
-      "options": {
-        "add-mood": "Añadir un estado nuevo",
-        "back-to-menu": "Volver al menú"
       }
     }
   },
@@ -558,15 +734,16 @@
     "card_help_mood": "Estado de ánimo: aquí solo lo ves tú. Tócalo para cambiarlo. No se envía nada hasta que tocas «Listo».",
     "card_help_duration": "Cuánto tiempo: después, tu estado de ánimo termina solo. Ejemplo: 15 minutos, elegido a las 21:00, termina a las 21:15. El anillo muestra cuánto tiempo queda.",
     "card_help_result": "Resultado: «Coincidencia» significa que vuestros estados de ánimo encajan. «Aún sin coincidencia» significa que no encajan o que falta elegir uno. No se dice cuál de las dos cosas. El resultado llega más o menos un minuto después del último cambio, así que aún puedes cambiar de idea.",
-    "card_help_circle": "Los dos círculos sois vosotros. Una marca significa que esa persona ha aceptado.",
+    "card_help_circle": "El círculo muestra quién ha aceptado una coincidencia. Gris: todavía nadie, o no hay coincidencia.",
+    "card_help_circle_half": "Medio: una persona ha aceptado. Debajo pone quién.",
+    "card_help_circle_full": "Completo: habéis aceptado los dos. Está decidido.",
     "card_help_show_mood": "Si está desactivado, nadie más lo ve. Si está activado, puede verlo cualquiera que use este Home Assistant, incluso sin coincidencia. Cuando es visible, la otra persona puede abrirlo desde su tarjeta.",
     "card_help_count_matches": "Cuenta cuántas veces habéis coincidido, nunca vuestros estados de ánimo. Solo funciona si lo activáis los dos.",
     "options_help_setup": "Aquí indicas quiénes sois los dos. Cada persona necesita su propio usuario de Home Assistant y su propio móvil.\n\nEjemplo: Alex, usuario «Alex», móvil «Móvil azul (Alex)». El nombre y el móvil se pueden cambiar después, el usuario no.",
     "options_help_init": "Aquí se ajusta todo. No hace falta cambiar nada, Frisky funciona tal cual.\n\nEstados de ánimo: cambiar nombres o crear otros. Horas de silencio: cuándo no debe molestar nada. Notificaciones: cambiar los textos. Estadísticas: cuánto tiempo se guardan. Avanzado: tiempos y visibilidad. Nombres y móviles: por ejemplo, al estrenar móvil.",
-    "options_help_moods": "Toca un estado para cambiarlo o borrarlo, o «Añadir un estado nuevo» para crear uno propio.\n\nEjemplo: «Noche de cine» 🎬. Necesitáis al menos dos.",
-    "options_help_mood_edit": "Aquí decides con qué coincide este estado. Ejemplo: «Noche de cine» solo va con «Sí, por favor». Si la otra persona elige «Sorpréndeme», no hay coincidencia. El otro estado se ajusta solo.\n\nSi elegís los dos el mismo, siempre coincide. Un estado que siempre significa no nunca da una coincidencia. «Mimos» solo coincide con «Mimos», por eso no tiene lista.",
+    "options_help_moods": "Aquí decides con qué coincide este estado. Ejemplo: «Noche de cine» solo va con «Sí, por favor». Si la otra persona elige «Sorpréndeme», no hay coincidencia. El otro estado se ajusta solo.\n\nSi elegís los dos el mismo, siempre coincide. Un estado que siempre significa no nunca da una coincidencia. «Mimos» solo coincide con «Mimos», por eso no tiene lista.\n\nBorrar este estado: El estado desaparece de la lista para los dos. No se puede deshacer, pero podéis crearlo de nuevo.\n\nEjemplo: ya no necesitáis «Noche de cine». Deben quedar al menos dos.",
     "options_help_quiet_hours": "Durante las horas de silencio no llega ningún mensaje al móvil. Espera y llega después, pero solo si sigue siendo válido.\n\nEjemplo: silencio de 22:00 a 07:00. Una coincidencia de las 23:00 ya ha terminado a las 07:00, así que el móvil no suena. Cada persona tiene sus propias horas.",
-    "options_help_notifications": "Dos páginas: una para los ajustes y la página que abre un mensaje, otra para los textos.\n\nEjemplo: para cambiar «¡Coincidís! 🔥», abre los textos.",
+    "options_help_notifications": "La confirmación te dice que tu propio estado está activo. La página es la que se abre al tocar un mensaje.\n\nEjemplo: /dashboard-us/animo abre la página con vuestra tarjeta.\n\nAquí cambias los textos de los mensajes. Un campo vacío recupera el texto estándar.\n\nEjemplo: «¡Coincidís! 🔥» pasa a ser «Mira la app». Ten en cuenta que el texto puede verse en la pantalla de bloqueo.",
     "options_help_statistics": "Frisky cuenta cuántas veces habéis coincidido, nunca vuestros estados. Solo funciona si los dos activáis el recuento en la tarjeta.\n\nEjemplo de resumen: «Esta semana: 2 coincidencias 🔥».",
     "options_help_advanced": "Estos valores sirven para casi todo el mundo, podéis dejarlos así.\n\nEjemplo: un estado dura 15 minutos. Si queréis más tiempo, poned 60. Tras un cambio, Frisky espera un momento para que un despiste no envíe un mensaje.",
     "options_help_partners": "Aquí cambias nombres y móviles, por ejemplo al estrenar móvil. Todo lo demás se queda igual.\n\nEl usuario de Home Assistant no se puede cambiar. Para eso hay que configurar Frisky de nuevo.",
@@ -575,8 +752,7 @@
     "card_waiting_for": "Esperando a {name}",
     "card_withdraw": "Retirar",
     "card_partner_mood": "Estado de {name}",
-    "card_visible_hint": "Todas las personas que usan este Home Assistant verán tu estado, incluso sin coincidencia.",
-    "card_visible_hint_both": "Solo se aplica cuando lo activáis los dos.",
+    "card_help_show_mood_both": "Solo se aplica cuando lo activáis los dos.",
     "card_runs_until": "Termina: {time}. Toca solo si quieres cambiarlo.",
     "card_ends_match": "Esto también termina vuestra coincidencia.",
     "card_change_anyway": "Cambiar de todos modos",
@@ -587,10 +763,6 @@
     "card_stat_note": "Solo cuentan las coincidencias que empezaron con el recuento activado por ambas partes.",
     "card_help_match_end": "Una coincidencia termina con el primero de vuestros dos estados. Ejemplo: el tuyo dura hasta las 17:22 y el otro hasta las 17:52, así que la coincidencia dura hasta las 17:22. Una coincidencia nueva prolonga ambos estados si terminan demasiado pronto.",
     "card_help_withdraw": "Puedes retirar tu sí mientras la otra persona no haya respondido. La coincidencia sigue y puedes responder de nuevo. No se envía ningún mensaje; en la otra tarjeta solo desaparece la marca.",
-    "not_a_known_phone": "{name} – no reconocido como teléfono",
-    "options_help_notification_messages": "Aquí cambias los textos de los mensajes. Un campo vacío recupera el texto estándar.\n\nEjemplo: «¡Coincidís! 🔥» pasa a ser «Mira la app». Ten en cuenta que el texto puede verse en la pantalla de bloqueo.",
-    "options_help_mood": "Toca un estado para cambiarlo o borrarlo, o «Añadir un estado nuevo» para crear uno propio.\n\nEjemplo: «Noche de cine» 🎬. Necesitáis al menos dos.",
-    "options_help_notification_settings": "La confirmación te dice que tu propio estado está activo. La página es la que se abre al tocar un mensaje.\n\nEjemplo: /dashboard-us/animo abre la página con vuestra tarjeta.",
-    "options_help_mood_delete": "El estado desaparece de la lista para los dos. No se puede deshacer, pero podéis crearlo de nuevo.\n\nEjemplo: ya no necesitáis «Noche de cine». Deben quedar al menos dos."
+    "not_a_known_phone": "{name} – no reconocido como teléfono"
   }
 }

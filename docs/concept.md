@@ -31,7 +31,7 @@ You can rename these, add your own and delete the ones you don't need.
 you can choose what it matches with. At first, every yes matches every yes.
 
 **3. Your mood stays private.** Your partner never sees what you picked – only the result. If you both want to,
-you can switch on *Visible to everyone*: then *Mood: name* on the card opens the other one's mood. Everybody else who uses your
+you can switch on *Visible to everyone*: then the person symbol on the card opens the other one's mood. Everybody else who uses your
 Home Assistant can see it then, too.
 
 ## A typical evening
