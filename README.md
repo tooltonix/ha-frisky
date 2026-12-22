@@ -53,15 +53,18 @@ Home Assistant **2026.11 and newer** has HACS built in as **Marketplace**; older
 
 ## Dashboard card
 
-| Your mood and the result | Tap to change it |
-|:---:|:---:|
-| <img src="docs/images/card.png" width="300" alt="Card with the own mood, the time left, a match with Accept and Decline, two settings and the statistics button"> | <img src="docs/images/card-dialog.png" width="300" alt="Dialog with four moods as large buttons and the duration"> |
+| Your mood and the result | Tap to change it | A mood of your own with a picture |
+|:---:|:---:|:---:|
+| <img src="docs/images/card.png" width="260" alt="Card with the own mood, the time left, a match with Accept and Decline, two settings and the statistics button"> | <img src="docs/images/card-dialog.png" width="260" alt="Dialog with four moods as large buttons and the duration"> | <img src="docs/images/card-picture.png" width="260" alt="Dialog with a fifth mood, Movie night, that shows a popcorn picture instead of an emoji"> |
 
 1. Open the dashboard → ✏️ *Edit* → *Add card* → search for **Frisky**. In YAML:
    `type: custom:frisky-card`. If the card is not listed right after the installation, reload the page (in the
    app: close and reopen it).
 2. Optional: *Settings → Devices & services → Frisky → ⚙️ → Notifications → Switches and page → Page to open*, e.g.
    `/dashboard-us/mood`. Tapping a notification then opens the page with your card.
+3. Optional: a picture instead of an emoji. Put the file into `config/www`, then *Settings → Devices & services → Frisky → ⚙️ →
+   Moods* → pick or add a mood → *Picture*, e.g. `/local/movie.svg`. Anyone who knows the address can open the picture
+   without logging in.
 
 One card is enough for both of you: each partner sees only their own mood. If **both** of you switch on *Visible to everyone*, *Mood: name*
 opens the other one's mood. For children, guests and everybody else the

@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+### Documentation
+
+- README: a third screenshot and a short guide for a mood with its own picture.
+
 ## [0.1.3] – 2026-12-22
 
 ### Added
