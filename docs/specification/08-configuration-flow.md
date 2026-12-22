@@ -24,13 +24,12 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
 
 | Menu entry | Content |
 |------------|---------|
-| **Moods** | List; add, edit (name, emoji, blocking), reorder, delete. |
-| **Rules** | Second step of editing a mood, only if there is something to choose (`CFG-9`): multi-select `matches_with`, multi-select `nudge_with`. Shows the effective symmetric result after save. |
+| **Moods** | List; add, edit (name, emoji, *Always means no*, *Match with*), reorder, delete, all on one page (`CFG-9`). |
 | **Timing** | per partner `default_duration`, `match_hold`, duration presets, `daily_reset_time`, `clear_after_match_minutes`, `expiry_reminder_minutes`, `debounce_seconds`. |
 | **Privacy** | `reciprocal_sharing`. |
 | **Quiet hours** | Pick a partner, then up to three windows (start, end, weekdays). |
-| **Notifications** | `nudge_notifications` on/off; title/message per notification type; per partner `self_confirmation` on/off; `dashboard_path` (`NOTIF-22`). |
-| **Statistics** | `record_nudge` (also count nudges), `statistics_retention_days`, `statistics_summary` (off/weekly/monthly), summary time, *Delete statistics now*. Consent itself is per partner via the *Count our matches* select (`STAT-2`). |
+| **Notifications** | title/message per notification type; per partner `self_confirmation` on/off; `dashboard_path` (`NOTIF-22`). |
+| **Statistics** | `statistics_retention_days`, `statistics_summary` (off/weekly/monthly), summary time, *Delete statistics now*. Consent itself is per partner via the *Count our matches* select (`STAT-2`). |
 | **Names and phones** | Change display name and notify service (`CFG-11`). Changing the HA user is not allowed (re-create the entry). |
 
 - **CFG-3** Every options change MUST reload the evaluation engine without restarting Home Assistant and MUST trigger re-evaluation (`MATCH-7`).
@@ -44,13 +43,15 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
   windows 2 and 3) are described once, at the first window.
 - **CFG-7** After setup, Home Assistant shows its *name and area* dialog for the new device. The success message of the
   config flow (`config.create_entry.default`) MUST tell the user in plain words to keep the suggested name and to leave
-  the area empty: an area makes the device show up in area views and voice assistants. Entity IDs do not depend on the
+  the area empty: an area makes the device show up in area views and voice assistants. It also MUST ask to reload the page once, so that the
+  card appears in the card picker. Entity IDs do not depend on the
   name (`ENT-9`).
 - **CFG-8** Every page MUST have a *Save* button that stores its changes right away and returns to the menu. There is no
   second step to save, and closing the dialog MUST NOT lose anything that was saved. The menu MUST say so.
-- **CFG-9** Editing a mood MUST ask for name, emoji and *Always means no* first. Rules are asked in a second step, only
-  if the mood is not blocking and at least one mood can be chosen. Blocking moods are never offered. For a built-in
-  mood only custom moods are offered (`MATCH-17`); a custom mood may be paired with itself.
+- **CFG-9** One page MUST show everything about a mood: name, emoji, *Always means no* and *Match with*. *Match with*
+  offers all other moods that can match and starts with **everything selected** for a new mood, so a yes matches every
+  yes until the couple changes it. *Always means no* is only offered for custom moods. `not_tonight` and `just_cuddle`
+  have no list and are never offered in one (`MATCH-17`). While a mood always means no, its list MUST be ignored.
 - **CFG-10** The setup MUST list phones by their device name and the name of the Home Assistant user they belong to,
   before any other notify service. Services that cannot reach one person privately (`persistent_notification`, visible
   to the whole household) or need a target entity (`send_message`) MUST NOT be offered.
@@ -62,14 +63,19 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
 - **CFG-12** On every page below the overview, the dialog MUST show a back button instead of the close button. It leads one
   level up without saving. If the dialog of a Home Assistant version is built differently, the close button stays
   (ADR-0012).
+- **CFG-13** An update MUST replace stored defaults of an older version by the new ones, and MUST keep everything the
+  couple changed itself. A stored value equal to the old default counts as unchanged. Moods and settings that no longer
+  exist MUST disappear without a message, and new default moods MUST be added at the end if there is room for them.
+- **CFG-14** The question mark in the dialogs of the setup and of the options MUST show a help text for the current page, in
+  plain words with an example, and MUST NOT open a website. Before the first setup the script for it is not loaded yet;
+  only then does Home Assistant's own link remain.
 
 ## 3. Default settings
 
 | Setting | Default |
 |---------|---------|
 | `default_duration` (per partner) | 15 min |
-| `match_hold` | 2 h |
-| `nudge_notifications` | on |
+| `match_hold` | 30 min |
 | `daily_reset_time` | disabled |
 | `clear_after_match_minutes` | 0 (disabled) |
 | `expiry_reminder_minutes` | 30 |
@@ -79,10 +85,9 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
 | Quiet hours | none |
 | `self_confirmation` (per partner) | off |
 | Statistics consent (per partner) | off |
-| `record_nudge` | off |
 | `statistics_retention_days` | 365 |
 | `statistics_summary` | off |
-| `duration_presets` | 30, 60, 120, 240 minutes, plus *until reset time* if a daily reset is set |
+| `duration_presets` | 15, 30, 60, 120 minutes, plus *until reset time* if a daily reset is set |
 | `language` | Home Assistant language at setup (seed texts, plural rules) |
 | Summary time | 10:00 |
 | `dashboard_path` | empty (Home Assistant opens as usual) |

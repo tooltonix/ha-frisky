@@ -86,7 +86,7 @@ async def test_sc_73_owner_sees_own_mood_without_sharing(
     assert view["name"] == "Alex"
     assert view["mood"] is None
     assert view["default_duration"] == 15
-    assert view["durations"] == [15, 30, 60, 120, 240]
+    assert view["durations"] == [15, 30, 60, 120]
     assert view["moods"][0] == {"mood_id": "not_tonight", "name": "Not tonight", "emoji": "🧊"}
     await _call(hass, "set_mood", partner="Alex", mood="not_tonight")
     view = (await alex.drain())[-1]
@@ -114,35 +114,7 @@ async def test_sc_74_partner_gets_no_message_about_the_other(
     assert "Alex" not in json.dumps(after)
 
 
-async def test_sc_75_keen_partner_does_not_learn_about_a_nudge(
-    hass: HomeAssistant,
-    entry: MockConfigEntry,
-    users: dict[str, User],
-    connect: Connect,
-    freezer: FrozenDateTimeFactory,
-) -> None:
-    # SC-75, PRIV-12
-    await _call(hass, "set_mood", partner="Alex", mood="yes_please", duration="04:00:00")
-    alex, before = await _open(connect, users["a"])
-    sam, _ = await _open(connect, users["b"])
-    await _call(hass, "set_mood", partner="Sam", mood="maybe", duration="04:00:00")
-    await _debounce(hass, freezer)
-    assert hass.states.get("sensor.frisky_result").state == "nudge"
-    assert await alex.drain() == []
-    assert before["outcome"] == "none"
-    assert before["outcome_since"] is None
-    view = (await sam.drain())[-1]
-    assert (view["outcome"], view["can_join"]) == ("nudge", True)
-    assert view["outcome_since"] is not None
-
-    # The keen partner turns it down: Sam learns it only after the debounce, like everywhere else.
-    await _call(hass, "set_mood", partner="Alex", mood="not_tonight", duration="04:00:00")
-    assert await sam.drain() == []
-    await _debounce(hass, freezer)
-    assert (await sam.drain())[-1]["outcome"] == "none"
-
-
-async def test_sc_76_single_acceptance_stays_private(
+async def test_sc_76_single_acceptance_shows_only_in_the_own_view(
     hass: HomeAssistant,
     entry: MockConfigEntry,
     users: dict[str, User],
@@ -162,7 +134,11 @@ async def test_sc_76_single_acceptance_stays_private(
     view_a = (await alex.drain())[-1]
     assert (view_a["response"], view_a["can_respond"]) == ("accepted", False)
     assert view_a["match_accepted"] is False
-    assert await sam.drain() == []
+    (view_b,) = await sam.drain()
+    assert (view_b["partner_accepted"], view_b["can_respond"]) == (True, True)
+    assert view_b["match_accepted"] is False
+    assert view_b["partner_name"] == "Alex"
+    assert hass.states.get("binary_sensor.frisky_match_accepted").state == "off"
 
     await _call(hass, "respond_to_match", partner="Sam", response="accept")
     assert (await alex.drain())[-1]["match_accepted"] is True
@@ -174,7 +150,7 @@ async def test_sc_77_everybody_else_gets_nothing(
 ) -> None:
     # SC-77, SRV-5: not even administrators, unlike SRV-1.
     admin = await hass.auth.async_create_user("Admin", group_ids=[GROUP_ID_ADMIN])
-    await _call(hass, "set_mood", partner="Alex", mood="maybe")
+    await _call(hass, "set_mood", partner="Alex", mood="surprise_me")
     for user in (users["guest"], admin):
         viewer = await connect(user)
         reply = await viewer.subscribe()
@@ -254,7 +230,7 @@ async def test_new_day_does_not_give_away_the_other_partner(
     await hass.async_block_till_done()
     (view,) = await sam.drain()
     assert view["statistics"]["last_7_days"]["matches"] == 0
-    await _call(hass, "set_mood", partner="Alex", mood="maybe")
+    await _call(hass, "set_mood", partner="Alex", mood="surprise_me")
     assert await sam.drain() == []
 
 
@@ -268,8 +244,8 @@ async def test_sc_79_survives_reload_and_ends_with_the_entry(
     views = await alex.drain()
     assert views[0] is None
     assert views[-1]["name"] == "Alex"
-    await _call(hass, "set_mood", partner="Alex", mood="maybe")
-    assert (await alex.drain())[-1]["mood"]["mood_id"] == "maybe"
+    await _call(hass, "set_mood", partner="Alex", mood="surprise_me")
+    assert (await alex.drain())[-1]["mood"]["mood_id"] == "surprise_me"
 
     # Subscribing while the entry is not loaded works; the view follows.
     assert await hass.config_entries.async_unload(entry.entry_id)
@@ -277,7 +253,7 @@ async def test_sc_79_survives_reload_and_ends_with_the_entry(
     assert view is None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert (await late.drain())[-1]["mood"]["mood_id"] == "maybe"
+    assert (await late.drain())[-1]["mood"]["mood_id"] == "surprise_me"
 
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
@@ -295,7 +271,7 @@ async def test_unsubscribe_stops_updates(
         {"type": "unsubscribe_events", "subscription": subscription}
     )
     assert (await viewer.client.receive_json())["success"]
-    await _call(hass, "set_mood", partner="Alex", mood="maybe")
+    await _call(hass, "set_mood", partner="Alex", mood="surprise_me")
     assert await viewer.drain() == []
 
 
@@ -312,3 +288,21 @@ async def test_until_reset_and_settings_are_part_of_the_view(
     assert view["show_mood"] is False
     await entry.runtime_data.async_set_switch(PARTNER_A, "share", value=True)
     assert (await alex.drain())[-1]["show_mood"] is True
+
+
+async def test_sc_88_shared_mood_is_in_the_partners_view(
+    hass: HomeAssistant, entry: MockConfigEntry, users: dict[str, User], connect: Connect
+) -> None:
+    # SC-88, CARD-10, PRIV-1, PRIV-10: only while both show theirs
+    coordinator = entry.runtime_data
+    await coordinator.async_set_mood("partner_a", "yes_please")
+    assert coordinator.own_view("partner_b")["partner_mood"] is None
+    await coordinator.async_set_switch("partner_a", "share", value=True)
+    assert coordinator.own_view("partner_b")["partner_mood"] is None
+    await coordinator.async_set_switch("partner_b", "share", value=True)
+    shared = coordinator.own_view("partner_b")["partner_mood"]
+    assert shared["name"] == "Alex"
+    assert (shared["mood"]["name"], shared["mood"]["emoji"]) == ("Yes please", "🔥")
+    assert shared["mood"]["expires_at"] > shared["mood"]["set_at"]
+    nothing = {"name": "Sam", "mood": None}
+    assert coordinator.own_view("partner_a")["partner_mood"] == nothing

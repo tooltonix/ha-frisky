@@ -89,12 +89,11 @@ async def test_sc_81_own_commands(
     mood = coordinator.data.moods[PARTNER_A]
     assert mood.expires_at - mood.set_at == timedelta(hours=1)
     assert coordinator.data.moods[PARTNER_B] is None
-    assert (await send(users["b"], type=SET_MOOD, mood="maybe"))["success"]
+    assert (await send(users["b"], type=SET_MOOD, mood="surprise_me"))["success"]
     freezer.tick(timedelta(seconds=61))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
 
-    assert (await send(users["b"], type=ACTION, action="im_in"))["success"]
     assert coordinator.outcome == "match"
     for user in (users["a"], users["b"]):
         assert (await send(user, type=ACTION, action="accept"))["success"]
@@ -114,7 +113,7 @@ async def test_sc_81_until_reset(
     hass: HomeAssistant, entry: MockConfigEntry, users: dict[str, User], send: Sender
 ) -> None:
     # LIFE-7
-    message = {"type": SET_MOOD, "mood": "maybe", "until_reset": True}
+    message = {"type": SET_MOOD, "mood": "surprise_me", "until_reset": True}
     reply = await send(users["a"], **message)
     assert reply["error"]["translation_key"] == "no_reset_time"
     hass.config_entries.async_update_entry(
@@ -133,7 +132,7 @@ async def test_sc_81_nobody_else(
     admin = await hass.auth.async_create_user("Admin", group_ids=[GROUP_ID_ADMIN])
     before = entry.runtime_data.data
     messages: list[dict[str, Any]] = [
-        {"type": SET_MOOD, "mood": "maybe"},
+        {"type": SET_MOOD, "mood": "surprise_me"},
         {"type": ACTION, "action": "accept"},
         {"type": SETTINGS, "show_mood": True},
     ]
@@ -154,12 +153,12 @@ async def test_sc_81_invalid_input(
     reply = await send(users["a"], type=SET_MOOD, mood="nonsense")
     assert reply["error"]["translation_key"] == "unknown_mood"
     for wrong in ({"minutes": 5}, {"minutes": 1441}, {"minutes": 30, "until_reset": True}):
-        reply = await send(users["a"], type=SET_MOOD, mood="maybe", **wrong)
+        reply = await send(users["a"], type=SET_MOOD, mood="surprise_me", **wrong)
         assert reply["error"]["code"] == "invalid_format"
     reply = await send(users["a"], type=ACTION, action="extend")
     assert reply["error"]["code"] == "invalid_format"
     assert await hass.config_entries.async_unload(entry.entry_id)
-    reply = await send(users["a"], type=SET_MOOD, mood="maybe")
+    reply = await send(users["a"], type=SET_MOOD, mood="surprise_me")
     assert reply["error"]["code"] == "not_loaded"
 
 

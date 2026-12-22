@@ -112,7 +112,7 @@ async def set_own_mood(
     {
         "type": "frisky/own_action",
         vol.Required("action"): vol.All(
-            vol.In([Action.ACCEPT.value, Action.DECLINE.value, Action.IM_IN.value]),
+            vol.In([Action.ACCEPT.value, Action.DECLINE.value]),
             vol.Coerce(Action),
         ),
     }

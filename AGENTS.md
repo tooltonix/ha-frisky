@@ -37,7 +37,7 @@ If code and spec disagree, the spec wins. If the spec is unclear, add an *Open q
 - Never renumber or reuse requirement or scenario IDs. Mark retired ones as **(withdrawn)**.
 - Reference requirement IDs in commit messages, docstrings and tests (e.g. `# MATCH-6`).
 - Privacy is the core feature: never log, expose or store a mood outside the paths defined in `07-privacy-and-storage.md`.
-- Keep defaults, examples, screenshots and docs family-safe (goal G-6). Use the neutral default moods *Not tonight / Maybe / Yes please / Surprise me* in all examples. Users' own mood names are their business, not the repo's.
+- Keep defaults, examples, screenshots and docs family-safe (goal G-6). Use the neutral default moods *Not tonight / Yes please / Surprise me / Cuddle* in all examples. Users' own mood names are their business, not the repo's.
 - Everything in English; user-facing strings only via translation files, English as source (`09-localization.md`).
 - Keep `core/` free of Home Assistant imports (see architecture principle 1).
 - Follow Home Assistant developer conventions (config entries, translation keys, `has_entity_name`, `runtime_data`).

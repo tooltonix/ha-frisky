@@ -17,8 +17,6 @@ _WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
 SUMMARY_OFF = "off"
 SUMMARY_WEEKLY = "weekly"
 SUMMARY_MONTHLY = "monthly"
-TYPE_MATCH = "match"
-TYPE_NUDGE = "nudge"
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +28,6 @@ class StatEntry:
     response: str = "none"
     responded_at: datetime | None = None
     end_reason: str | None = None
-    type: str = TYPE_MATCH
 
     def to_dict(self) -> dict[str, str | None]:
         """Serialize to JSON-compatible data."""
@@ -40,7 +37,6 @@ class StatEntry:
             "response": self.response,
             "responded_at": _iso(self.responded_at),
             "end_reason": self.end_reason,
-            "type": self.type,
         }
 
     @classmethod
@@ -52,7 +48,6 @@ class StatEntry:
             response=data["response"],
             responded_at=_dt(data["responded_at"]),
             end_reason=data["end_reason"],
-            type=data.get("type", TYPE_MATCH),
         )
 
 
@@ -62,11 +57,9 @@ class MatchLog:
 
     entries: tuple[StatEntry, ...] = ()
 
-    def _open_index(self, type_: str) -> int | None:
-        for index in range(len(self.entries) - 1, -1, -1):
-            entry = self.entries[index]
-            if entry.type == type_:
-                return index if entry.ended_at is None else None
+    def _open_index(self) -> int | None:
+        if self.entries and self.entries[-1].ended_at is None:
+            return len(self.entries) - 1
         return None
 
     def _replace(self, index: int, entry: StatEntry) -> MatchLog:
@@ -74,21 +67,15 @@ class MatchLog:
         entries[index] = entry
         return MatchLog(tuple(entries))
 
-    def apply(self, event: MatchLogged, *, consent: bool, record_nudge: bool = False) -> MatchLog:
-        """Apply an engine statistics hook. Without consent of both, nothing is recorded.
-
-        Nudge episodes are only recorded with ``record_nudge`` (STAT-7).
-        """
-        type_ = TYPE_NUDGE if event.kind.startswith("nudge_") else TYPE_MATCH
-        kind = event.kind.removeprefix("nudge_")
-        if kind == "started":
-            allowed = consent and (type_ == TYPE_MATCH or record_nudge)
-            return MatchLog((*self.entries, StatEntry(event.at, type=type_))) if allowed else self
-        index = self._open_index(type_)
+    def apply(self, event: MatchLogged, *, consent: bool) -> MatchLog:
+        """Apply an engine statistics hook. Without consent of both, nothing is recorded."""
+        if event.kind == "started":
+            return MatchLog((*self.entries, StatEntry(event.at))) if consent else self
+        index = self._open_index()
         if index is None:
             return self
         current = self.entries[index]
-        if kind == "responded":
+        if event.kind == "responded":
             return self._replace(
                 index, replace(current, response=event.value, responded_at=event.at)
             )
@@ -96,13 +83,11 @@ class MatchLog:
 
     def stop_recording(self, now: datetime) -> MatchLog:
         """Close ongoing entries when consent is withdrawn (STAT-3)."""
-        log = self
-        for type_ in (TYPE_MATCH, TYPE_NUDGE):
-            index = log._open_index(type_)
-            if index is not None:
-                entry = replace(log.entries[index], ended_at=now, end_reason="recording_stopped")
-                log = log._replace(index, entry)
-        return log
+        index = self._open_index()
+        if index is None:
+            return self
+        entry = replace(self.entries[index], ended_at=now, end_reason="recording_stopped")
+        return self._replace(index, entry)
 
     def prune(self, now: datetime, retention: timedelta) -> MatchLog:
         """Drop entries older than the retention period (STAT-8)."""
@@ -119,8 +104,11 @@ class MatchLog:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> MatchLog:
-        """Deserialize."""
-        return cls(tuple(StatEntry.from_dict(e) for e in data.get("entries", [])))
+        """Deserialize; v0.1.0 could also store other types than a match."""
+        entries = data.get("entries", [])
+        return cls(
+            tuple(StatEntry.from_dict(e) for e in entries if e.get("type", "match") == "match")
+        )
 
 
 def summarize(
@@ -130,12 +118,9 @@ def summarize(
     tz: tzinfo,
     *,
     include_entries: bool = True,
-    include_nudge: bool = False,
 ) -> dict[str, Any]:
     """Evaluate the log for a local date range, both inclusive (STAT-11)."""
-    in_range = [e for e in log.entries if start <= e.started_at.astimezone(tz).date() <= end]
-    selected = [e for e in in_range if e.type == TYPE_MATCH]
-    nudge = [e for e in in_range if e.type == TYPE_NUDGE]
+    selected = [e for e in log.entries if start <= e.started_at.astimezone(tz).date() <= end]
     local_starts = [e.started_at.astimezone(tz) for e in selected]
     total = len(selected)
     accepted = sum(e.response == "accepted" for e in selected)
@@ -159,8 +144,6 @@ def summarize(
         "average_duration_minutes": round(sum(durations) / len(durations)) if durations else None,
         "last_match_at": max(local_starts).isoformat() if local_starts else None,
     }
-    if include_nudge:
-        result["nudge_total"] = len(nudge)
     if include_entries:
         result["entries"] = [
             {

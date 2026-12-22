@@ -41,13 +41,16 @@ def own_view(state: CoupleState, partner_id: str) -> dict[str, Any]:
     owner would learn that something changed (PRIV-10, PRIV-11).
     """
     mood = state.moods.get(partner_id)
-    match = state.outcome is Outcome.MATCH
-    nudge = state.outcome is Outcome.NUDGE and partner_id in state.nudged  # PRIV-12
-    since = state.outcome_since if match or nudge else None
-    if nudge and since is not None and mood is not None:
-        since = max(since, mood.set_at)  # PRIV-12: not when the other became undecided
+    match = state.outcome is Outcome.MATCH and not state.chose_again(partner_id)  # MATCH-18
+    since = state.outcome_since if match else None
     response = state.episode[partner_id].response if match else Response.NONE
     open_match = match and state.response_result is Response.NONE
+    confirmed = match and state.response_result is Response.ACCEPTED
+    accepted = [p for p, e in state.episode.items() if match and e.response is Response.ACCEPTED]
+    times = [at for p in accepted if (at := state.episode[p].responded_at) is not None]
+    if response is Response.ACCEPTED and not confirmed:
+        times = [at] if (at := state.episode[partner_id].responded_at) is not None else []
+    since = max(times) if times else since
     return {
         "mood": {
             "mood_id": mood.mood_id,
@@ -56,10 +59,11 @@ def own_view(state: CoupleState, partner_id: str) -> dict[str, Any]:
         }
         if mood
         else None,
-        "outcome": (state.outcome if match or nudge else Outcome.NONE).value,
+        "outcome": (Outcome.MATCH if match else Outcome.NONE).value,
         "outcome_since": since.isoformat() if since else None,
-        "can_join": nudge and state.nudged[partner_id],
         "can_respond": open_match and response is Response.NONE,
         "response": response.value,
-        "match_accepted": match and state.response_result is Response.ACCEPTED,
+        "partner_accepted": any(p != partner_id for p in accepted)
+        and (confirmed or response is Response.NONE),  # MATCH-16
+        "match_accepted": confirmed,
     }

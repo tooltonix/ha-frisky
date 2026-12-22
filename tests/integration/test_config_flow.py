@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import slugify
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.frisky.const import CONF_PARTNERS, DOMAIN
@@ -52,9 +53,9 @@ async def test_full_setup(
     assert set(result["data"][CONF_PARTNERS]) == {"partner_a", "partner_b"}
     assert [m["mood_id"] for m in result["options"]["moods"]] == [
         "not_tonight",
-        "maybe",
         "yes_please",
         "surprise_me",
+        "just_cuddle",
     ]
     await hass.async_block_till_done()
 
@@ -91,6 +92,11 @@ async def _saved(hass: HomeAssistant, flow: dict[str, Any]) -> None:
     """CFG-8: every page stores its changes and ends in the menu."""
     assert flow["step_id"] == "init"
     await hass.async_block_till_done()
+
+
+def _suggested(flow: Any, key: str) -> list[str]:
+    field = next(k for k in flow["data_schema"].schema if k == key)
+    return field.description["suggested_value"]
 
 
 def _values(flow: dict[str, Any], field: str) -> list[str]:
@@ -223,62 +229,57 @@ async def test_every_saving_page_has_a_save_button() -> None:
 
 
 async def test_options_add_edit_delete_mood(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    # MOOD-1, MATCH-2
+    # MOOD-1, MATCH-1, MATCH-2: everything that is a yes is selected at first
     flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "__add__"})
-    flow = await _submit(hass, flow, CUDDLE)
-    assert flow["step_id"] == "mood_rules"
-    flow = await _submit(hass, flow, {"matches_with": ["maybe", "cuddle"], "nudge_with": []})
-    await _saved(hass, flow)
+    assert _values(flow, "matches_with") == ["yes_please", "surprise_me"]
+    assert _suggested(flow, "matches_with") == ["surprise_me", "yes_please"]
+    await _saved(hass, await _submit(hass, flow, {**CUDDLE, "matches_with": ["yes_please"]}))
     moods = _moods(entry)
-    assert moods["cuddle"]["matches_with"] == ["cuddle", "maybe"]
-    assert "cuddle" in moods["maybe"]["matches_with"]
+    assert moods["cuddle"]["matches_with"] == ["cuddle", "yes_please"]
+    assert "cuddle" in moods["yes_please"]["matches_with"]
+    assert "cuddle" not in moods["surprise_me"]["matches_with"]
 
-    # MATCH-17: a built-in mood only offers custom moods, the rest is fixed
-    flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "maybe"})
-    flow = await _submit(hass, flow, {"name": "Perhaps", "blocks_all": False})
-    assert _values(flow, "matches_with") == ["cuddle"]
-    # An emptied field is not sent: emoji and rule are gone
-    await _saved(hass, await _submit(hass, flow, {}))
+    # The other side shows the same; an emptied field is not sent
+    flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "yes_please"})
+    assert _values(flow, "matches_with") == ["surprise_me", "cuddle"]
+    assert _suggested(flow, "matches_with") == ["cuddle", "surprise_me"]
+    await _saved(
+        hass, await _submit(hass, flow, {"name": "Gladly", "matches_with": ["surprise_me"]})
+    )
     moods = _moods(entry)
-    assert (moods["maybe"]["name"], moods["maybe"]["emoji"]) == ("Perhaps", "")
-    assert moods["maybe"]["matches_with"] == []
-    assert moods["maybe"]["nudge_with"] == ["maybe", "surprise_me", "yes_please"]
+    assert (moods["yes_please"]["name"], moods["yes_please"]["emoji"]) == ("Gladly", "")
+    assert moods["yes_please"]["matches_with"] == ["surprise_me", "yes_please"]
     assert moods["cuddle"]["matches_with"] == ["cuddle"]
 
     flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "not_tonight"})
-    flow = await _submit(hass, flow, {"name": "Nope", "blocks_all": True, "delete": True})
-    await _saved(hass, flow)
+    await _saved(hass, await _submit(hass, flow, {"name": "Nope", "delete": True}))
     assert "not_tonight" not in _moods(entry)
 
 
-async def test_sc_71_rules_only_when_they_apply(
-    hass: HomeAssistant, entry: MockConfigEntry
-) -> None:
+async def test_sc_71_always_a_no(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # CFG-9, MOOD-5
     flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "__add__"})
-    flow = await _submit(hass, flow, CUDDLE)
-    assert flow["description_placeholders"] == {"mood": "🤗 Cuddle"}
-    assert _values(flow, "nudge_with") == ["maybe", "yes_please", "surprise_me", "cuddle"]
-    flow = await _submit(hass, flow, {"matches_with": ["yes_please"], "nudge_with": ["maybe"]})
-
+    flow = await _submit(hass, flow, {**CUDDLE, "matches_with": ["yes_please"]})
     flow = await _submit(hass, await _go(hass, flow, "moods"), {"mood": "cuddle"})
-    flow = await _submit(hass, flow, {**CUDDLE, "blocks_all": True})
-    await _saved(hass, flow)
+    flow = await _submit(hass, flow, {**CUDDLE, "blocks_all": True, "matches_with": ["yes_please"]})
     moods = _moods(entry)
     assert moods["cuddle"]["blocks_all"] is True
-    assert moods["cuddle"]["matches_with"] == moods["cuddle"]["nudge_with"] == []
+    assert moods["cuddle"]["matches_with"] == []
     assert "cuddle" not in moods["yes_please"]["matches_with"]
-    assert "cuddle" not in moods["maybe"]["nudge_with"]
+
+    # No longer a no: everything is selected again
+    flow = await _submit(hass, await _go(hass, flow, "moods"), {"mood": "cuddle"})
+    assert _suggested(flow, "matches_with") == ["surprise_me", "yes_please"]
 
 
 async def test_mood_count_is_checked(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # MOOD-2, CFG-4
     flow = await _open(hass, entry)
-    for mood in ("not_tonight", "maybe"):
+    for mood in ("surprise_me", "just_cuddle"):
         flow = await _submit(hass, await _go(hass, flow, "moods"), {"mood": mood})
-        flow = await _submit(hass, flow, {"name": "x", "blocks_all": False, "delete": True})
+        flow = await _submit(hass, flow, {"name": "x", "delete": True})
     flow = await _submit(hass, await _go(hass, flow, "moods"), {"mood": "yes_please"})
-    flow = await _submit(hass, flow, {"name": "x", "blocks_all": False, "delete": True})
+    flow = await _submit(hass, flow, {"name": "x", "delete": True})
     assert flow["errors"] == {"base": "mood_count"}
 
 
@@ -297,11 +298,10 @@ async def test_options_quiet_hours_and_statistics(
             "statistics_retention_days": 90,
             "statistics_summary": "monthly",
             "summary_time": "09:30:00",
-            "record_nudge": True,
         },
     )
     flow = await _go(hass, flow, "notifications")
-    flow = await _submit(hass, flow, {**flow["data_schema"]({}), "nudge_notifications": False})
+    flow = await _submit(hass, flow, flow["data_schema"]({}))
     await _saved(hass, flow)
     assert entry.options["partner_settings"]["partner_b"]["quiet_hours"] == [
         {"start": "08:00:00", "end": "17:00:00", "weekdays": [0, 1, 2, 3, 4]},
@@ -309,8 +309,6 @@ async def test_options_quiet_hours_and_statistics(
     ]
     assert entry.options["partner_settings"]["partner_a"]["quiet_hours"] == []
     assert entry.options["statistics_summary"] == "monthly"
-    assert entry.options["record_nudge"] is True
-    assert entry.options["nudge_notifications"] is False
 
 
 async def test_sc_86_page_to_open_must_be_a_local_path(
@@ -375,7 +373,7 @@ async def test_sc_87_new_name_and_phone(
     assert {
         e.entity_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     } == ids
-    await entry.runtime_data.async_set_mood("partner_a", "maybe")
+    await entry.runtime_data.async_set_mood("partner_a", "surprise_me")
     assert [service for service, _ in notify.calls] == ["mobile_app_new"]
 
 
@@ -388,19 +386,21 @@ async def test_sc_87_a_phone_that_is_gone_must_be_replaced(
     assert phone.default is vol.UNDEFINED
 
 
-async def test_built_in_mood_without_custom_moods_has_no_rules_step(
-    hass: HomeAssistant, entry: MockConfigEntry
+@pytest.mark.parametrize(
+    ("mood", "fields"),
+    [
+        ("not_tonight", {"name", "emoji", "delete"}),
+        ("yes_please", {"name", "emoji", "matches_with", "delete"}),
+        ("just_cuddle", {"name", "emoji", "delete"}),
+    ],
+)
+async def test_whether_a_built_in_mood_is_a_no_is_fixed(
+    hass: HomeAssistant, entry: MockConfigEntry, mood: str, fields: set[str]
 ) -> None:
-    # MATCH-17, MOOD-1, CFG-9: renaming keeps the fixed results
-    flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "maybe"})
-    assert {str(key) for key in flow["data_schema"].schema} == {
-        "name",
-        "emoji",
-        "blocks_all",
-        "delete",
-    }
-    flow = await _submit(hass, flow, {"name": "Perhaps", "emoji": "🤔", "blocks_all": False})
-    await _saved(hass, flow)
-    maybe = _moods(entry)["maybe"]
-    assert maybe["name"] == "Perhaps"
-    assert maybe["nudge_with"] == ["maybe", "surprise_me", "yes_please"]
+    # MATCH-17, CFG-9
+    flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": mood})
+    assert {str(key) for key in flow["data_schema"].schema} == fields
+    before = _moods(entry)[mood]
+    matches = {"matches_with": ["surprise_me"]} if mood == "yes_please" else {}
+    await _saved(hass, await _submit(hass, flow, {"name": "Other", "emoji": "🤔", **matches}))
+    assert _moods(entry)[mood] == {**before, "name": "Other", "emoji": "🤔"}

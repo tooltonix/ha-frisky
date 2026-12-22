@@ -66,7 +66,7 @@ ha-frisky/
 ```
 
 - **core/engine.py** is an immutable state machine. Commands (`set_mood`, `clear_mood`, `extend`, `respond`,
-  `im_in`, `sanitize`) and `tick(now)` return a new `CoupleState` plus effects (`Notify`, `RemoveNotification`,
+  `sanitize`) and `tick(now)` return a new `CoupleState` plus effects (`Notify`, `RemoveNotification`,
   `FireEvent`, `MatchLogged`). Debounce, expiry, reminders, clear-after-match, daily reset and quiet hours
   (hold, validate, collapse) are all decided here, so they are unit-tested without Home Assistant.
 - **FriskyCoordinator** owns the current state, persists it, carries out effects and schedules exactly

@@ -14,6 +14,7 @@ from .card import async_setup_card
 from .const import DOMAIN, EVENT_MOBILE_APP_ACTION
 from .coordinator import FriskyConfigEntry, FriskyCoordinator
 from .notifier import parse_action_id
+from .options import migrate_from_0_1_0
 from .services import async_setup_services
 from .websocket import async_setup_websocket
 
@@ -64,6 +65,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: FriskyConfigEntry) -> bo
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: FriskyConfigEntry) -> bool:
+    """Bring options stored by an older version up to date (CFG-13)."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 4:
+        hass.config_entries.async_update_entry(
+            entry,
+            options=migrate_from_0_1_0(entry.options, hass.config.language),
+            minor_version=4,
+        )
     return True
 
 

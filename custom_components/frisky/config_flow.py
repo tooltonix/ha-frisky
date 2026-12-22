@@ -38,10 +38,8 @@ from .const import (
     OPT_MATCH_HOLD,
     OPT_MESSAGES,
     OPT_MOODS,
-    OPT_NUDGE_NOTIFICATIONS,
     OPT_PARTNER_SETTINGS,
     OPT_RECIPROCAL,
-    OPT_RECORD_NUDGE,
     OPT_RETENTION,
     OPT_SUMMARY,
     OPT_SUMMARY_TIME,
@@ -53,7 +51,7 @@ from .const import (
     PARTNER_IDS,
 )
 from .core.models import Mood, NotificationType
-from .core.rules import BUILT_IN_MOODS, RuleError, normalize_moods
+from .core.rules import BUILT_IN_MOODS, ONLY_WITH_ITSELF, RuleError, normalize_moods
 from .options import default_options, default_partner_options, moods_from_options, moods_to_options
 from .schema import vol
 
@@ -141,6 +139,7 @@ class FriskyConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a couple."""
 
     VERSION = 1
+    MINOR_VERSION = 4
 
     def __init__(self) -> None:
         """Initialize."""
@@ -323,18 +322,17 @@ class FriskyOptionsFlow(OptionsFlow):
     async def async_step_mood_edit(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Add, edit or delete a mood; its rules follow in a second step (CFG-9)."""
+        """Add, edit or delete a mood; whether it is a no is fixed for built-in ones (CFG-9)."""
         moods = moods_from_options(self._options)
         current = next((m for m in moods if m.mood_id == self._mood_id), None)
         errors: dict[str, str] = {}
         if user_input is not None:
             try:
-                self._mood_id, updated = _apply_mood_edit(moods, current, user_input)
+                updated = _apply_mood_edit(moods, current, user_input)
             except RuleError as err:
                 errors["base"] = str(err)
             else:
-                self._store({OPT_MOODS: moods_to_options(updated)})
-                return await self.async_step_mood_rules()
+                return await self._save({OPT_MOODS: moods_to_options(updated)})
         defaults = user_input or {
             "name": current.name if current else "",
             "emoji": current.emoji if current else "",
@@ -346,38 +344,26 @@ class FriskyOptionsFlow(OptionsFlow):
             vol.Optional(
                 "emoji", description={"suggested_value": defaults.get("emoji", "")}
             ): TextSelector(),
-            vol.Required("blocks_all", default=defaults["blocks_all"]): BooleanSelector(),
         }
+        if current is None or current.mood_id not in BUILT_IN_MOODS:
+            fields[vol.Required("blocks_all", default=defaults["blocks_all"])] = BooleanSelector()
+        if current is None or current.mood_id not in ("not_tonight", ONLY_WITH_ITSELF):
+            fixed = {ONLY_WITH_ITSELF, current.mood_id if current else None}
+            others = [m for m in moods if not m.blocks_all and m.mood_id not in fixed]
+            chosen = {m.mood_id for m in others}  # everything, until the couple changes it
+            if user_input is not None:
+                chosen = set(user_input.get("matches_with", ()))
+            elif current is not None and not current.blocks_all:
+                chosen &= current.matches_with
+            fields[
+                vol.Optional("matches_with", description={"suggested_value": sorted(chosen)})
+            ] = _select(
+                [SelectOptionDict(value=m.mood_id, label=m.label) for m in others], multiple=True
+            )
         if current is not None:
             fields[vol.Optional("delete", default=False)] = BooleanSelector()
         return self.async_show_form(
             step_id="mood_edit", data_schema=vol.Schema(fields), errors=errors
-        )
-
-    async def async_step_mood_rules(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Ask what a mood fits with, if there is anything to choose (CFG-9)."""
-        moods = moods_from_options(self._options)
-        current = next((m for m in moods if m.mood_id == self._mood_id), None)
-        choices = _rule_choices(moods, current)
-        if current is None or not choices:
-            return await self.async_step_init()
-        if user_input is not None:
-            updated = _apply_rules(moods, current, user_input)
-            return await self._save({OPT_MOODS: moods_to_options(updated)})
-        selectable = {m.mood_id for m in choices}
-        options = [SelectOptionDict(value=m.mood_id, label=m.label) for m in choices]
-        fields: dict[Any, Any] = {
-            vol.Optional(
-                key, description={"suggested_value": sorted(getattr(current, key) & selectable)}
-            ): _select(options, multiple=True)
-            for key in ("matches_with", "nudge_with")
-        }
-        return self.async_show_form(
-            step_id="mood_rules",
-            data_schema=vol.Schema(fields),
-            description_placeholders={"mood": current.label},
         )
 
     # --- quiet hours -------------------------------------------------------------------------
@@ -455,7 +441,7 @@ class FriskyOptionsFlow(OptionsFlow):
     async def async_step_notifications(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Nudges, self confirmation, page to open and texts (NOTIF-10, NOTIF-15, NOTIF-22)."""
+        """Self confirmation, page to open and texts (NOTIF-10, NOTIF-15, NOTIF-22)."""
         options = self._options
         partners = self._partner_opts(options)
         errors: dict[str, str] = {}
@@ -469,17 +455,12 @@ class FriskyOptionsFlow(OptionsFlow):
             messages = {t.value: user_input[f"message_{t.value}"] for t in NotificationType}
             return await self._save(
                 {
-                    OPT_NUDGE_NOTIFICATIONS: user_input[OPT_NUDGE_NOTIFICATIONS],
                     OPT_PARTNER_SETTINGS: partners,
                     OPT_MESSAGES: messages,
                     OPT_DASHBOARD_PATH: path,
                 }
             )
-        fields: dict[Any, Any] = {
-            vol.Required(
-                OPT_NUDGE_NOTIFICATIONS, default=options[OPT_NUDGE_NOTIFICATIONS]
-            ): BooleanSelector()
-        }
+        fields: dict[Any, Any] = {}
         for pid in PARTNER_IDS:
             fields[
                 vol.Required(f"{pid}_self_confirmation", default=partners[pid][P_SELF_CONFIRMATION])
@@ -525,9 +506,6 @@ class FriskyOptionsFlow(OptionsFlow):
                     )
                 ),
                 vol.Required(OPT_SUMMARY_TIME, default=options[OPT_SUMMARY_TIME]): TimeSelector(),
-                vol.Required(OPT_RECORD_NUDGE, default=options[OPT_RECORD_NUDGE]): (
-                    BooleanSelector()
-                ),
             }
         )
         return self.async_show_form(step_id="statistics", data_schema=schema)
@@ -612,20 +590,12 @@ def _parse_presets(value: str) -> list[int]:
     return minutes
 
 
-def _rule_choices(moods: tuple[Mood, ...], current: Mood | None) -> list[Mood]:
-    """Return the moods a rule can be set for: none that block, no fixed pairs (CFG-9)."""
-    if current is None or current.blocks_all:
-        return []
-    built_in = current.mood_id in BUILT_IN_MOODS
-    return [m for m in moods if not m.blocks_all and not (built_in and m.mood_id in BUILT_IN_MOODS)]
-
-
 def _apply_mood_edit(
     moods: tuple[Mood, ...], current: Mood | None, data: dict[str, Any]
-) -> tuple[str | None, tuple[Mood, ...]]:
-    """Add, edit or delete a mood; return its ID (None if deleted) and all moods (MOOD-1)."""
+) -> tuple[Mood, ...]:
+    """Add, edit or delete a mood and return all moods (MOOD-1)."""
     if current is not None and data.get("delete"):
-        return None, normalize_moods(m for m in moods if m.mood_id != current.mood_id)
+        return normalize_moods(m for m in moods if m.mood_id != current.mood_id)
     if current is None:
         taken = {m.mood_id for m in moods}
         base = slugify(data["name"]) or "mood"
@@ -635,30 +605,15 @@ def _apply_mood_edit(
         current = Mood(mood_id, data["name"], max((m.order for m in moods), default=-1) + 1)
         moods = (*moods, current)
     edited = replace(
-        current, name=data["name"], emoji=data.get("emoji", ""), blocks_all=data["blocks_all"]
+        current,
+        name=data["name"],
+        emoji=data.get("emoji", ""),
+        blocks_all=data.get("blocks_all", current.blocks_all),
     )
-    moods = tuple(edited if m.mood_id == edited.mood_id else m for m in moods)
-    if edited.blocks_all:
-        return edited.mood_id, _apply_rules(moods, edited, {})  # MOOD-5
-    return edited.mood_id, normalize_moods(moods)
-
-
-def _apply_rules(moods: tuple[Mood, ...], current: Mood, data: dict[str, Any]) -> tuple[Mood, ...]:
-    """Set the rules of one mood and mirror them in all others (MATCH-2)."""
-    target = current.mood_id
-    chosen = {key: frozenset(data.get(key, ())) for key in ("matches_with", "nudge_with")}
-
-    def mirrored(mood: Mood, key: str) -> frozenset[str]:
-        if mood.mood_id == target:
-            return chosen[key]
-        rules: frozenset[str] = getattr(mood, key) - {target}
-        return rules | {target} if mood.mood_id in chosen[key] else rules
-
+    chosen = frozenset(data.get("matches_with", ()))
     return normalize_moods(
-        replace(
-            m,
-            matches_with=mirrored(m, "matches_with"),
-            nudge_with=mirrored(m, "nudge_with"),
-        )
+        replace(edited, matches_with=chosen)
+        if m.mood_id == edited.mood_id
+        else replace(m, matches_with=m.matches_with - {edited.mood_id})  # MATCH-2
         for m in moods
     )

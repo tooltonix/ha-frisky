@@ -50,7 +50,7 @@ body:
       label: Steps to reproduce
       placeholder: |
         1. Partner A sets "Yes please"
-        2. Partner B sets "Maybe"
+        2. Partner B sets "Surprise me"
         3. ...
     validations:
       required: true

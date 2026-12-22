@@ -1,9 +1,12 @@
 // The way back in the options dialog (CFG-12, SC-70).
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import {
+  hasHelp,
   hasWayBack,
+  helpKey,
   openParent,
   parentStep,
 } from "../../custom_components/frisky/frontend/options-dialog.js";
@@ -25,7 +28,7 @@ test("CFG-12 one level up", () => {
   assert.equal(parentStep("notifications"), "init");
   assert.equal(parentStep("quiet_hours"), "init");
   assert.equal(parentStep("quiet_hours_partner_b"), "quiet_hours");
-  assert.equal(parentStep("mood_rules"), "moods");
+  assert.equal(parentStep("mood_edit"), "moods");
 });
 
 test("CFG-12 going back opens the page above and ends the old flow", async () => {
@@ -40,4 +43,20 @@ test("CFG-12 going back opens the page above and ends the old flow", async () =>
   const quiet = await openParent(flowConfig, {}, { ...step, step_id: "quiet_hours_partner_a" });
   assert.equal(quiet.step_id, "quiet_hours");
   assert.deepEqual(calls[1], ["step", "new", { next_step_id: "quiet_hours" }]);
+});
+
+test("SC-89 every page has a help text of ours", async () => {
+  assert.equal(hasHelp(params, step), true);
+  assert.equal(hasHelp(undefined, { type: "form", step_id: "partner_a", handler: "frisky" }), true);
+  assert.equal(hasHelp({ domain: "hue" }, step), false);
+  assert.equal(hasHelp(params, { ...step, type: "abort" }), false);
+  const read = async (name) =>
+    JSON.parse(await readFile(new URL(`../../custom_components/frisky/${name}.json`, import.meta.url), "utf8"));
+  const pages = Object.keys((await read("strings")).options.step).map((step_id) => ({ step_id, handler: "entry1" }));
+  for (const language of ["de", "en", "es", "fr", "it", "nl", "pl", "pt"]) {
+    const { common } = await read(`translations/${language}`);
+    for (const page of [...pages, { step_id: "partner_a", handler: "frisky" }]) {
+      assert.ok(common[helpKey(page).split(".").at(-1)], `${language}: ${page.step_id}`);
+    }
+  }
 });

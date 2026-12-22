@@ -39,7 +39,6 @@ def test_sc_41_entry_contains_no_identity() -> None:
         "response",
         "responded_at",
         "end_reason",
-        "type",
     }
 
 
@@ -125,7 +124,6 @@ def test_sc_42_and_57_summary() -> None:
     assert stats["average_duration_minutes"] == 55
     assert stats["last_match_at"] == t(27, 21).isoformat()
     assert len(stats["entries"]) == 6
-    assert "nudge_total" not in stats
 
 
 def test_summary_without_entries() -> None:
@@ -173,33 +171,6 @@ def test_next_summary_at() -> None:
     assert next_summary_at("off", now, time(10)) is None
 
 
-def test_nudge_recorded_only_when_enabled() -> None:  # STAT-7
-    started = MatchLogged("nudge_started", t(6, 20))
-    assert MatchLog().apply(started, consent=True).entries == ()
-    log = MatchLog().apply(started, consent=True, record_nudge=True)
-    log = log.apply(
-        MatchLogged("nudge_ended", t(6, 20, 30), "match"), consent=True, record_nudge=True
-    )
-    log = log.apply(MatchLogged("started", t(6, 20, 30)), consent=True, record_nudge=True)
-    assert [e.type for e in log.entries] == ["nudge", "match"]
-    assert log.entries[0].end_reason == "match"
-    stats = summarize(log, date(2026, 11, 1), date(2026, 11, 30), TZ, include_nudge=True)
-    assert stats["matches_total"] == 1
-    assert stats["nudge_total"] == 1
-    assert "nudge_total" not in summarize(log, date(2026, 11, 1), date(2026, 11, 30), TZ)
-
-
-def test_open_match_and_nudge_are_tracked_separately() -> None:
-    log = MatchLog().apply(MatchLogged("nudge_started", t(6, 20)), consent=True, record_nudge=True)
-    log = log.apply(MatchLogged("ended", t(6, 21), "changed"), consent=True, record_nudge=True)
-    assert log.entries[0].end_reason is None  # a nudge entry is not closed by a match event
-
-
-def test_stop_recording_closes_open_nudge() -> None:
-    log = MatchLog().apply(MatchLogged("nudge_started", t(6, 20)), consent=True, record_nudge=True)
-    assert log.stop_recording(t(6, 21)).entries[0].end_reason == "recording_stopped"
-
-
 def test_old_entries_without_type_are_matches() -> None:
     data = {
         "entries": [
@@ -212,4 +183,11 @@ def test_old_entries_without_type_are_matches() -> None:
             }
         ]
     }
-    assert MatchLog.from_dict(data).entries[0].type == "match"
+    assert len(MatchLog.from_dict(data).entries) == 1
+
+
+def test_nudges_of_v0_1_0_are_dropped() -> None:  # STAT-7
+    log = MatchLog().apply(MatchLogged("started", t(6, 20)), consent=True)
+    entry = log.to_dict()["entries"][0]
+    old = {"entries": [{**entry, "type": "match"}, {**entry, "type": "nudge"}]}
+    assert MatchLog.from_dict(old) == log

@@ -16,7 +16,7 @@ Users can still rename them in Home Assistant afterwards.
 | `sensor.frisky_<p>_mood_expires` | sensor (`timestamp`) | `expires_at` or unknown | Masked (unknown) under the same rules as the mood. |
 | `select.frisky_<p>_show_mood` | select | `off`, `on` | Sharing opt-in of that partner. A select, not a switch (`ENT-10`). |
 | `select.frisky_<p>_count_matches` | select | `off`, `on` | Statistics consent of that partner (`STAT-2`). A select, not a switch (`ENT-10`). |
-| `sensor.frisky_result` | sensor (`enum`) | `none`, `nudge`, `match` | Never masked; it is the shared result. |
+| `sensor.frisky_result` | sensor (`enum`) | `none`, `match` | Never masked; it is the shared result. |
 | `binary_sensor.frisky_match` | binary_sensor | on/off | `on` while outcome is `match`. Convenience for automations and conditional cards. |
 | `binary_sensor.frisky_match_accepted` | binary_sensor | on/off | `on` while the current match is accepted by both (`MATCH-11`). |
 | `button.frisky_<p>_accept_match` / `button.frisky_<p>_decline_match` | button | – | Respond to the current match (`MATCH-9`). |
@@ -112,10 +112,11 @@ a dashboard card. Command: `frisky/subscribe_own`, without parameters.
   |-----|---------|
   | `partner`, `name` | Partner ID (for the services above) and display name of the viewer. |
   | `mood` | `mood_id`, `set_at`, `expires_at` of the viewer's **own** mood, shared or not; `null` without a mood. |
-  | `outcome`, `outcome_since` | `none`, `nudge` or `match`, and since when; `null` for `none`. Masked by `PRIV-12`. |
-  | `can_join` | Whether *I'm in* leads to a match (`NOTIF-18`). |
+  | `outcome`, `outcome_since` | `none` or `match`, and since when: the start of the match or the last answer; `null` for `none`. |
   | `can_respond`, `response` | Whether the viewer can still answer the match, and their **own** answer (`none`, `accepted`). |
+  | `partner_accepted`, `partner_name` | Whether the other partner accepted (`MATCH-16`); their name only then. |
   | `match_accepted` | Both accepted (`MATCH-11`). |
+  | `partner_mood` | Name of the other partner and their `mood` (`name`, `emoji`, `set_at`, `expires_at`, or `null` without one), only while it is shared (`PRIV-10`); otherwise `null`. |
   | `show_mood`, `count_matches` | The viewer's own two settings. |
   | `statistics` | Counts, see `STAT-19`; `null` unless both partners count matches. |
   | `moods` | `mood_id`, `name`, `emoji` of all moods, in order. |
@@ -131,7 +132,7 @@ The dashboard card ([11](11-dashboard-card.md)) writes with these commands:
 | Command | Fields | Effect |
 |---------|--------|--------|
 | `frisky/set_own_mood` | `mood` (`mood_id` or `null`), and either `minutes` (15 – 1440) or `until_reset` | Like `set_mood`; `null` like `clear_mood`. |
-| `frisky/own_action` | `action`: `accept`, `decline` or `im_in` | Like the button of a notification (`MATCH-9`, `NOTIF-18`). |
+| `frisky/own_action` | `action`: `accept` or `decline` | Like the button of a notification (`MATCH-9`). |
 | `frisky/set_own_settings` | `show_mood`, `count_matches` (both optional) | Like the two `select` entities. |
 
 - **SRV-7** These commands MUST act for the signed-in partner only, without a parameter for a partner. Everybody else,

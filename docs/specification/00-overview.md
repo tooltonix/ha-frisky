@@ -16,7 +16,7 @@ The core promise is **"you only find out when it's mutual"**.
 | ID   | Goal |
 |------|------|
 | G-1  | Let each partner set a mood quickly from a phone or dashboard. |
-| G-2  | Notify both partners only when their moods match (or nudge the undecided one, see *nudge*). |
+| G-2  | Notify both partners only when their moods match. |
 | G-3  | Never expose a partner's mood unless that partner has opted in to sharing. |
 | G-4  | Keep all data local to the Home Assistant instance. No cloud, no third-party service. |
 | G-5  | Be fully configurable through the Home Assistant UI (no YAML required). |
@@ -36,12 +36,12 @@ The core promise is **"you only find out when it's mutual"**.
 ## 4. MVP scope
 
 1. Setup of exactly two partners via a config flow.
-2. A user-editable list of moods (name, optional emoji, order, blocking flag; match and nudge rules for custom moods).
-3. Symmetric match evaluation with three outcomes: `none`, `nudge`, `match`.
-4. Push notifications on `nudge`, on `match`, and when a notified match ends.
+2. A user-editable list of moods (name, optional emoji, order, blocking flag, which moods match).
+3. Symmetric match evaluation with two outcomes: `none`, `match`.
+4. Push notifications on `match` and when a notified match ends.
 5. Mood lifetime: selectable duration, optional daily reset time, optional clear-after-match.
 6. Expiry reminder with an *Extend* action; per-partner default duration; match protection (`LIFE-18`).
-7. *Accept* / *Decline* on a match, with "Match accepted" / "Match declined" notifications (`MATCH-9` …).
+7. *Accept* / *Decline* on a match, with "Match confirmed" / "Match declined" notifications (`MATCH-9` …).
 8. Per-partner quiet hours (notifications are held, not dropped).
 9. Debounce of rapid mood changes.
 10. Per-partner sharing opt-in, optional reciprocity rule.

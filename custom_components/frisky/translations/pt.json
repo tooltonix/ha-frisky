@@ -36,7 +36,7 @@
       "single_instance_allowed": "O Frisky já está configurado. Suporta um casal por Home Assistant."
     },
     "create_entry": {
-      "default": "Mantenha o nome de dispositivo sugerido abaixo e não escolha nenhuma área: com uma área, o dispositivo aparece nas vistas por área e nos assistentes de voz."
+      "default": "Mantenha o nome de dispositivo sugerido abaixo e não escolha nenhuma área: com uma área, o dispositivo aparece nas vistas por área e nos assistentes de voz.\n\nDepois, recarrega esta página uma vez para o cartão aparecer no seletor de cartões.\n\n&nbsp;"
     }
   },
   "options": {
@@ -69,26 +69,15 @@
           "name": "Nome",
           "emoji": "Emoji",
           "blocks_all": "Significa sempre não",
+          "matches_with": "Sintonia com",
           "delete": "Apagar este estado"
         },
         "data_description": {
-          "name": "Aparece na lista de estados do painel. Exemplo: Miminhos.",
-          "emoji": "Opcional, aparece antes do nome. Exemplo: 🤗",
-          "blocks_all": "Com este estado nunca há sintonia nem empurrãozinho, seja o que for que a outra pessoa escolha. Exemplo: Hoje não.",
+          "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+          "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+          "blocks_all": "Ligado: com este estado nunca há sintonia, escolha a outra pessoa o que escolher. A lista abaixo não conta nesse caso.",
+          "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
           "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem."
-        },
-        "submit": "Guardar"
-      },
-      "mood_rules": {
-        "title": "O que combina com {mood}?",
-        "description": "Os resultados entre os quatro estados incluídos são fixos. Aqui escolhes apenas para os teus estados próprios.",
-        "data": {
-          "matches_with": "Sintonia com",
-          "nudge_with": "Empurrãozinho com"
-        },
-        "data_description": {
-          "matches_with": "Ambos recebem uma notificação de sintonia. Exemplo: Miminhos combina com Sim, por favor. Se um estado estiver nas duas listas, conta a sintonia.",
-          "nudge_with": "A pessoa indecisa recebe um empurrãozinho com o botão “Alinho”. Exemplo: Miminhos e Talvez."
         },
         "submit": "Guardar"
       },
@@ -154,14 +143,12 @@
         "title": "Notificações",
         "description": "Mantém os textos discretos: podem aparecer no ecrã bloqueado.",
         "data": {
-          "nudge_notifications": "Enviar notificações de empurrãozinho",
           "partner_a_self_confirmation": "{partner_a}: confirmar meu humor para mim",
           "partner_b_self_confirmation": "{partner_b}: confirmar meu humor para mim",
           "dashboard_path": "Página a abrir",
-          "message_nudge": "Empurrãozinho (à pessoa indecisa)",
           "message_accept_pending": "Aceite, à espera da outra pessoa",
           "message_match": "Sintonia",
-          "message_match_accepted": "Sintonia aceite",
+          "message_match_accepted": "Sintonia confirmada",
           "message_match_declined": "Sintonia recusada",
           "message_match_ended": "Sintonia terminada",
           "message_expiry_reminder": "Expira em breve",
@@ -170,11 +157,9 @@
           "message_summary_monthly": "Resumo mensal ({count} = sintonias)"
         },
         "data_description": {
-          "nudge_notifications": "Se uma pessoa disser Talvez e a outra Sim, por favor, a pessoa indecisa recebe um empurrãozinho. Desligado: sem mensagem; só o veem no painel.",
           "partner_a_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
           "partner_b_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
           "dashboard_path": "A página do painel que abre quando tocas numa notificação, p. ex. /dashboard-us/animo. Abre no navegador a página com o cartão e copia a parte do endereço depois do nome do servidor. Vazio: o Home Assistant abre como habitualmente.",
-          "message_nudge": "Enviada a quem disse Talvez.",
           "message_accept_pending": "Enviada a ti depois de aceitares, enquanto a outra pessoa ainda não respondeu.",
           "message_match": "Enviada a ambos quando os vossos estados coincidem.",
           "message_match_accepted": "Enviada a ambos quando os dois aceitaram.",
@@ -193,14 +178,12 @@
         "data": {
           "statistics_retention_days": "Guardar durante (dias)",
           "statistics_summary": "Resumo",
-          "summary_time": "Hora do resumo",
-          "record_nudge": "Contar também os empurrõezinhos"
+          "summary_time": "Hora do resumo"
         },
         "data_description": {
           "statistics_retention_days": "As sintonias mais antigas são apagadas automaticamente. Exemplo: 365 = um ano.",
           "statistics_summary": "Uma mensagem curta para ambos com o número de sintonias. Exemplo: “Esta semana: 3 sintonias”.",
-          "summary_time": "Semanal: à segunda-feira a esta hora. Mensal: no dia 1 a esta hora. Exemplo: 10:00.",
-          "record_nudge": "Desligado: só se contam as sintonias reais. Ligado: os empurrõezinhos também são contados, à parte."
+          "summary_time": "Semanal: à segunda-feira a esta hora. Mensal: no dia 1 a esta hora. Exemplo: 10:00."
         },
         "submit": "Guardar"
       },
@@ -220,14 +203,14 @@
         },
         "data_description": {
           "debounce_seconds": "Tempo para mudar de ideia: se você mudar o humor de novo dentro desse tempo, nenhum aviso é enviado. Exemplo: 60 = um minuto.",
-          "match_hold_minutes": "Depois de uma sintonia (ou aceitação), ambos os estados continuam ativos pelo menos este tempo. Exemplo: 120 = duas horas.",
+          "match_hold_minutes": "Depois de uma sintonia (ou aceitação), ambos os estados continuam ativos pelo menos este tempo. Exemplo: 30 = meia hora.",
           "clear_after_match_minutes": "Ambos os estados terminam sozinhos este tempo depois da sintonia. Exemplo: 180 = três horas.",
           "expiry_reminder_minutes": "Recebes uma mensagem este tempo antes de o teu estado terminar, para poderes prolongá-lo. Os estados mais curtos não recebem nenhuma. Exemplo: 30, estado até às 22:00, mensagem às 21:30.",
           "daily_reset_time": "Todos os dias a esta hora, ambos os estados terminam sem mensagem. Exemplo: 04:00, para que cada dia comece de novo.",
           "reciprocal_sharing": "Exemplo: só Alex mostra o seu estado. Então ambos ficam ocultos, até Sam também mostrar o seu.",
-          "partner_a_default_duration_minutes": "Por quanto tempo um novo humor fica ativo antes de terminar sozinho. Exemplo: 240 = 4 horas.",
-          "partner_b_default_duration_minutes": "Por quanto tempo um novo humor fica ativo antes de terminar sozinho. Exemplo: 240 = 4 horas.",
-          "duration_presets": "Por exemplo 15, 30, 60, 120, 240. Cada um entre 15 e 1440."
+          "partner_a_default_duration_minutes": "Por quanto tempo um novo humor fica ativo antes de terminar sozinho. Exemplo: 30 = meia hora.",
+          "partner_b_default_duration_minutes": "Por quanto tempo um novo humor fica ativo antes de terminar sozinho. Exemplo: 30 = meia hora.",
+          "duration_presets": "Por exemplo 15, 30, 60, 120. Cada um entre 15 e 1440."
         },
         "submit": "Guardar"
       },
@@ -317,7 +300,6 @@
         "name": "Resultado",
         "state": {
           "none": "Sem sintonia",
-          "nudge": "Empurrãozinho",
           "match": "Sintonia"
         }
       },
@@ -482,15 +464,15 @@
     "card_title": "O meu estado de espírito",
     "card_no_mood": "Nenhum estado de espírito escolhido",
     "card_tap_to_choose": "Toca para escolher",
-    "card_left": "faltam {time}",
     "card_until": "até: {time}",
-    "card_result_none": "Sem sintonia",
-    "card_result_nudge": "Empurrãozinho 😏",
-    "card_result_match": "Sintonia 🔥",
-    "card_result_waiting": "Aceite ✓ – à espera do teu par",
-    "card_result_accepted": "Sintonia aceite 🎉",
+    "card_result_none": "Ainda sem sintonia",
+    "card_result_match": "Sintonia",
+    "card_result_waiting": "Sintonia aceite",
+    "card_result_accepted": "Sintonia confirmada",
     "card_since": "desde: {time}",
-    "card_im_in": "Alinho",
+    "card_accepted_both": "aceite por ambos",
+    "card_accepted_you": "aceite por ti",
+    "card_accepted_partner": "aceite por {name}",
     "card_accept": "Aceitar",
     "card_decline": "Recusar",
     "card_show_mood": "Mostrar o meu estado de espírito",
@@ -511,9 +493,20 @@
     "card_error": "Não funcionou. Tenta novamente.",
     "card_help_mood": "Estado de espírito: aqui só tu o vês. Toca nele para o mudar. Nada é enviado até tocares em «Concluído».",
     "card_help_duration": "Quanto tempo: depois disso, o teu estado de espírito termina sozinho. Exemplo: 15 minutos, escolhido às 21:00, termina às 21:15. O anel mostra quanto tempo falta.",
-    "card_help_result": "Resultado: «Sintonia» significa que os vossos estados de espírito combinam. «Sem sintonia» significa que não combinam ou que falta escolher um deles. Não é dito qual dos casos. O resultado chega cerca de um minuto depois da última alteração, por isso ainda podes mudar de ideias.",
-    "card_help_nudge": "Empurrãozinho: uma pessoa quer e a outra disse Talvez, ou ambas disseram Talvez. Quem disse Talvez recebe um empurrãozinho com o botão «Alinho». Transforma o Talvez num Sim, e há sintonia. Se ambas disseram Talvez, ambas têm de tocar. Se não fizeres nada, a outra pessoa não recebe nenhuma mensagem.",
-    "card_help_show_mood": "Desligado, mais ninguém o vê. Ligado, pode vê-lo qualquer pessoa que use este Home Assistant, mesmo sem sintonia.",
-    "card_help_count_matches": "Conta quantas vezes houve sintonia, nunca os vossos estados de espírito. Só funciona se os dois ligarem esta opção."
+    "card_help_result": "Resultado: «Sintonia» significa que os vossos estados de espírito combinam. «Ainda sem sintonia» significa que não combinam ou que falta escolher um deles. Não é dito qual dos casos. O resultado chega cerca de um minuto depois da última alteração, por isso ainda podes mudar de ideias.",
+    "card_help_circle": "O círculo mostra quem aceitou uma sintonia. Cinzento: ainda ninguém, ou não há sintonia.",
+    "card_help_circle_half": "Metade: uma pessoa aceitou. Em baixo vês quem.",
+    "card_help_circle_full": "Completo: ambos aceitaram. Está combinado.",
+    "card_help_show_mood": "Desligado, mais ninguém o vê. Ligado, pode vê-lo qualquer pessoa que use este Home Assistant, mesmo sem sintonia. Se ambos ligarem, a figura no canto superior direito mostra o estado da outra pessoa.",
+    "card_help_count_matches": "Conta quantas vezes houve sintonia, nunca os vossos estados de espírito. Só funciona se os dois ligarem esta opção.",
+    "options_help_setup": "Aqui indicas quem são vocês os dois. Cada pessoa precisa do seu utilizador do Home Assistant e do seu telemóvel.\n\nExemplo: Alex, utilizador «Alex», telemóvel «Telemóvel azul (Alex)». O nome e o telemóvel podem mudar mais tarde, o utilizador não.",
+    "options_help_init": "Aqui ajusta-se tudo. Não é preciso mudar nada, o Frisky funciona assim.\n\nEstados de espírito: mudar nomes ou criar outros. Horas de silêncio: quando nada deve incomodar. Notificações: mudar os textos. Estatísticas: durante quanto tempo ficam guardadas. Avançado: tempos e visibilidade. Nomes e telemóveis: por exemplo, com um telemóvel novo.",
+    "options_help_moods": "Toca num estado para o mudar ou apagar, ou em + para criar um.\n\nExemplo: + → «Noite de cinema» 🎬. São precisos pelo menos dois.",
+    "options_help_mood_edit": "Aqui decides com o que combina este estado. Exemplo: «Noite de cinema» só combina com «Sim, por favor». Se a outra pessoa escolher «Surpreende-me», não há sintonia. O outro estado ajusta-se sozinho.\n\nSe escolherem os dois o mesmo, há sempre sintonia. Um estado que significa sempre não nunca dá sintonia. «Miminhos» só combina com «Miminhos», por isso não tem lista.",
+    "options_help_quiet_hours": "Durante as horas de silêncio não chega nenhuma mensagem ao telemóvel. Espera e chega depois, mas só se ainda for verdade.\n\nExemplo: silêncio das 22:00 às 07:00. Uma sintonia das 23:00 já terminou às 07:00, por isso o telemóvel fica calado. Cada pessoa tem as suas horas.",
+    "options_help_notifications": "Aqui mudas os textos das mensagens. Um campo vazio volta ao texto padrão.\n\nExemplo: «Há sintonia 🔥» passa a «Vê a app». Lembra-te de que o texto pode aparecer no ecrã bloqueado.",
+    "options_help_statistics": "O Frisky conta quantas vezes houve sintonia, nunca os vossos estados. Só funciona se ambos ligarem a contagem no cartão.\n\nExemplo de resumo: «Esta semana: 2 sintonias 🔥».",
+    "options_help_advanced": "Estes valores servem para quase toda a gente, podem deixá-los assim.\n\nExemplo: um estado dura 15 minutos. Se quiserem mais tempo, ponham 60. Depois de uma mudança, o Frisky espera um momento para que um engano não envie uma mensagem.",
+    "options_help_partners": "Aqui mudas nomes e telemóveis, por exemplo com um telemóvel novo. Tudo o resto fica como está.\n\nO utilizador do Home Assistant não pode ser mudado. Para isso é preciso configurar o Frisky de novo."
   }
 }

@@ -35,14 +35,14 @@ visible_state(p):
 - **PRIV-3** Log messages MUST NOT contain mood names, mood IDs, or rules. Debug logs MAY contain outcomes.
 - **PRIV-4** Diagnostics (`diagnostics.py`, if implemented) MUST redact moods, partner names and notify targets.
 - **PRIV-5** `not_set` vs `hidden` reveals whether a partner has *any* active mood. This is accepted: it signals engagement, not content. A future option MAY mask `not_set` as `hidden` as well (`Q-PRIV-1`).
-- **PRIV-10** The own view (`SRV-4`) MUST NOT contain the other partner's mood, expiry, settings, answer or name. The
-  outcome is the only thing in it that depends on the other partner.
+- **PRIV-10** The own view (`SRV-4`) MUST NOT contain the other partner's mood, expiry, settings, answer or name. There are
+  two exceptions: that the other partner accepted a match, with their name (`MATCH-16`), and their mood while it is shared
+  under the rules of `visible_state`. A missing mood MUST look the same whatever the reason: not shared by one of the
+  two, or by both. No match MUST look the same whether the other partner has no mood or one that does not fit.
 - **PRIV-11** The own view MUST only be sent when its content has changed, so that nobody can tell from a message that the
-  other partner just did something. A change by the other partner MUST NOT affect it before the evaluation (`LIFE-9`).
+  other partner just did something. A change by the other partner MUST NOT affect it before the evaluation (`LIFE-9`), except for a mood both show.
   Counts that change with the date (`STAT-19`) MUST be sent at midnight, not with the other partner's next action.
-- **PRIV-12** A nudge MUST only appear in the own view of a partner it is meant for (`NOTIF-17`). The keen partner's view
-  says `none`. `outcome_since` of a nudge MUST NOT be earlier than the viewer's own mood, because it would reveal
-  since when the other partner has been undecided. `sensor.frisky_result` is not affected; it shows a nudge to everybody.
+- **PRIV-12** *(withdrawn, ADR-0013)*
 
 ## 2. Recorder and history
 
@@ -73,7 +73,7 @@ recorder:
       - frisky_outcome_changed
       - frisky_match_accepted
       - call_service                    # holds the mood you pick on the dashboard
-      - mobile_app_notification_action  # holds who tapped Accept / Decline / I'm in
+      - mobile_app_notification_action  # holds who tapped Accept / Decline
 
 logbook:
   exclude:
@@ -89,9 +89,8 @@ logbook:
   outcome can narrow down the other partner's mood. This is inherent to any matching mechanism. Debounce (`LIFE-9`) and
   sending each outcome notification only once per episode (`NOTIF-4`) slow it down; the threat model documents it.
 
-- **PRIV-9** Responses to a match: a single acceptance is never shown (`MATCH-16`). When a match is declined, the partner
-  who accepted can infer that the other declined. This is inherent with two people and accepted; texts stay neutral (`MATCH-15`). Likewise, the `nudge` notification tells
-  the undecided partner that the other is keen (`NOTIF-17`) – that is its purpose.
+- **PRIV-9** Responses to a match: a single acceptance is shown only in the other partner's own view (`MATCH-16`). When a match is declined, the partner
+  who accepted can infer that the other declined. This is inherent with two people and accepted; texts stay neutral (`MATCH-15`).
 
 ## 3. Persistence
 
@@ -116,16 +115,16 @@ Runtime state schema (v1):
       "share": false
     }
   },
-  "outcome": "nudge",
+  "outcome": "match",
   "outcome_since": "2026-12-20T19:01:00+00:00",
   "episode": {
-    "<partner_id>": { "notified_nudge": true, "notified_match": false, "response": "none" }
+    "<partner_id>": { "notified_match": true, "response": "none" }
   },
-  "match_started_at": null,
+  "match_started_at": "2026-12-20T19:01:00+00:00",
   "response_result": null,
   "clear_after_match_at": null,
   "held_notifications": {
-    "<partner_id>": [{ "type": "nudge", "created_at": "..." }]
+    "<partner_id>": [{ "type": "match", "created_at": "..." }]
   }
 }
 ```
@@ -135,7 +134,7 @@ Runtime state schema (v1):
 | Actor | Protected? | Notes |
 |-------|:----------:|-------|
 | Other partner (via dashboard/entities) | ✅ | Core guarantee via masking and ownership checks (ENT-7). |
-| Other partner (via the own view) | ✅ | Only the viewer's own data and the outcome, no hint about timing (PRIV-10 … PRIV-12). |
+| Other partner (via the own view) | ✅ | Only the viewer's own data and the outcome, no hint about timing (PRIV-10, PRIV-11). |
 | Other partner (probing via own mood) | ⚠️ | Partially possible, see PRIV-8. |
 | Household members (logbook/history) | ✅ with PRIV-7 | Requires the recommended recorder/logbook exclusion. |
 | Guests, children, wall tablets (seeing) | ✅ with DOC-1, ENT-8 | Hidden by default; conditional dashboard cards. A shared mood is readable by every account (PRIV-2). |

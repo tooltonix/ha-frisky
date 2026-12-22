@@ -36,7 +36,7 @@
       "single_instance_allowed": "Frisky is already set up. It supports one couple per Home Assistant."
     },
     "create_entry": {
-      "default": "Keep the suggested device name below and leave the area empty: with an area, the device shows up in area views and in voice assistants."
+      "default": "Keep the suggested device name below and leave the area empty: with an area, the device shows up in area views and in voice assistants.\n\nAfterwards, reload this page once so that the card shows up in the card picker.\n\n&nbsp;"
     }
   },
   "options": {
@@ -69,26 +69,15 @@
           "name": "Name",
           "emoji": "Emoji",
           "blocks_all": "Always means no",
+          "matches_with": "Match with",
           "delete": "Delete this mood"
         },
         "data_description": {
-          "name": "Shown in the mood list on the dashboard. Example: Cuddle.",
-          "emoji": "Optional, shown before the name. Example: 🤗",
-          "blocks_all": "With this mood there is never a match or a nudge, whatever the other person picks. Example: Not tonight.",
+          "name": "Shown in the mood list on the dashboard. Example: Movie night.",
+          "emoji": "Optional, shown before the name. Example: 🎬",
+          "blocks_all": "On: this mood never leads to a match, whatever the other person picks. The list below then does not count.",
+          "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please.",
           "delete": "Removes the mood from the list. If it is active right now, it ends without a message."
-        },
-        "submit": "Save"
-      },
-      "mood_rules": {
-        "title": "What fits with {mood}?",
-        "description": "The results between the four built-in moods are fixed. Here you only choose for your own moods.",
-        "data": {
-          "matches_with": "Match with",
-          "nudge_with": "Nudge with"
-        },
-        "data_description": {
-          "matches_with": "Both of you get a match notification. Example: Cuddle matches Yes please. If a mood is in both lists, the match counts.",
-          "nudge_with": "Whoever is undecided gets a gentle nudge with an “I'm in” button. Example: Cuddle and Maybe."
         },
         "submit": "Save"
       },
@@ -154,14 +143,12 @@
         "title": "Notifications",
         "description": "Keep texts discreet: they can appear on a locked screen.",
         "data": {
-          "nudge_notifications": "Send nudge notifications",
           "partner_a_self_confirmation": "{partner_a}: confirm my mood to me",
           "partner_b_self_confirmation": "{partner_b}: confirm my mood to me",
           "dashboard_path": "Page to open",
-          "message_nudge": "Nudge (to whoever is undecided)",
           "message_accept_pending": "Accepted, waiting for partner",
           "message_match": "Match",
-          "message_match_accepted": "Match accepted",
+          "message_match_accepted": "Match confirmed",
           "message_match_declined": "Match declined",
           "message_match_ended": "Match over",
           "message_expiry_reminder": "Expires soon",
@@ -170,11 +157,9 @@
           "message_summary_monthly": "Monthly summary ({count} = matches)"
         },
         "data_description": {
-          "nudge_notifications": "If one of you says Maybe and the other Yes please, the undecided one gets a gentle nudge. Off: no message, you only see it on the dashboard.",
           "partner_a_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
           "partner_b_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
           "dashboard_path": "The dashboard page that opens when you tap a notification, e.g. /dashboard-us/mood. Open the page with the card in your browser and copy the part of the address after the host name. Empty: Home Assistant opens as usual.",
-          "message_nudge": "Sent to whoever said Maybe.",
           "message_accept_pending": "Sent to you after you accepted, while the other person has not answered yet.",
           "message_match": "Sent to both of you when your moods match.",
           "message_match_accepted": "Sent to both of you when both have accepted.",
@@ -193,14 +178,12 @@
         "data": {
           "statistics_retention_days": "Keep for (days)",
           "statistics_summary": "Summary",
-          "summary_time": "Summary time",
-          "record_nudge": "Also count nudges"
+          "summary_time": "Summary time"
         },
         "data_description": {
           "statistics_retention_days": "Older matches are deleted by themselves. Example: 365 = one year.",
           "statistics_summary": "A short message to both of you with the number of matches. Example: “This week: 3 matches”.",
-          "summary_time": "Weekly: Monday at this time. Monthly: on the 1st at this time. Example: 10:00.",
-          "record_nudge": "Off: only real matches are counted. On: nudges are counted as well, separately."
+          "summary_time": "Weekly: Monday at this time. Monthly: on the 1st at this time. Example: 10:00."
         },
         "submit": "Save"
       },
@@ -220,14 +203,14 @@
         },
         "data_description": {
           "debounce_seconds": "Time to change your mind: if you change your mood again within this time, no push goes out. Example: 60 = one minute.",
-          "match_hold_minutes": "After a match (or acceptance), both moods stay active at least this long. Example: 120 = two hours.",
+          "match_hold_minutes": "After a match (or acceptance), both moods stay active at least this long. Example: 30 = half an hour.",
           "clear_after_match_minutes": "Both moods end by themselves this long after the match. Example: 180 = three hours.",
           "expiry_reminder_minutes": "You get a message this long before your mood ends, so you can extend it. Shorter moods get none. Example: 30, mood until 22:00, message at 21:30.",
           "daily_reset_time": "Every day at this time both moods end without a message. Example: 04:00, so every day starts fresh.",
           "reciprocal_sharing": "Example: only Alex shows their mood. Then Sam's mood stays hidden, and Alex's as well, until both show theirs.",
           "partner_a_default_duration_minutes": "How long a new mood stays active before it ends by itself. A different duration can be picked on the dashboard. Example: 30 = half an hour.",
           "partner_b_default_duration_minutes": "How long a new mood stays active before it ends by itself. A different duration can be picked on the dashboard. Example: 30 = half an hour.",
-          "duration_presets": "For example 15, 30, 60, 120, 240. Each between 15 and 1440."
+          "duration_presets": "For example 15, 30, 60, 120. Each between 15 and 1440."
         },
         "submit": "Save"
       },
@@ -317,7 +300,6 @@
         "name": "Result",
         "state": {
           "none": "No match",
-          "nudge": "Nudge",
           "match": "Match"
         }
       },
@@ -482,15 +464,15 @@
     "card_title": "My mood",
     "card_no_mood": "No mood set",
     "card_tap_to_choose": "Tap to choose",
-    "card_left": "{time} left",
     "card_until": "until {time}",
-    "card_result_none": "No match",
-    "card_result_nudge": "Nudge 😏",
-    "card_result_match": "Match 🔥",
-    "card_result_waiting": "Accepted ✓ – waiting for your partner",
-    "card_result_accepted": "Match accepted 🎉",
+    "card_result_none": "No match yet",
+    "card_result_match": "Match",
+    "card_result_waiting": "Match accepted",
+    "card_result_accepted": "Match confirmed",
     "card_since": "since {time}",
-    "card_im_in": "I'm in",
+    "card_accepted_both": "accepted by both of you",
+    "card_accepted_you": "accepted by you",
+    "card_accepted_partner": "accepted by {name}",
     "card_accept": "Accept",
     "card_decline": "Decline",
     "card_show_mood": "Show my mood",
@@ -511,9 +493,20 @@
     "card_error": "That did not work. Please try again.",
     "card_help_mood": "Mood: Only you see your mood here. Tap it to change it. Nothing is sent until you tap “Done”.",
     "card_help_duration": "How long: Your mood ends by itself after this time. Example: 15 minutes, set at 9:00 pm, ends at 9:15 pm. The ring shows how much time is left.",
-    "card_help_result": "Result: “Match” means your moods fit together. “No match” means they do not, or one of you has not chosen anything. You are not told which. The result comes about one minute after the last change, so you can still change your mind.",
-    "card_help_nudge": "Nudge: One of you wants to and the other said Maybe, or you both said Maybe. Whoever said Maybe gets a nudge with the button “I'm in”. It turns the Maybe into a Yes, and you have a match. If you both said Maybe, you both have to tap it. If you do nothing, the other person gets no message.",
-    "card_help_show_mood": "Off means nobody else sees your mood. On means everybody who can use this Home Assistant may see it, even without a match.",
-    "card_help_count_matches": "Counts how often you matched, never your moods. It only works if both of you turn it on."
+    "card_help_result": "Result: “Match” means your moods fit together. “No match yet” means they do not, or one of you has not chosen anything. You are not told which. The result comes about one minute after the last change, so you can still change your mind.",
+    "card_help_circle": "The circle shows who has accepted a match. Grey: nobody has yet, or there is no match.",
+    "card_help_circle_half": "Half: one of you has accepted. Below it says who.",
+    "card_help_circle_full": "Full: you both accepted. It's a date.",
+    "card_help_show_mood": "Off means nobody else sees your mood. On means everybody who can use this Home Assistant may see it, even without a match. If both of you switch it on, tapping the person at the top right shows you each other's mood.",
+    "card_help_count_matches": "Counts how often you matched, never your moods. It only works if both of you turn it on.",
+    "options_help_setup": "Here you say who the two of you are. Each person needs their own Home Assistant user and their own phone.\n\nExample: Alex, user \"Alex\", phone \"Blue phone (Alex)\". You can change name and phone later, but not the user.",
+    "options_help_init": "Everything can be set up here. You do not have to change anything, Frisky works as it is.\n\nMoods: rename them or add your own. Quiet hours: when nothing should disturb you. Notifications: change the texts. Statistics: how long matches are kept. Advanced: times and visibility. Names and phones: for example after getting a new phone.",
+    "options_help_moods": "Tap a mood to change or delete it, or + to add your own.\n\nExample: + → \"Movie night\" 🎬. You need at least two moods.",
+    "options_help_mood_edit": "\"Matches with\" decides what this mood goes with. Example: \"Movie night\" only goes with \"Yes please\". If the other person picks \"Surprise me\", there is no match. The other mood is changed to fit by itself.\n\nIf you both pick the same mood, it always matches. \"Always means no\" never gives a match. \"Cuddle\" only ever matches \"Cuddle\", so it has no list.",
+    "options_help_quiet_hours": "During quiet hours no message reaches the phone. It waits and arrives afterwards, but only if it is still true.\n\nExample: quiet from 22:00 to 07:00. A match at 23:00 is over by 07:00, so the phone stays silent. Each person has their own quiet hours.",
+    "options_help_notifications": "Here you change the texts of the messages. An empty field gets the standard text back.\n\nExample: \"It's a match 🔥\" becomes \"Have a look at the app\". Keep in mind that the text may show on the lock screen.",
+    "options_help_statistics": "Frisky counts how often you had a match, never your moods. This only works while you both switch on \"Count our matches\" on the card.\n\nExample of a summary: \"This week: 2 matches 🔥\".",
+    "options_help_advanced": "These values suit most people, you can simply leave them.\n\nExample: a mood lasts 15 minutes. If you want more time, enter 60 here. After a change Frisky waits a moment, so that a slip does not send a message.",
+    "options_help_partners": "Here you change names and phones, for example after getting a new phone. Everything else stays as it is.\n\nThe Home Assistant user cannot be changed. For that you need to set up Frisky again."
   }
 }

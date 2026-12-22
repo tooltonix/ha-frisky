@@ -142,7 +142,7 @@ test("SC-82 nothing is sent before Done", { skip }, async () => {
   const chosen = await run(`$(".lengths [aria-checked=true]").textContent`);
   assert.match(chosen, /^15\smin$/);
   assert.equal(await run(`$(".danger")`), null, "no mood, nothing to clear");
-  await run(`$$(".moods button")[2].click(); $$(".lengths button")[1].click()`);
+  await run(`$$(".moods button")[1].click(); $$(".lengths button")[1].click()`);
   await shot("dialog");
   assert.deepEqual(await overflow(), []);
   assert.deepEqual(await run("sent"), []);
@@ -160,8 +160,8 @@ test("SC-82 cancelling sends nothing, clearing does", { skip }, async () => {
   assert.deepEqual(await run("sent"), []);
   await run(`$(".mood").click()`);
   const marked = `$$(".moods button").findIndex((b) => b.getAttribute("aria-checked") === "true")`;
-  assert.equal(await run(marked), 2, "the current mood again");
-  assert.equal(await run(`$$(".lengths button").length`), 6, "presets and the daily reset");
+  assert.equal(await run(marked), 1, "the current mood again");
+  assert.equal(await run(`$$(".lengths button").length`), 5, "presets and the daily reset");
   await run(`$(".danger").click()`);
   assert.deepEqual(await run("sent"), [{ type: "frisky/set_own_mood", mood: null }]);
 });
@@ -175,14 +175,23 @@ test("a refused command keeps the dialog open", { skip }, async () => {
 });
 
 test("SC-83 result, buttons and settings", { skip }, async () => {
-  await open("view=nudge");
-  await shot("nudge");
-  assert.match(await run(`$(".result").textContent`), /^Nudge 😏since .*I'm in$/);
-  await run(`$("[data-key=im_in]").click()`);
+  await open("view=shared");
+  await shot("shared");
+  await run(`$(".icon.partner").click()`);
+  await shot("partner");
+  assert.match(await run(`$("dialog").textContent`), /^Sam🔥Yes pleaseuntil /);
+  await run(`$("dialog .close").click()`);
+  await pause(50);
+  assert.equal(await run(`$("dialog")`), null, "the X closes it");
+  await run(`$(".icon.partner").click()`);
+  await run(`push({ ...baseView, show_mood: true })`);
+  await pause(50);
+  assert.equal(await run(`$("dialog")`), null, "closes when the mood is no longer shown");
+  assert.equal(await run(`$(".icon.partner")`), null);
+  assert.match(await run(`$(".result").textContent`), /^\?No match yet$/);
   await run(`$("[data-key=show_mood]").click()`);
   assert.deepEqual(await run("sent"), [
-    { type: "frisky/own_action", action: "im_in" },
-    { type: "frisky/set_own_settings", show_mood: true },
+    { type: "frisky/set_own_settings", show_mood: false },
   ]);
   // refused: the switch goes back and the reason is shown
   await run(`window.fail = true; $("[data-key=count_matches]").click()`);
@@ -190,7 +199,7 @@ test("SC-83 result, buttons and settings", { skip }, async () => {
   assert.equal(await run(`$("[data-key=count_matches]").checked`), false);
 
   await open("view=match");
-  assert.equal(await run(`$$(".result button").length`), 2);
+  assert.equal(await run(`$$(".result .action").length`), 2);
   await shot("match");
   assert.deepEqual(await overflow(), []);
   const [bar, card] = await run(`[$(".stats"), $("ha-card")].map((el) => el.getBoundingClientRect().right)`);
@@ -207,7 +216,7 @@ test("SC-83 result, buttons and settings", { skip }, async () => {
 test("SC-83 every setting explains itself", { skip }, async () => {
   await open("view=empty");
   await shot("settings");
-  for (const [key, text] of [["show_mood", /^Show my mood.*nobody else sees/], ["count_matches", /^Count our matches.*never your moods/]]) {
+  for (const [key, text] of [["show_mood", /^Show my mood.*nobody else sees/], ["count_matches", /^Count our matches.*never your moods/], ["circle", /^What does this mean.*Half: one of you has accepted/]]) {
     await run(`$(".info-${key}").click()`);
     assert.match(await run(`$("dialog").textContent`), text);
     await run(`$("dialog").close()`);
@@ -267,7 +276,7 @@ for (const lang of ["en", "de", "es", "fr", "it", "nl", "pt", "pl"]) {
     assert.deepEqual(await overflow(), []);
     await shot(`dialog-${lang}`);
     await run(`$("dialog").close(); $(".info").click()`);
-    assert.equal(await run(`$$("dialog p").length`), 4);
+    assert.equal(await run(`$$("dialog p").length`), 3);
     assert.equal(await run(`$("dialog").scrollTop`), 0, "starts at the top");
     assert.deepEqual(await overflow(), []);
     await shot(`help-${lang}`);

@@ -36,7 +36,7 @@
       "single_instance_allowed": "Frisky is al ingesteld. Er is één stel per Home Assistant."
     },
     "create_entry": {
-      "default": "Laat de voorgestelde apparaatnaam hieronder staan en kies geen ruimte: met een ruimte verschijnt het apparaat in ruimteoverzichten en bij spraakassistenten."
+      "default": "Laat de voorgestelde apparaatnaam hieronder staan en kies geen ruimte: met een ruimte verschijnt het apparaat in ruimteoverzichten en bij spraakassistenten.\n\nLaad deze pagina daarna één keer opnieuw, zodat de kaart in de kaartkiezer verschijnt.\n\n&nbsp;"
     }
   },
   "options": {
@@ -69,26 +69,15 @@
           "name": "Naam",
           "emoji": "Emoji",
           "blocks_all": "Betekent altijd nee",
+          "matches_with": "Match met",
           "delete": "Deze stemming verwijderen"
         },
         "data_description": {
-          "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Knuffelen.",
-          "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🤗",
-          "blocks_all": "Met deze stemming is er nooit een match of duwtje, wat de andere persoon ook kiest. Voorbeeld: Vanavond niet.",
+          "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+          "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+          "blocks_all": "Aan: met deze stemming is er nooit een match, wat de ander ook kiest. De lijst hieronder telt dan niet.",
+          "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
           "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht."
-        },
-        "submit": "Opslaan"
-      },
-      "mood_rules": {
-        "title": "Wat past bij {mood}?",
-        "description": "De uitkomsten tussen de vier ingebouwde stemmingen liggen vast. Hier kies je alleen voor je eigen stemmingen.",
-        "data": {
-          "matches_with": "Match met",
-          "nudge_with": "Duwtje met"
-        },
-        "data_description": {
-          "matches_with": "Jullie krijgen allebei een matchmelding. Voorbeeld: Knuffelen past bij Ja, graag. Staat een stemming in beide lijsten, dan telt de match.",
-          "nudge_with": "Wie nog twijfelt, krijgt een duwtje met de knop „Ik doe mee”. Voorbeeld: Knuffelen en Misschien."
         },
         "submit": "Opslaan"
       },
@@ -154,14 +143,12 @@
         "title": "Meldingen",
         "description": "Houd teksten discreet: ze kunnen op het vergrendelscherm verschijnen.",
         "data": {
-          "nudge_notifications": "Duwtjesmeldingen sturen",
           "partner_a_self_confirmation": "{partner_a}: bevestig mijn stemming aan mij",
           "partner_b_self_confirmation": "{partner_b}: bevestig mijn stemming aan mij",
           "dashboard_path": "Pagina die opent",
-          "message_nudge": "Duwtje (aan wie nog twijfelt)",
           "message_accept_pending": "Geaccepteerd, wacht op de ander",
           "message_match": "Match",
-          "message_match_accepted": "Match geaccepteerd",
+          "message_match_accepted": "Match bevestigd",
           "message_match_declined": "Match afgewezen",
           "message_match_ended": "Match voorbij",
           "message_expiry_reminder": "Verloopt binnenkort",
@@ -170,11 +157,9 @@
           "message_summary_monthly": "Maandoverzicht ({count} = matches)"
         },
         "data_description": {
-          "nudge_notifications": "Zegt een van jullie Misschien en de ander Ja, graag, dan krijgt wie twijfelt een duwtje. Uit: geen bericht, je ziet het alleen op het dashboard.",
           "partner_a_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
           "partner_b_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
           "dashboard_path": "De dashboardpagina die opent als je op een melding tikt, bijv. /dashboard-us/stemming. Open de pagina met de kaart in je browser en kopieer het deel van het adres na de servernaam. Leeg: Home Assistant opent zoals gewoonlijk.",
-          "message_nudge": "Gaat naar wie Misschien zei.",
           "message_accept_pending": "Gaat naar jou nadat je hebt geaccepteerd, zolang de andere persoon nog niet heeft gereageerd.",
           "message_match": "Gaat naar jullie allebei als jullie stemmingen bij elkaar passen.",
           "message_match_accepted": "Gaat naar jullie allebei als jullie allebei hebben geaccepteerd.",
@@ -193,14 +178,12 @@
         "data": {
           "statistics_retention_days": "Bewaren gedurende (dagen)",
           "statistics_summary": "Overzicht",
-          "summary_time": "Tijd van het overzicht",
-          "record_nudge": "Ook duwtjes tellen"
+          "summary_time": "Tijd van het overzicht"
         },
         "data_description": {
           "statistics_retention_days": "Oudere matches worden vanzelf verwijderd. Voorbeeld: 365 = een jaar.",
           "statistics_summary": "Een korte melding aan jullie allebei met het aantal matches. Voorbeeld: „Deze week: 3 matches”.",
-          "summary_time": "Wekelijks: op maandag op dit tijdstip. Maandelijks: op de 1e op dit tijdstip. Voorbeeld: 10:00.",
-          "record_nudge": "Uit: alleen echte matches worden geteld. Aan: duwtjes worden daarnaast ook apart geteld."
+          "summary_time": "Wekelijks: op maandag op dit tijdstip. Maandelijks: op de 1e op dit tijdstip. Voorbeeld: 10:00."
         },
         "submit": "Opslaan"
       },
@@ -220,14 +203,14 @@
         },
         "data_description": {
           "debounce_seconds": "Tijd om van gedachten te veranderen: als je binnen deze tijd je stemming opnieuw wijzigt, wordt er geen push verstuurd. Voorbeeld: 60 = één minuut.",
-          "match_hold_minutes": "Na een match (of acceptatie) blijven beide stemmingen minstens zo lang actief. Voorbeeld: 120 = twee uur.",
+          "match_hold_minutes": "Na een match (of acceptatie) blijven beide stemmingen minstens zo lang actief. Voorbeeld: 30 = een half uur.",
           "clear_after_match_minutes": "Beide stemmingen eindigen vanzelf zo lang na de match. Voorbeeld: 180 = drie uur.",
           "expiry_reminder_minutes": "Je krijgt zo lang voor het einde van je stemming een bericht, zodat je kunt verlengen. Kortere stemmingen krijgen er geen. Voorbeeld: 30, stemming tot 22:00, bericht om 21:30.",
           "daily_reset_time": "Elke dag op dit tijdstip eindigen beide stemmingen zonder bericht. Voorbeeld: 04:00, dan begint elke dag opnieuw.",
           "reciprocal_sharing": "Voorbeeld: alleen Alex toont de eigen stemming. Dan blijft die van Sam verborgen, en die van Alex ook, tot beiden de hunne tonen.",
-          "partner_a_default_duration_minutes": "Hoe lang een nieuwe stemming actief blijft voordat die zelf eindigt. Voorbeeld: 240 = 4 uur.",
-          "partner_b_default_duration_minutes": "Hoe lang een nieuwe stemming actief blijft voordat die zelf eindigt. Voorbeeld: 240 = 4 uur.",
-          "duration_presets": "Bijvoorbeeld 15, 30, 60, 120, 240. Elk tussen 15 en 1440."
+          "partner_a_default_duration_minutes": "Hoe lang een nieuwe stemming actief blijft voordat die zelf eindigt. Voorbeeld: 30 = een half uur.",
+          "partner_b_default_duration_minutes": "Hoe lang een nieuwe stemming actief blijft voordat die zelf eindigt. Voorbeeld: 30 = een half uur.",
+          "duration_presets": "Bijvoorbeeld 15, 30, 60, 120. Elk tussen 15 en 1440."
         },
         "submit": "Opslaan"
       },
@@ -317,7 +300,6 @@
         "name": "Resultaat",
         "state": {
           "none": "Geen match",
-          "nudge": "Duwtje",
           "match": "Match"
         }
       },
@@ -482,15 +464,15 @@
     "card_title": "Mijn stemming",
     "card_no_mood": "Geen stemming gekozen",
     "card_tap_to_choose": "Tik om te kiezen",
-    "card_left": "nog {time}",
     "card_until": "tot {time}",
-    "card_result_none": "Geen match",
-    "card_result_nudge": "Duwtje 😏",
-    "card_result_match": "Match 🔥",
-    "card_result_waiting": "Geaccepteerd ✓ – wacht op je partner",
-    "card_result_accepted": "Match geaccepteerd 🎉",
+    "card_result_none": "Nog geen match",
+    "card_result_match": "Match",
+    "card_result_waiting": "Match geaccepteerd",
+    "card_result_accepted": "Match bevestigd",
     "card_since": "sinds {time}",
-    "card_im_in": "Ik doe mee",
+    "card_accepted_both": "geaccepteerd door jullie allebei",
+    "card_accepted_you": "geaccepteerd door jou",
+    "card_accepted_partner": "geaccepteerd door {name}",
     "card_accept": "Accepteren",
     "card_decline": "Afwijzen",
     "card_show_mood": "Mijn stemming tonen",
@@ -511,9 +493,20 @@
     "card_error": "Dat is niet gelukt. Probeer het opnieuw.",
     "card_help_mood": "Stemming: alleen jij ziet je stemming hier. Tik erop om die te wijzigen. Er wordt niets verstuurd tot je op ‘Klaar’ tikt.",
     "card_help_duration": "Hoe lang: daarna stopt je stemming vanzelf. Voorbeeld: 15 minuten, gekozen om 21:00, eindigt om 21:15. De ring laat zien hoeveel tijd er over is.",
-    "card_help_result": "Resultaat: ‘Match’ betekent dat jullie stemmingen bij elkaar passen. ‘Geen match’ betekent van niet, of dat een van jullie niets heeft gekozen. Er wordt niet verteld welke van de twee. Het resultaat komt ongeveer een minuut na de laatste wijziging, dus je kunt je nog bedenken.",
-    "card_help_nudge": "Duwtje: de een wil wel en de ander zei Misschien, of jullie zeiden allebei Misschien. Wie Misschien zei, krijgt een duwtje met de knop ‘Ik doe mee’. Die maakt van Misschien een Ja, en dan is het een match. Zeiden jullie allebei Misschien, dan moeten jullie allebei tikken. Doe je niets, dan krijgt de ander geen bericht.",
-    "card_help_show_mood": "Uit betekent dat niemand anders je stemming ziet. Aan betekent dat iedereen die deze Home Assistant gebruikt die kan zien, ook zonder match.",
-    "card_help_count_matches": "Telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Het werkt alleen als jullie het allebei aanzetten."
+    "card_help_result": "Resultaat: ‘Match’ betekent dat jullie stemmingen bij elkaar passen. ‘Nog geen match’ betekent van niet, of dat een van jullie niets heeft gekozen. Er wordt niet verteld welke van de twee. Het resultaat komt ongeveer een minuut na de laatste wijziging, dus je kunt je nog bedenken.",
+    "card_help_circle": "De cirkel laat zien wie een match heeft geaccepteerd. Grijs: nog niemand, of er is geen match.",
+    "card_help_circle_half": "Half: een van jullie heeft geaccepteerd. Eronder staat wie.",
+    "card_help_circle_full": "Vol: jullie hebben allebei geaccepteerd. Het staat vast.",
+    "card_help_show_mood": "Uit betekent dat niemand anders je stemming ziet. Aan betekent dat iedereen die deze Home Assistant gebruikt die kan zien, ook zonder match. Zetten jullie het allebei aan, dan zie je met het poppetje rechtsboven de stemming van de ander.",
+    "card_help_count_matches": "Telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Het werkt alleen als jullie het allebei aanzetten.",
+    "options_help_setup": "Hier geef je aan wie jullie zijn. Ieder heeft een eigen Home Assistant-gebruiker en een eigen telefoon nodig.\n\nVoorbeeld: Alex, gebruiker \"Alex\", telefoon \"Blauwe telefoon (Alex)\". Naam en telefoon kun je later wijzigen, de gebruiker niet.",
+    "options_help_init": "Hier stel je alles in. Je hoeft niets te wijzigen, Frisky werkt zo al.\n\nStemmingen: hernoemen of zelf maken. Stille uren: wanneer niets mag storen. Meldingen: teksten wijzigen. Statistiek: hoe lang alles bewaard blijft. Geavanceerd: tijden en zichtbaarheid. Namen en telefoons: bijvoorbeeld bij een nieuwe telefoon.",
+    "options_help_moods": "Tik op een stemming om die te wijzigen of te verwijderen, of op + om er zelf een te maken.\n\nVoorbeeld: + → \"Filmavond\" 🎬. Jullie hebben er minstens twee nodig.",
+    "options_help_mood_edit": "Hier bepaal je waar deze stemming bij past. Voorbeeld: \"Filmavond\" past alleen bij \"Ja, graag\". Kiest de ander \"Verras me\", dan is er geen match. De andere stemming past zich vanzelf aan.\n\nKiezen jullie dezelfde stemming, dan is het altijd een match. Een stemming die altijd nee betekent, geeft nooit een match. \"Knuffelen\" past altijd alleen bij \"Knuffelen\" en heeft daarom geen lijst.",
+    "options_help_quiet_hours": "Tijdens stille uren komt er geen bericht op de telefoon. Het wacht en komt daarna, maar alleen als het dan nog klopt.\n\nVoorbeeld: stil van 22:00 tot 07:00. Een match van 23:00 is om 07:00 voorbij, dus de telefoon blijft stil. Ieder heeft eigen stille uren.",
+    "options_help_notifications": "Hier wijzig je de teksten van de berichten. Een leeg veld krijgt de standaardtekst terug.\n\nVoorbeeld: \"Het klikt 🔥\" wordt \"Kijk even in de app\". Bedenk dat de tekst op het vergrendelscherm kan staan.",
+    "options_help_statistics": "Frisky telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Dat werkt alleen als jullie allebei het tellen op de kaart aanzetten.\n\nVoorbeeld van een overzicht: \"Deze week: 2 matches 🔥\".",
+    "options_help_advanced": "Deze waarden passen voor de meesten, laat ze gerust zo.\n\nVoorbeeld: een stemming duurt 15 minuten. Willen jullie meer tijd, vul dan 60 in. Na een wijziging wacht Frisky even, zodat een vergissing geen bericht verstuurt.",
+    "options_help_partners": "Hier wijzig je namen en telefoons, bijvoorbeeld bij een nieuwe telefoon. Al het andere blijft zoals het is.\n\nDe Home Assistant-gebruiker kun je niet wijzigen. Daarvoor moet je Frisky opnieuw instellen."
   }
 }

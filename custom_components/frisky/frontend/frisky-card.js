@@ -10,16 +10,11 @@
 const DOMAIN = "frisky";
 const ELEMENT = "frisky-card";
 const RETRY_SECONDS = [2, 5, 15, 60];
-const REFRESH_MS = 15000;
+const REFRESH_MS = 1000;
 
-export const HELP = ["mood", "duration", "result", "nudge"];
+export const HELP = ["mood", "duration", "result"];
 
 // --- pure helpers (tests/js) -----------------------------------------------------------------
-
-/** Minutes until the mood ends, rounded up, at least 1. */
-export function minutesLeft(mood, now) {
-  return Math.max(1, Math.ceil((Date.parse(mood.expires_at) - now) / 60000));
-}
 
 /** Share of the mood's time that is left, 0 … 1, for the ring. */
 export function shareLeft(mood, now) {
@@ -53,16 +48,33 @@ export function formatTime(iso, now, locale, serverZone) {
   return new Intl.DateTimeFormat(system, options).format(date);
 }
 
-/** Translation key of the result line (CARD-4). */
+/** Translation key of the result line: a match or none (CARD-4). */
 export function resultKey(view) {
   if (view.match_accepted) return "result_accepted";
-  if (view.outcome === "match" && view.response === "accepted") return "result_waiting";
-  return `result_${view.outcome}`;
+  if (view.outcome === "match" && (view.response === "accepted" || view.partner_accepted)) return "result_waiting";
+  return view.outcome === "match" ? "result_match" : "result_none";
 }
+
+const RESULT_EMOJI = { none: "?", match: "✓", waiting: "✓", accepted: "✓" };
+// Half the circle once one of you accepted, all of it once you both did
+const RESULT_SHARE = { waiting: 0.5, accepted: 1 };
+
+/** Symbol in the circle next to the result (CARD-4). */
+export const resultEmoji = (view) => RESULT_EMOJI[resultKey(view).slice("result_".length)] ?? "?";
+
+/** Translation key of the line that says who accepted, or null (CARD-4, MATCH-16). */
+export function acceptedKey(view) {
+  if (view.match_accepted) return "accepted_both";
+  if (view.outcome !== "match") return null;
+  if (view.response === "accepted") return "accepted_you";
+  return view.partner_accepted ? "accepted_partner" : null;
+}
+
+/** Part of the circle around the symbol that is filled, 0 … 1 (CARD-4). */
+export const resultShare = (view) => RESULT_SHARE[resultKey(view).slice("result_".length)] ?? 0;
 
 /** Buttons offered under the result (CARD-4). */
 export function resultActions(view) {
-  if (view.can_join) return ["im_in"];
   return view.can_respond ? ["accept", "decline"] : [];
 }
 
@@ -102,6 +114,12 @@ function icon(path) {
 const INFO =
   "M11 9h2V7h-2m1 13a8 8 0 1 1 0-16 8 8 0 0 1 0 16m0-18a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-1 15h2v-6h-2z";
 
+const CLOSE =
+  "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z";
+
+const PERSON =
+  "M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4";
+
 const BARS = "M3 22V8h4v14H3m7 0V2h4v20h-4m7 0v-8h4v8h-4z";
 
 function iconButton(key, path, label, onclick) {
@@ -109,6 +127,7 @@ function iconButton(key, path, label, onclick) {
   return h("button", { ...attributes, "aria-haspopup": "dialog", onclick }, icon(path));
 }
 
+/** Circle filled from the top. */
 function ring(share) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 72 72");
@@ -120,14 +139,34 @@ function ring(share) {
     circle.setAttribute("cy", "36");
     circle.setAttribute("r", "32");
     circle.setAttribute("pathLength", "100");
-    if (name === "left") circle.setAttribute("stroke-dasharray", `${share * 100} 100`);
+    if (name === "left") {
+      circle.setAttribute("stroke-dasharray", `${share * 100} 100`);
+    }
     svg.append(circle);
   }
   return svg;
 }
 
+/** The time left of a mood, which runs out clockwise like a clock. */
+function clock(mood) {
+  const svg = ring(0);
+  if (mood) {
+    svg.classList.add("clock");
+    svg.mood = mood;
+    drain(svg);
+  }
+  return svg;
+}
+
+function drain(svg) {
+  const share = shareLeft(svg.mood, Date.now());
+  const circle = svg.querySelector(".left");
+  circle.setAttribute("stroke-dasharray", `${share * 100} 100`);
+  circle.setAttribute("stroke-dashoffset", `${(share - 1) * 100}`);
+}
+
 const STYLE = `
-  :host { display: block; }
+  :host { display: block; --frisky-area: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
   :host([hidden]) { display: none; }
   * { box-sizing: border-box; }
   ha-card { display: block; padding: 16px; color: var(--primary-text-color); }
@@ -142,7 +181,7 @@ const STYLE = `
     background: none; color: var(--secondary-text-color); }
   .icon svg { display: block; width: 20px; height: 20px; fill: currentColor; }
   .mood { display: flex; align-items: center; gap: 16px; width: 100%; padding: 12px; text-align: start;
-    border: 0; border-radius: 16px; background: var(--secondary-background-color); }
+    border: 0; border-radius: 16px; background: var(--frisky-area); }
   .ring { position: relative; flex: none; width: 72px; height: 72px; }
   .ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
   .ring circle { fill: none; stroke-width: 6; }
@@ -153,13 +192,28 @@ const STYLE = `
   .texts { min-width: 0; overflow-wrap: anywhere; }
   .big { font-size: 18px; font-weight: 500; line-height: 1.3; }
   .small { font-size: 14px; line-height: 1.4; color: var(--secondary-text-color); }
-  .result { padding: 16px 0 0; }
+  .result { margin-top: 12px; padding: 12px; border-radius: 16px; background: var(--frisky-area); }
+  .outcome { display: flex; align-items: center; gap: 16px; }
+  .outcome { position: relative; }
+  .outcome .icon { position: absolute; top: -8px; inset-inline-end: -8px; }
+  .outcome .big { padding-inline-end: 28px; }
+  .outcome .ring span { font-size: 22px; }
+  .outcome .ring .check { font-size: 28px; color: var(--primary-color); }
+  .plain-area { padding: 0; background: none; }
+  .own { position: relative; }
+  .own .icon { position: absolute; top: 4px; inset-inline-end: 4px; }
+  .own .icon svg { width: 22px; height: 22px; margin: -1px; }
+  .own:has(.icon) .texts { padding-inline-end: 32px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .buttons button { flex: 1 1 120px; }
   .action { min-height: 48px; padding: 8px 16px; border: 1px solid var(--divider-color); border-radius: 24px;
     background: none; font-weight: 500; }
   .action.main { border-color: transparent; background: var(--primary-color);
     color: var(--text-primary-color, #fff); }
+  .result .buttons { margin-top: 24px; }
+  .result .action { min-height: 40px; padding: 6px 14px; border-radius: 20px; font-size: 14px; }
+  .result .action.main { background: color-mix(in srgb, var(--primary-color) 22%, transparent);
+    color: var(--primary-text-color); }
   .settings { margin-top: 24px; }
   .setting { display: flex; align-items: center; min-height: 48px; }
   .setting label { padding: 12px 0; cursor: pointer; }
@@ -171,16 +225,19 @@ const STYLE = `
   input[role=switch]:checked::after { transform: translateX(20px); }
   .icon.stats { margin-inline: auto -8px; }
   .stat { display: flex; flex-direction: column; padding: 4px 0; }
-  dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px);
+  dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px);
+    margin: max(40px, env(safe-area-inset-top)) auto auto;
     overflow: auto; padding: 24px; border: 0; border-radius: 24px;
     background: var(--card-background-color, #fff); color: var(--primary-text-color); }
   dialog::backdrop { background: rgba(0, 0, 0, .5); }
-  dialog h2 { margin-bottom: 16px; }
+  dialog header { gap: 8px; margin: -12px 0 12px; margin-inline-end: -12px; }
+  dialog h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  dialog .close svg { width: 24px; height: 24px; margin: -2px; }
   dialog p { margin: 0 0 12px; line-height: 1.5; }
   .moods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .moods button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
     min-height: 96px; padding: 12px 8px; border: 2px solid transparent; border-radius: 16px;
-    background: var(--secondary-background-color); overflow-wrap: anywhere; line-height: 1.25; }
+    background: var(--frisky-area); overflow-wrap: anywhere; line-height: 1.25; }
   .moods .emoji { font-size: 30px; line-height: 1; }
   .lengths { display: flex; flex-wrap: wrap; gap: 8px; }
   .lengths button { flex: 1 0 auto; min-height: 44px; padding: 8px 14px; border: 2px solid var(--divider-color);
@@ -361,7 +418,7 @@ export class FriskyCard extends Base {
   }
 
   _tick() {
-    if (this._view?.mood) this._render();
+    this.shadowRoot?.querySelectorAll(".clock").forEach(drain);
   }
 
   _render() {
@@ -376,6 +433,7 @@ export class FriskyCard extends Base {
     if (this._denied) this._closeDialog();
     const focus = this.shadowRoot.activeElement?.dataset?.key;
     this._card.replaceChildren(...this._content());
+    this._updatePartnerMood();
     if (focus && !this._dialogs.contains(this.shadowRoot.activeElement)) {
       this._card.querySelector(`[data-key="${focus}"]`)?.focus();
     }
@@ -391,17 +449,49 @@ export class FriskyCard extends Base {
     );
     if (this._denied) return [header, h("div", { class: "small" }, this._t("only_partners"))];
     if (!this._view) return [header, h("div", { class: "small" }, this._t("loading"))];
-    return [header, this._moodButton(), this._result(), ...this._settings()];
+    return [header, h("div", { class: "own" }, this._moodButton(), this._partnerButton()), this._result(), ...this._settings()];
+  }
+
+  /** Opens the partner's mood; only there while both show theirs (CARD-10). */
+  _partnerButton() {
+    const shared = this._view.partner_mood;
+    return shared && iconButton("partner", PERSON, shared.name, () => this._openPartnerMood());
+  }
+
+  _openPartnerMood() {
+    const { name } = this._view.partner_mood;
+    this._partner = h("div", { class: "mood plain-area" });
+    this._show(name, this._partner);
+    this._updatePartnerMood();
+  }
+
+  /** Keeps the open dialog up to date and closes it once the mood is no longer shown. */
+  _updatePartnerMood() {
+    if (!this._partner?.isConnected) return;
+    const shared = !this._denied && this._view?.partner_mood;
+    if (shared) this._partner.replaceChildren(...this._partnerMood(shared.mood));
+    else this._closeDialog();
+  }
+
+  _partnerMood(mood) {
+    const texts = mood
+      ? [
+          h("div", { class: "big" }, mood.name),
+          h("div", { class: "small" }, this._t("until", { time: this._time(mood.expires_at) })),
+        ]
+      : [h("div", { class: "big" }, this._t("no_mood"))];
+    return [
+      h("span", { class: "ring" }, clock(mood), h("span", { "aria-hidden": "true" }, mood ? mood.emoji : "–")),
+      h("div", { class: "texts" }, ...texts),
+    ];
   }
 
   _moodButton() {
     const { mood, moods } = this._view;
-    const now = Date.now();
     const known = mood && moods.find((item) => item.mood_id === mood.mood_id);
     const texts = mood
       ? [
           h("div", { class: "big" }, known?.name ?? mood.mood_id),
-          h("div", { class: "small" }, this._t("left", { time: this._minutes(minutesLeft(mood, now)) })),
           h("div", { class: "small" }, this._t("until", { time: this._time(mood.expires_at) })),
         ]
       : [
@@ -411,7 +501,7 @@ export class FriskyCard extends Base {
     return h(
       "button",
       { class: "mood", type: "button", "data-key": "mood", "aria-haspopup": "dialog", onclick: () => this._openMoods() },
-      h("span", { class: "ring" }, ring(mood ? shareLeft(mood, now) : 0), h("span", { "aria-hidden": "true" }, mood ? (known?.emoji ?? "") : "+")),
+      h("span", { class: "ring" }, clock(mood), h("span", { "aria-hidden": "true" }, mood ? (known?.emoji ?? "") : "+")),
       h("span", { class: "texts" }, ...texts),
     );
   }
@@ -433,10 +523,29 @@ export class FriskyCard extends Base {
     return h(
       "div",
       { class: "result", "aria-live": "polite" },
-      h("div", { class: "big" }, this._t(resultKey(view))),
-      view.outcome_since && h("div", { class: "small" }, this._t("since", { time: this._time(view.outcome_since) })),
+      h(
+        "div",
+        { class: "outcome" },
+        h("span", { class: "ring" }, ring(resultShare(view)), h("span", { class: view.outcome === "match" ? "check" : "", "aria-hidden": "true" }, resultEmoji(view))),
+        h(
+          "div",
+          { class: "texts" },
+          h("div", { class: "big" }, this._t(resultKey(view))),
+          view.outcome === "match" && h("div", { class: "small" }, this._t("since", { time: this._time(view.outcome_since) })),
+          acceptedKey(view) && h("div", { class: "small" }, ...this._acceptedBy(view)),
+        ),
+        iconButton("info-circle", INFO, `${this._t(resultKey(view))}: ${this._t("help")}`, () =>
+          this._explain(this._t("help"), ["help_circle", "help_circle_half", "help_circle_full"]),
+        ),
+      ),
       actions.length > 0 && h("div", { class: "buttons" }, ...actions),
     );
+  }
+
+  /** Who accepted, with the partner's name in bold wherever the language puts it. */
+  _acceptedBy(view) {
+    const [before, after] = this._t(acceptedKey(view), { name: "\n" }).split("\n");
+    return after === undefined ? [before] : [before, h("b", {}, view.partner_name ?? ""), after];
   }
 
   _settings() {
@@ -472,7 +581,17 @@ export class FriskyCard extends Base {
 
   _show(title, ...content) {
     this._closeDialog();
-    const dialog = h("dialog", { "aria-labelledby": "title" }, h("h2", { id: "title", tabindex: "-1", autofocus: true }, title), ...content);
+    const dialog = h(
+      "dialog",
+      { "aria-labelledby": "title" },
+      h(
+        "header",
+        {},
+        h("h2", { id: "title", tabindex: "-1", autofocus: true }, title),
+        h("button", { class: "icon close", type: "button", "aria-label": this._t("close"), title: this._t("close"), onclick: () => dialog.close() }, icon(CLOSE)),
+      ),
+      ...content,
+    );
     dialog.addEventListener("close", () => dialog.remove());
     dialog.addEventListener("click", (event) => {
       const box = dialog.getBoundingClientRect();
@@ -486,8 +605,7 @@ export class FriskyCard extends Base {
   }
 
   _explain(title, keys) {
-    const close = h("button", { class: "plain", type: "button", onclick: () => this._closeDialog() }, this._t("close"));
-    this._show(title, ...keys.map((key) => h("p", {}, this._t(key))), h("div", { class: "end" }, close));
+    this._show(title, ...keys.map((key) => h("p", {}, this._t(key))));
   }
 
   _openHelp() {
@@ -499,11 +617,9 @@ export class FriskyCard extends Base {
     const { statistics } = this._view;
     const line = (key) =>
       h("div", { class: "stat" }, h("span", { class: "small" }, this._t(key)), h("span", {}, this._t("matches", { count: statistics[key].matches, accepted: statistics[key].accepted })));
-    const close = h("button", { class: "plain", type: "button", onclick: () => this._closeDialog() }, this._t("close"));
     this._show(
       this._t("statistics"),
       ...(statistics ? [line("last_7_days"), line("last_30_days")] : [h("p", {}, this._t("help_count_matches"))]),
-      h("div", { class: "end" }, close),
     );
   }
 

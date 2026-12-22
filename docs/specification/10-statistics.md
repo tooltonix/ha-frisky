@@ -29,8 +29,7 @@ and its evaluation without weakening the privacy guarantees of [07 – Privacy a
 
 - **STAT-6** The log MUST NOT contain moods, mood IDs, rules, partner identities, or which partner caused a change.
   The purpose is a shared look back, not a record that one partner could use against the other.
-- **STAT-7** Nudge episodes MAY be recorded as well (`record_nudge`, default **off**) with the same fields and
-  `type: nudge`; they end with `end_reason: match` when they turn into a match. `get_statistics` then adds `nudge_total`.
+- **STAT-7** *(withdrawn, ADR-0013)* Entries for nudges from v0.1.0 are dropped when the log is loaded.
 
 ## 3. Retention and deletion
 
@@ -56,7 +55,6 @@ and its evaluation without weakening the privacy guarantees of [07 – Privacy a
   | `acceptance_rate` | `accepted_total / matches_total` (0–1). |
   | `last_match_at` | Timestamp of the most recent match. |
   | `entries` | List of log entries in the range (`started_at`, `ended_at`, `response`, `responded_at`, `end_reason`), local time. |
-  | `nudge_total` | Only if `record_nudge` is on. |
 
   Parameters: `from`, `to` (dates, optional; default: last 30 days), `include_entries` (default `true`).
 - **STAT-12** `frisky.get_statistics` and `frisky.clear_statistics` follow the caller rules of `SRV-1`: allowed for the

@@ -48,7 +48,6 @@ _PRIORITY = (
     NotificationType.MATCH_ACCEPTED,
     NotificationType.MATCH,
     NotificationType.ACCEPT_PENDING,
-    NotificationType.NUDGE,
     NotificationType.MATCH_ENDED,
     NotificationType.EXPIRY_REMINDER,
     NotificationType.SELF_CONFIRMATION,
@@ -58,7 +57,6 @@ _PRIORITY = (
 
 _OUTCOME_TYPES = frozenset(
     {
-        NotificationType.NUDGE,
         NotificationType.ACCEPT_PENDING,
         NotificationType.MATCH,
         NotificationType.MATCH_ACCEPTED,
@@ -66,6 +64,8 @@ _OUTCOME_TYPES = frozenset(
         NotificationType.MATCH_ENDED,
     }
 )
+
+_REMOVED = "nudge"  # outcome and notification type of v0.1.0
 
 _END_REASON = {
     ChangeCause.ACTIVE: "changed",
@@ -101,8 +101,15 @@ class CoupleState:
     change_cause: ChangeCause = ChangeCause.SYSTEM
     evaluate_at: datetime | None = None
     next_reset_at: datetime | None = None
-    # Partners the current nudge is for, and whether *I'm in* works for them (NOTIF-17, PRIV-12).
-    nudged: Mapping[str, bool] = field(default_factory=dict)
+    # The moods the current match is based on; None once a partner cleared theirs (MATCH-18).
+    match_moods: Mapping[str, str | None] = field(default_factory=dict)
+
+    def chose_again(self, partner_id: str) -> bool:
+        """Whether the partner picked another mood since the match began (MATCH-18)."""
+        if self.outcome is not Outcome.MATCH or partner_id not in self.match_moods:
+            return False
+        mood = self.moods.get(partner_id)
+        return mood is None or mood.mood_id != self.match_moods[partner_id]
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to JSON-compatible data."""
@@ -110,9 +117,9 @@ class CoupleState:
             "moods": {p: None if m is None else _mood_to_dict(m) for p, m in self.moods.items()},
             "episode": {
                 p: {
-                    "notified_nudge": e.notified_nudge,
                     "notified_match": e.notified_match,
                     "response": e.response.value,
+                    "responded_at": _iso(e.responded_at),
                 }
                 for p, e in self.episode.items()
             },
@@ -135,19 +142,19 @@ class CoupleState:
             "change_cause": self.change_cause.value,
             "evaluate_at": _iso(self.evaluate_at),
             "next_reset_at": _iso(self.next_reset_at),
-            "nudged": dict(self.nudged),
+            "match_moods": dict(self.match_moods),
         }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> CoupleState:
-        """Deserialize data produced by :meth:`to_dict`."""
+        """Deserialize data produced by :meth:`to_dict`, also by v0.1.0 (STORE-6)."""
         return cls(
             moods={p: None if m is None else _mood_from_dict(m) for p, m in data["moods"].items()},
             episode={
                 p: PartnerEpisode(
-                    notified_nudge=e["notified_nudge"],
                     notified_match=e["notified_match"],
                     response=Response(e["response"]),
+                    responded_at=_dt(e.get("responded_at")),
                 )
                 for p, e in data["episode"].items()
             },
@@ -160,17 +167,18 @@ class CoupleState:
                         data=dict(h["data"]),
                     )
                     for h in held
+                    if h["type"] != _REMOVED
                 )
                 for p, held in data["held"].items()
             },
-            outcome=Outcome(data["outcome"]),
+            outcome=Outcome.NONE if data["outcome"] == _REMOVED else Outcome(data["outcome"]),
             outcome_since=_dt(data["outcome_since"]),
             match_started_at=_dt(data["match_started_at"]),
             response_result=Response(data["response_result"]),
             change_cause=ChangeCause(data["change_cause"]),
             evaluate_at=_dt(data["evaluate_at"]),
             next_reset_at=_dt(data["next_reset_at"]),
-            nudged=dict(data.get("nudged", {})),
+            match_moods=dict(data.get("match_moods", {})),
         )
 
 
@@ -190,7 +198,6 @@ class _Tx:
         self.moods = dict(state.moods)
         self.episode = dict(state.episode)
         self.held = {p: list(h) for p, h in state.held.items()}
-        self.nudged = dict(state.nudged)
         self.state = state
         self.effects: list[Effect] = []
 
@@ -203,7 +210,6 @@ class _Tx:
             moods=self.moods,
             episode=self.episode,
             held={p: tuple(h) for p, h in self.held.items()},
-            nudged=self.nudged,
         )
         return Result(state=state, effects=tuple(self.effects))
 
@@ -236,9 +242,7 @@ class _Tx:
     ) -> None:
         self.effects.append(Notify(partner_id, type_, actions, dict(data or {})))
         episode = self.episode[partner_id]
-        if type_ is NotificationType.NUDGE:
-            self.episode[partner_id] = replace(episode, notified_nudge=True)
-        elif type_ is NotificationType.MATCH:
+        if type_ is NotificationType.MATCH:
             self.episode[partner_id] = replace(episode, notified_match=True)
 
     def remove(self, partner_id: str) -> None:
@@ -321,7 +325,8 @@ class Engine:
         self.partners[partner_id]
         tx = _Tx(self, state)
         tx.moods[partner_id] = None
-        tx.nudged.pop(partner_id, None)
+        if partner_id in state.match_moods:
+            tx.update(match_moods={**state.match_moods, partner_id: None})  # MATCH-18
         tx.update(change_cause=ChangeCause.ACTIVE, evaluate_at=now + self.debounce)
         if self.debounce <= timedelta(0):
             self._evaluate(tx, now)
@@ -377,33 +382,19 @@ class Engine:
             or state.response_result is not Response.NONE
             or state.episode[partner_id].response is not Response.NONE
             or response is Response.NONE
+            or state.chose_again(partner_id)
         ):
-            return tx.result()  # MATCH-10, MATCH-14
-        tx.episode[partner_id] = replace(tx.episode[partner_id], response=response)
+            return tx.result()  # MATCH-10, MATCH-14, MATCH-18
+        tx.episode[partner_id] = replace(
+            tx.episode[partner_id], response=response, responded_at=now
+        )
         other = self.other(partner_id)
         if response is Response.DECLINED:
             self._decline(tx, partner_id, other, now)
-        elif tx.episode[other].response is Response.ACCEPTED:
+        elif tx.episode[other].response is Response.ACCEPTED and not state.chose_again(other):
             self._accept_both(tx, now)
         else:
             tx.notify(partner_id, NotificationType.ACCEPT_PENDING, now)  # NOTIF-19
-        return tx.result()
-
-    def im_in(self, state: CoupleState, partner_id: str, now: datetime) -> Result:
-        """Upgrade an undecided partner to a keen mood; never shortens it (NOTIF-18)."""
-        tx = _Tx(self, state)
-        other_mood = state.moods.get(self.other(partner_id))
-        own_mood = state.moods.get(partner_id)
-        if state.outcome is not Outcome.NUDGE or other_mood is None or own_mood is None:
-            return tx.result()
-        if self.rules.is_lower(other_mood.mood_id, own_mood.mood_id):
-            return tx.result()  # only the undecided side may use it
-        target = self.rules.upgrade_target(own_mood.mood_id, other_mood.mood_id)
-        if target is None:
-            return tx.result()
-        until = max(own_mood.expires_at, now + self.partners[partner_id].default_duration)
-        self._set(tx, partner_id, target, now, until=until)
-        self._evaluate(tx, now)
         return tx.result()
 
     def sanitize(self, state: CoupleState, now: datetime) -> Result:
@@ -478,7 +469,6 @@ class Engine:
         if self.rules.get(mood_id) is None:
             raise ValueError("unknown_mood")
         expires = until or now + clamp_duration(duration or partner.default_duration)
-        tx.nudged.pop(partner_id, None)  # it was for the previous mood
         tx.moods[partner_id] = ActiveMood(mood_id, now, expires, self._remind_at(expires, now))
         tx.update(change_cause=ChangeCause.ACTIVE, evaluate_at=now + self.debounce)
         self._confirm(tx, partner_id, now)
@@ -526,69 +516,42 @@ class Engine:
         )
         old = tx.state.outcome
         tx.update(evaluate_at=None)
-        tx.nudged = self._nudged(mood_a, mood_b) if new is Outcome.NUDGE else {}
         if new is old:
-            if new is Outcome.NUDGE:
-                self._enter_nudge(tx, now)  # a partner may have become undecided (NOTIF-17)
+            if new is Outcome.MATCH and self._chose_again(tx):
+                self._restart_match(tx, now)
             return
         tx.effects.append(FireEvent(EVENT_OUTCOME_CHANGED, {"from": old.value, "to": new.value}))
         cause = tx.state.change_cause
-        if old is Outcome.NUDGE:  # STAT-7 hooks
-            reason = "match" if new is Outcome.MATCH else _END_REASON[cause]
-            tx.effects.append(MatchLogged("nudge_ended", now, reason))
-        if new is Outcome.NUDGE:
-            tx.effects.append(MatchLogged("nudge_started", now))
         if old is Outcome.MATCH:
             self._leave_match(tx, now, cause)
         if new is Outcome.MATCH:
             self._enter_match(tx, now)
-        elif new is Outcome.NUDGE and old is Outcome.NONE:
-            self._enter_nudge(tx, now)
-        elif new is Outcome.NONE and old is Outcome.NUDGE:
-            for partner_id, episode in tx.episode.items():
-                if episode.notified_nudge:
-                    tx.remove(partner_id)
-        if new is Outcome.NONE:
-            tx.held = {
-                p: [
-                    h
-                    for h in held
-                    if h.type
-                    not in {
-                        NotificationType.NUDGE,
-                        NotificationType.MATCH,
-                        NotificationType.ACCEPT_PENDING,
-                    }
-                ]
-                for p, held in tx.held.items()
-            }
+        else:
+            unsent = {NotificationType.MATCH, NotificationType.ACCEPT_PENDING}
+            tx.held = {p: [h for h in held if h.type not in unsent] for p, held in tx.held.items()}
             tx.episode = {p: PartnerEpisode() for p in self.partners}
         tx.update(outcome=new, outcome_since=now)
 
-    def _nudged(self, mood_a: ActiveMood | None, mood_b: ActiveMood | None) -> dict[str, bool]:
-        """Return the undecided partners, with whether *I'm in* leads anywhere (NOTIF-17)."""
-        assert mood_a is not None  # noqa: S101 - a nudge outcome implies both moods are set
-        assert mood_b is not None  # noqa: S101
-        a, b = self.partners
-        return {
-            partner_id: self.rules.upgrade_target(own.mood_id, other.mood_id) is not None
-            for partner_id, own, other in ((a, mood_a, mood_b), (b, mood_b, mood_a))
-            if not self.rules.is_lower(other.mood_id, own.mood_id)
-        }
+    def _chose_again(self, tx: _Tx) -> bool:
+        state = replace(tx.state, moods=tx.moods)
+        return any(state.chose_again(partner_id) for partner_id in self.partners)
 
-    def _enter_nudge(self, tx: _Tx, now: datetime) -> None:
-        if not self.settings.nudge_notifications:
-            return
-        for partner_id, can_upgrade in tx.nudged.items():  # the keen partner gets nothing
-            episode = tx.episode[partner_id]
-            held = any(n.type is NotificationType.NUDGE for n in tx.held[partner_id])
-            if episode.notified_nudge or episode.notified_match or held:
-                continue  # at most once per episode (NOTIF-4)
-            actions = (Action.IM_IN,) if can_upgrade else ()
-            tx.notify(partner_id, NotificationType.NUDGE, now, actions)
+    def _restart_match(self, tx: _Tx, now: datetime) -> None:
+        """Begin a new match, because a partner picked another mood that fits too (MATCH-18)."""
+        tx.effects.append(MatchLogged("ended", now, _END_REASON[ChangeCause.ACTIVE]))
+        tx.episode = {p: replace(e, response=Response.NONE) for p, e in tx.episode.items()}
+        tx.held = {
+            p: [h for h in held if h.type not in _OUTCOME_TYPES] for p, held in tx.held.items()
+        }
+        self._enter_match(tx, now)
+        tx.update(outcome_since=now)
 
     def _enter_match(self, tx: _Tx, now: datetime) -> None:
-        tx.update(match_started_at=now, response_result=Response.NONE)
+        tx.update(
+            match_started_at=now,
+            response_result=Response.NONE,
+            match_moods={p: m.mood_id for p, m in tx.moods.items() if m is not None},
+        )
         self._protect(tx, now)
         tx.effects.append(MatchLogged("started", now))
         for partner_id in self.partners:
@@ -604,7 +567,7 @@ class Engine:
             for partner_id in self.partners:
                 tx.remove(partner_id)  # silent end (LIFE-19, NOTIF-21)
         tx.episode = {p: replace(e, response=Response.NONE) for p, e in tx.episode.items()}
-        tx.update(match_started_at=None, response_result=Response.NONE)
+        tx.update(match_started_at=None, response_result=Response.NONE, match_moods={})
 
     def _protect(self, tx: _Tx, anchor: datetime) -> None:
         hold = self.settings.match_hold
@@ -648,8 +611,6 @@ class Engine:
     def _still_valid(self, tx: _Tx, partner_id: str, type_: NotificationType) -> bool:
         state = tx.state
         open_match = state.outcome is Outcome.MATCH and state.response_result is Response.NONE
-        if type_ is NotificationType.NUDGE:
-            return state.outcome is Outcome.NUDGE
         if type_ is NotificationType.MATCH:
             return open_match and tx.episode[partner_id].response is Response.NONE
         if type_ is NotificationType.ACCEPT_PENDING:

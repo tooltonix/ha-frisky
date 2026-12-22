@@ -28,7 +28,7 @@ What each of them can do:
 | Install and set up Frisky, choose who the partners are | ✅ (administrator) | only if administrator | ❌ |
 | Set, change or end **their own** mood | ✅ | ✅ | – |
 | Change the **other partner's** mood, sharing, duration or answer | ❌ | ❌ | ❌ |
-| Answer a match (*Accept* / *Decline*, *I'm in*) | own only | own only | ❌ |
+| Answer a match (*Accept* / *Decline*) | own only | own only | ❌ |
 | See the other partner's mood | only if it is shared | only if it is shared | only if it is shared |
 | Receive Frisky notifications | ✅ own phone | ✅ own phone | ❌ |
 

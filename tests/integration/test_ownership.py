@@ -90,7 +90,7 @@ async def test_sc_60_household_member_cannot_change_partner_data(
     hass: HomeAssistant, entry: MockConfigEntry, users: dict[str, User], name: str
 ) -> None:
     # SC-60, SRV-1, ENT-7: a non-admin, non-partner user (e.g. a child) is rejected.
-    await _service("set_mood", {"partner": "Alex", "mood": "maybe"})(hass, Context())
+    await _service("set_mood", {"partner": "Alex", "mood": "surprise_me"})(hass, Context())
     before = _snapshot(hass, entry)
     with pytest.raises(ServiceValidationError) as err:
         await ACTIONS_ON_A[name](hass, Context(user_id=users["guest"].id))
@@ -124,7 +124,7 @@ async def test_sc_60_non_partner_admin_may_act(
     hass: HomeAssistant, entry: MockConfigEntry, admin: User, name: str
 ) -> None:
     # SRV-1: calls by non-partner admins are allowed (no validation error from ownership).
-    await _service("set_mood", {"partner": "Alex", "mood": "maybe"})(hass, Context())
+    await _service("set_mood", {"partner": "Alex", "mood": "surprise_me"})(hass, Context())
     await ACTIONS_ON_A[name](hass, Context(user_id=admin.id))
 
 
@@ -156,7 +156,7 @@ async def test_sc_60_notification_action_from_other_user_is_ignored(
 ) -> None:
     # SC-60, NOTIF-18: a button press only counts from the partner, an admin or without user.
     coordinator = entry.runtime_data
-    await _service("set_mood", {"partner": "Alex", "mood": "maybe", "duration": "00:30:00"})(
+    await _service("set_mood", {"partner": "Alex", "mood": "surprise_me", "duration": "00:30:00"})(
         hass, Context()
     )
     expires = coordinator.data.moods[PARTNER_A].expires_at
