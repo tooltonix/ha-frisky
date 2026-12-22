@@ -4,11 +4,10 @@ import { test } from "node:test";
 
 import {
   acceptedKey,
-  answers,
+  acceptedShare,
   endsMatch,
   formatMinutes,
   formatTime,
-  initial,
   readableOn,
   resultActions,
   resultKey,
@@ -70,11 +69,13 @@ test("message for a mood", () => {
   assert.deepEqual(setMoodMessage("surprise_me"), { type, mood: "surprise_me" }, "keeps the end");
 });
 
-test("CARD-4 who has accepted, you first", () => {
-  const view = { name: "Alex", partner_name: "Sam", response: "accepted", partner_accepted: false, match_accepted: false };
-  assert.deepEqual(answers(view), [{ name: "Alex", accepted: true }, { name: "Sam", accepted: false }]);
-  assert.ok(answers({ ...view, response: "none", match_accepted: true }).every((person) => person.accepted));
-  assert.deepEqual(["alex", " Élodie", "🦊 Sam", "", undefined].map(initial), ["A", "É", "🦊", "?", "?"]);
+test("CARD-4 the circle fills with every acceptance", () => {
+  const none = { outcome: "none", response: "none", partner_accepted: false, match_accepted: false };
+  const match = { ...none, outcome: "match" };
+  const you = { ...match, response: "accepted" };
+  const partner = { ...match, partner_accepted: true };
+  const both = { ...you, partner_accepted: true, match_accepted: true };
+  assert.deepEqual([none, match, you, partner, both].map(acceptedShare), [0, 0, 0.5, 0.5, 1]);
 });
 
 test("CARD-12 only another mood or none ends the match", () => {

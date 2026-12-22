@@ -82,96 +82,334 @@
       },
       "moods": {
         "title": "Estados",
-        "description": "Escolhe um estado para mudar ou apagar, ou adiciona um novo.",
-        "data": {
-          "mood": "Estado"
-        },
-        "data_description": {
-          "mood": "Nada muda até guardares na página seguinte."
-        }
-      },
-      "mood_edit": {
-        "title": "Estado",
-        "data": {
-          "name": "Nome",
-          "emoji": "Emoji",
-          "image": "Imagem",
-          "blocks_all": "Significa sempre não",
-          "matches_with": "Sintonia com"
-        },
-        "data_description": {
-          "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
-          "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
-          "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
-          "blocks_all": "Ligado: com este estado nunca há sintonia, escolha a outra pessoa o que escolher. A lista abaixo não conta nesse caso.",
-          "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor."
+        "sections": {
+          "mood_1": {
+            "name": "{mood_1}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_2": {
+            "name": "{mood_2}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_3": {
+            "name": "{mood_3}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_4": {
+            "name": "{mood_4}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_5": {
+            "name": "{mood_5}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_6": {
+            "name": "{mood_6}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_7": {
+            "name": "{mood_7}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_8": {
+            "name": "{mood_8}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_9": {
+            "name": "{mood_9}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_10": {
+            "name": "{mood_10}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_11": {
+            "name": "{mood_11}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "mood_12": {
+            "name": "{mood_12}",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com",
+              "delete": "Apagar este estado"
+            },
+            "data_description": {
+              "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia. Fixo nos estados integrados.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor.",
+              "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem. É apagado ao guardares, sem voltar a perguntar."
+            }
+          },
+          "new_mood": {
+            "name": "Novo estado",
+            "data": {
+              "name": "Nome",
+              "emoji": "Emoji",
+              "image": "Imagem",
+              "blocks_all": "Significa sempre não",
+              "matches_with": "Sintonia com"
+            },
+            "data_description": {
+              "name": "Deixa vazio se não quiseres adicionar um estado. Exemplo: Noite de cinema.",
+              "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+              "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
+              "blocks_all": "Ligado: com este estado nunca há sintonia, escolha a outra pessoa o que escolher. A lista abaixo não conta nesse caso.",
+              "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor."
+            }
+          }
         },
         "submit": "Guardar"
       },
       "quiet_hours": {
         "title": "Horas de silêncio",
-        "description": "As mensagens esperam pelo fim das horas de silêncio – e só chegam se ainda forem verdade.",
-        "menu_options": {
-          "quiet_hours_partner_a": "{partner_a}",
-          "quiet_hours_partner_b": "{partner_b}"
-        }
-      },
-      "quiet_hours_partner_a": {
-        "title": "Horas de silêncio – {partner}",
         "description": "Sem mensagens nestas horas. Exemplo: noite das 22:00 às 07:00. Uma mensagem das 23:00 chega então às 07:00, mas só se ainda for válida. Até três intervalos.",
-        "data": {
-          "window_1_enabled": "Período 1 ativo",
-          "window_1_start": "Período 1: de",
-          "window_1_end": "Período 1: até",
-          "window_1_weekdays": "Período 1: nestes dias (dia de início)",
-          "window_2_enabled": "Período 2 ativo",
-          "window_2_start": "Período 2: de",
-          "window_2_end": "Período 2: até",
-          "window_2_weekdays": "Período 2: nestes dias (dia de início)",
-          "window_3_enabled": "Período 3 ativo",
-          "window_3_start": "Período 3: de",
-          "window_3_end": "Período 3: até",
-          "window_3_weekdays": "Período 3: nestes dias (dia de início)"
-        },
-        "data_description": {
-          "window_1_enabled": "Só contam os intervalos ativados.",
-          "window_1_start": "A partir desta hora, as mensagens ficam à espera. Exemplo: 22:00.",
-          "window_1_end": "A esta hora chegam as mensagens em espera. Pode ser no dia seguinte. Exemplo: 07:00.",
-          "window_1_weekdays": "Conta o dia em que o intervalo começa. Exemplo: sexta-feira das 22:00 às 07:00 termina no sábado de manhã."
-        },
-        "submit": "Guardar"
-      },
-      "quiet_hours_partner_b": {
-        "title": "Horas de silêncio – {partner}",
-        "description": "Sem mensagens nestas horas. Exemplo: noite das 22:00 às 07:00. Uma mensagem das 23:00 chega então às 07:00, mas só se ainda for válida. Até três intervalos.",
-        "data": {
-          "window_1_enabled": "Período 1 ativo",
-          "window_1_start": "Período 1: de",
-          "window_1_end": "Período 1: até",
-          "window_1_weekdays": "Período 1: nestes dias (dia de início)",
-          "window_2_enabled": "Período 2 ativo",
-          "window_2_start": "Período 2: de",
-          "window_2_end": "Período 2: até",
-          "window_2_weekdays": "Período 2: nestes dias (dia de início)",
-          "window_3_enabled": "Período 3 ativo",
-          "window_3_start": "Período 3: de",
-          "window_3_end": "Período 3: até",
-          "window_3_weekdays": "Período 3: nestes dias (dia de início)"
-        },
-        "data_description": {
-          "window_1_enabled": "Só contam os intervalos ativados.",
-          "window_1_start": "A partir desta hora, as mensagens ficam à espera. Exemplo: 22:00.",
-          "window_1_end": "A esta hora chegam as mensagens em espera. Pode ser no dia seguinte. Exemplo: 07:00.",
-          "window_1_weekdays": "Conta o dia em que o intervalo começa. Exemplo: sexta-feira das 22:00 às 07:00 termina no sábado de manhã."
+        "sections": {
+          "partner_a": {
+            "name": "{partner_a}",
+            "data": {
+              "window_1_enabled": "Período 1 ativo",
+              "window_1_start": "Período 1: de",
+              "window_1_end": "Período 1: até",
+              "window_1_weekdays": "Período 1: nestes dias (dia de início)",
+              "window_2_enabled": "Período 2 ativo",
+              "window_2_start": "Período 2: de",
+              "window_2_end": "Período 2: até",
+              "window_2_weekdays": "Período 2: nestes dias (dia de início)",
+              "window_3_enabled": "Período 3 ativo",
+              "window_3_start": "Período 3: de",
+              "window_3_end": "Período 3: até",
+              "window_3_weekdays": "Período 3: nestes dias (dia de início)"
+            },
+            "data_description": {
+              "window_1_enabled": "Só contam os intervalos ativados.",
+              "window_1_start": "A partir desta hora, as mensagens ficam à espera. Exemplo: 22:00.",
+              "window_1_end": "A esta hora chegam as mensagens em espera. Pode ser no dia seguinte. Exemplo: 07:00.",
+              "window_1_weekdays": "Conta o dia em que o intervalo começa. Exemplo: sexta-feira das 22:00 às 07:00 termina no sábado de manhã."
+            }
+          },
+          "partner_b": {
+            "name": "{partner_b}",
+            "data": {
+              "window_1_enabled": "Período 1 ativo",
+              "window_1_start": "Período 1: de",
+              "window_1_end": "Período 1: até",
+              "window_1_weekdays": "Período 1: nestes dias (dia de início)",
+              "window_2_enabled": "Período 2 ativo",
+              "window_2_start": "Período 2: de",
+              "window_2_end": "Período 2: até",
+              "window_2_weekdays": "Período 2: nestes dias (dia de início)",
+              "window_3_enabled": "Período 3 ativo",
+              "window_3_start": "Período 3: de",
+              "window_3_end": "Período 3: até",
+              "window_3_weekdays": "Período 3: nestes dias (dia de início)"
+            }
+          }
         },
         "submit": "Guardar"
       },
       "notifications": {
         "title": "Notificações",
-        "menu_options": {
-          "notification_settings": "Opções e página",
-          "notification_messages": "Textos das mensagens"
-        }
+        "description": "Mantém os textos discretos: podem aparecer no ecrã bloqueado.",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a}: confirmar meu humor para mim",
+          "partner_b_self_confirmation": "{partner_b}: confirmar meu humor para mim",
+          "dashboard_path": "Página a abrir",
+          "message_accept_pending": "Aceite, à espera da outra pessoa",
+          "message_match": "Sintonia",
+          "message_match_accepted": "Sintonia confirmada",
+          "message_match_declined": "Sintonia recusada",
+          "message_match_ended": "Sintonia terminada",
+          "message_expiry_reminder": "Expira em breve",
+          "message_self_confirmation": "Confirmação para ti",
+          "message_summary_weekly": "Resumo semanal",
+          "message_summary_monthly": "Resumo mensal"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
+          "partner_b_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
+          "dashboard_path": "A página do painel que abre quando tocas numa notificação, p. ex. /dashboard-us/animo. Abre no navegador a página com o cartão e copia a parte do endereço depois do nome do servidor. Vazio: o Home Assistant abre como habitualmente.",
+          "message_accept_pending": "Enviada a ti depois de aceitares, enquanto a outra pessoa ainda não respondeu.",
+          "message_match": "Enviada a ambos quando os vossos estados coincidem.",
+          "message_match_accepted": "Enviada a ambos quando os dois aceitaram.",
+          "message_match_declined": "Enviada à outra pessoa quando alguém recusa. Não é indicado o motivo.",
+          "message_match_ended": "Enviada a ambos quando uma sintonia termina porque alguém mudou de estado. Não diz quem. Se a sintonia simplesmente expirar, não há mensagem.",
+          "message_expiry_reminder": "Enviada a ti pouco antes de o teu estado terminar, com o botão “Prolongar”.",
+          "message_self_confirmation": "Só é enviada se a confirmação estiver ligada. {time} passa a ser a hora, p. ex. 21:30.",
+          "message_summary_weekly": "Só é enviada se o resumo semanal estiver ativo em Estatísticas. {matches} passa a ser, p. ex., «3 sintonias»; {count}, só o número.",
+          "message_summary_monthly": "Só é enviada se o resumo mensal estiver ativo em Estatísticas. {matches} passa a ser, p. ex., «3 sintonias»; {count}, só o número."
+        },
+        "submit": "Guardar"
       },
       "statistics": {
         "title": "Estatísticas",
@@ -231,61 +469,6 @@
           "partner_b_notify_service": "Escolhe o telemóvel desta pessoa, não um relógio nem um tablet. Exemplo: depois de comprares um telemóvel novo, escolhe-o aqui."
         },
         "submit": "Guardar"
-      },
-      "mood": {
-        "title": "Mudar ou apagar",
-        "description": "{mood}",
-        "menu_options": {
-          "mood_edit": "Editar",
-          "mood_delete": "Apagar este estado",
-          "moods": "Voltar a todos os estados"
-        }
-      },
-      "mood_delete": {
-        "title": "Apagar este estado",
-        "description": "Apagar mesmo «{mood}»?\n\nRemove o estado da lista. Se estiver ativo neste momento, termina sem mensagem.",
-        "submit": "Apagar"
-      },
-      "notification_settings": {
-        "title": "Opções e página",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a}: confirmar meu humor para mim",
-          "partner_b_self_confirmation": "{partner_b}: confirmar meu humor para mim",
-          "dashboard_path": "Página a abrir"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
-          "partner_b_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
-          "dashboard_path": "A página do painel que abre quando tocas numa notificação, p. ex. /dashboard-us/animo. Abre no navegador a página com o cartão e copia a parte do endereço depois do nome do servidor. Vazio: o Home Assistant abre como habitualmente."
-        },
-        "submit": "Guardar"
-      },
-      "notification_messages": {
-        "title": "Textos das mensagens",
-        "description": "Mantém os textos discretos: podem aparecer no ecrã bloqueado.",
-        "data": {
-          "message_accept_pending": "Aceite, à espera da outra pessoa",
-          "message_match": "Sintonia",
-          "message_match_accepted": "Sintonia confirmada",
-          "message_match_declined": "Sintonia recusada",
-          "message_match_ended": "Sintonia terminada",
-          "message_expiry_reminder": "Expira em breve",
-          "message_self_confirmation": "Confirmação para ti",
-          "message_summary_weekly": "Resumo semanal",
-          "message_summary_monthly": "Resumo mensal"
-        },
-        "data_description": {
-          "message_accept_pending": "Enviada a ti depois de aceitares, enquanto a outra pessoa ainda não respondeu.",
-          "message_match": "Enviada a ambos quando os vossos estados coincidem.",
-          "message_match_accepted": "Enviada a ambos quando os dois aceitaram.",
-          "message_match_declined": "Enviada à outra pessoa quando alguém recusa. Não é indicado o motivo.",
-          "message_match_ended": "Enviada a ambos quando uma sintonia termina porque alguém mudou de estado. Não diz quem. Se a sintonia simplesmente expirar, não há mensagem.",
-          "message_expiry_reminder": "Enviada a ti pouco antes de o teu estado terminar, com o botão “Prolongar”.",
-          "message_self_confirmation": "Só é enviada se a confirmação estiver ligada em «Opções e página». {time} passa a ser a hora, p. ex. 21:30.",
-          "message_summary_weekly": "Só é enviada se o resumo semanal estiver ativo em Estatísticas. {matches} passa a ser, p. ex., «3 sintonias»; {count}, só o número.",
-          "message_summary_monthly": "Só é enviada se o resumo mensal estiver ativo em Estatísticas. {matches} passa a ser, p. ex., «3 sintonias»; {count}, só o número."
-        },
-        "submit": "Guardar"
       }
     },
     "error": {
@@ -297,7 +480,6 @@
       "name_missing": "Indica um nome.",
       "same_name": "São precisos dois nomes diferentes.",
       "phone_missing": "Escolhe um telemóvel.",
-      "mood_missing": "Escolhe uma das opções.",
       "invalid_placeholder": "Verifica as chavetas: aqui só funcionam os marcadores indicados em baixo."
     }
   },
@@ -324,12 +506,6 @@
       "options": {
         "accept": "Aceitar",
         "decline": "Recusar"
-      }
-    },
-    "mood_choice": {
-      "options": {
-        "add-mood": "Adicionar um novo estado",
-        "back-to-menu": "Voltar ao menu"
       }
     }
   },
@@ -558,15 +734,16 @@
     "card_help_mood": "Estado de espírito: aqui só tu o vês. Toca nele para o mudar. Nada é enviado até tocares em «Concluído».",
     "card_help_duration": "Quanto tempo: depois disso, o teu estado de espírito termina sozinho. Exemplo: 15 minutos, escolhido às 21:00, termina às 21:15. O anel mostra quanto tempo falta.",
     "card_help_result": "Resultado: «Sintonia» significa que os vossos estados de espírito combinam. «Ainda sem sintonia» significa que não combinam ou que falta escolher um deles. Não é dito qual dos casos. O resultado chega cerca de um minuto depois da última alteração, por isso ainda podes mudar de ideias.",
-    "card_help_circle": "Os dois círculos são vocês os dois. Um visto significa: esta pessoa aceitou.",
+    "card_help_circle": "O círculo mostra quem aceitou uma sintonia. Cinzento: ainda ninguém, ou não há sintonia.",
+    "card_help_circle_half": "Metade: uma pessoa aceitou. Em baixo vês quem.",
+    "card_help_circle_full": "Completo: ambos aceitaram. Está combinado.",
     "card_help_show_mood": "Desligado, mais ninguém o vê. Ligado, pode vê-lo qualquer pessoa que use este Home Assistant, mesmo sem sintonia. Quando está visível, a outra pessoa pode abri-lo no seu cartão.",
     "card_help_count_matches": "Conta quantas vezes houve sintonia, nunca os vossos estados de espírito. Só funciona se os dois ligarem esta opção.",
     "options_help_setup": "Aqui indicas quem são vocês os dois. Cada pessoa precisa do seu utilizador do Home Assistant e do seu telemóvel.\n\nExemplo: Alex, utilizador «Alex», telemóvel «Telemóvel azul (Alex)». O nome e o telemóvel podem mudar mais tarde, o utilizador não.",
     "options_help_init": "Aqui ajusta-se tudo. Não é preciso mudar nada, o Frisky funciona assim.\n\nEstados de espírito: mudar nomes ou criar outros. Horas de silêncio: quando nada deve incomodar. Notificações: mudar os textos. Estatísticas: durante quanto tempo ficam guardadas. Avançado: tempos e visibilidade. Nomes e telemóveis: por exemplo, com um telemóvel novo.",
-    "options_help_moods": "Toca num estado para o mudar ou apagar, ou em «Adicionar um novo estado» para criar um.\n\nExemplo: «Noite de cinema» 🎬. São precisos pelo menos dois.",
-    "options_help_mood_edit": "Aqui decides com o que combina este estado. Exemplo: «Noite de cinema» só combina com «Sim, por favor». Se a outra pessoa escolher «Surpreende-me», não há sintonia. O outro estado ajusta-se sozinho.\n\nSe escolherem os dois o mesmo, há sempre sintonia. Um estado que significa sempre não nunca dá sintonia. «Miminhos» só combina com «Miminhos», por isso não tem lista.",
+    "options_help_moods": "Aqui decides com o que combina este estado. Exemplo: «Noite de cinema» só combina com «Sim, por favor». Se a outra pessoa escolher «Surpreende-me», não há sintonia. O outro estado ajusta-se sozinho.\n\nSe escolherem os dois o mesmo, há sempre sintonia. Um estado que significa sempre não nunca dá sintonia. «Miminhos» só combina com «Miminhos», por isso não tem lista.\n\nApagar este estado: O estado desaparece da lista para ambos. Não dá para anular, mas podem criá-lo de novo.\n\nExemplo: já não precisam de «Noite de cinema». Têm de ficar pelo menos dois.",
     "options_help_quiet_hours": "Durante as horas de silêncio não chega nenhuma mensagem ao telemóvel. Espera e chega depois, mas só se ainda for verdade.\n\nExemplo: silêncio das 22:00 às 07:00. Uma sintonia das 23:00 já terminou às 07:00, por isso o telemóvel fica calado. Cada pessoa tem as suas horas.",
-    "options_help_notifications": "Duas páginas: uma para as opções e a página que uma mensagem abre, outra para os textos.\n\nExemplo: para mudar «Há sintonia 🔥», abre os textos.",
+    "options_help_notifications": "A confirmação diz-te que o teu próprio estado está ativo. A página é a que se abre ao tocar numa mensagem.\n\nExemplo: /dashboard-us/animo abre a página com o vosso cartão.\n\nAqui mudas os textos das mensagens. Um campo vazio volta ao texto padrão.\n\nExemplo: «Há sintonia 🔥» passa a «Vê a app». Lembra-te de que o texto pode aparecer no ecrã bloqueado.",
     "options_help_statistics": "O Frisky conta quantas vezes houve sintonia, nunca os vossos estados. Só funciona se ambos ligarem a contagem no cartão.\n\nExemplo de resumo: «Esta semana: 2 sintonias 🔥».",
     "options_help_advanced": "Estes valores servem para quase toda a gente, podem deixá-los assim.\n\nExemplo: um estado dura 15 minutos. Se quiserem mais tempo, ponham 60. Depois de uma mudança, o Frisky espera um momento para que um engano não envie uma mensagem.",
     "options_help_partners": "Aqui mudas nomes e telemóveis, por exemplo com um telemóvel novo. Tudo o resto fica como está.\n\nO utilizador do Home Assistant não pode ser mudado. Para isso é preciso configurar o Frisky de novo.",
@@ -575,8 +752,7 @@
     "card_waiting_for": "À espera de {name}",
     "card_withdraw": "Retirar",
     "card_partner_mood": "Estado de {name}",
-    "card_visible_hint": "Todas as pessoas que usam este Home Assistant veem então o teu estado, mesmo sem sintonia.",
-    "card_visible_hint_both": "Só se aplica quando ambos o ligarem.",
+    "card_help_show_mood_both": "Só se aplica quando ambos o ligarem.",
     "card_runs_until": "Ativo até: {time}. Toca só se quiseres mudar.",
     "card_ends_match": "Isto também termina a vossa sintonia.",
     "card_change_anyway": "Mudar mesmo assim",
@@ -587,10 +763,6 @@
     "card_stat_note": "Só contam as sintonias que começaram com a contagem ligada por ambos.",
     "card_help_match_end": "Uma sintonia termina com o primeiro dos vossos dois estados. Exemplo: o teu dura até às 17:22, o outro até às 17:52, por isso a sintonia dura até às 17:22. Uma nova sintonia prolonga ambos os estados se terminassem demasiado cedo.",
     "card_help_withdraw": "Podes retirar o teu sim enquanto a outra pessoa não responder. A sintonia mantém-se e podes responder de novo. Não é enviada nenhuma mensagem, só desaparece o visto no outro cartão.",
-    "not_a_known_phone": "{name} – não reconhecido como telemóvel",
-    "options_help_notification_messages": "Aqui mudas os textos das mensagens. Um campo vazio volta ao texto padrão.\n\nExemplo: «Há sintonia 🔥» passa a «Vê a app». Lembra-te de que o texto pode aparecer no ecrã bloqueado.",
-    "options_help_mood": "Toca num estado para o mudar ou apagar, ou em «Adicionar um novo estado» para criar um.\n\nExemplo: «Noite de cinema» 🎬. São precisos pelo menos dois.",
-    "options_help_notification_settings": "A confirmação diz-te que o teu próprio estado está ativo. A página é a que se abre ao tocar numa mensagem.\n\nExemplo: /dashboard-us/animo abre a página com o vosso cartão.",
-    "options_help_mood_delete": "O estado desaparece da lista para ambos. Não dá para anular, mas podem criá-lo de novo.\n\nExemplo: já não precisam de «Noite de cinema». Têm de ficar pelo menos dois."
+    "not_a_known_phone": "{name} – não reconhecido como telemóvel"
   }
 }

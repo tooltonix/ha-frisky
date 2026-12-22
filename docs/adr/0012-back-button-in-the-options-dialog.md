@@ -16,11 +16,13 @@ separate menu entry *Save and close* was not understood: each page already had a
    integration (CFG-12). Going back opens a new options flow at the page above and ends the old one.
 3. The same script answers the question mark with a text of ours instead of a link to the website (CFG-14), because people
    looked for an explanation and ended up in the source code.
+4. The same script shows the parts of the page *Moods* as tabs (CFG-17). Home Assistant has sections, but no tabs. All parts stay in
+   one form, so *Save* stores all of them.
 
 ## Consequences
 
 - The script relies on internals of the Home Assistant dialog. They can change with any release. It is written so that a
-  change only removes the back button; nothing can get lost, because every page is saved on its own.
+  change only removes the back button and the tabs; nothing can get lost, because every page is saved on its own.
 - Dialogs of other integrations are not touched.
 - Each saved page reloads the integration once.
 

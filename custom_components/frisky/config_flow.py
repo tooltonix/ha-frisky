@@ -9,6 +9,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -56,13 +57,10 @@ from .const import (
 from .core.defaults import MESSAGE_PLACEHOLDERS
 from .core.messages import is_valid
 from .core.models import Mood, NotificationType
-from .core.rules import BUILT_IN_MOODS, ONLY_WITH_ITSELF, RuleError, normalize_moods
+from .core.rules import BUILT_IN_MOODS, MAX_MOODS, ONLY_WITH_ITSELF, RuleError, normalize_moods
 from .options import default_options, default_partner_options, moods_from_options, moods_to_options
 from .schema import vol
 
-# Hyphens never occur in the ID of a mood, so these cannot collide with one
-ADD_MOOD = "add-mood"
-BACK_TO_MENU = "back-to-menu"
 MOBILE_APP = "mobile_app"
 # Visible to the whole household, all devices at once, or useless without a target entity (CFG-10)
 UNSUITABLE_NOTIFY = {"persistent_notification", "notify", "send_message"}
@@ -73,6 +71,8 @@ DASHBOARD_PATH = re.compile(r"/(?!/)\S*")  # a page of this Home Assistant only 
 # Empty, or a picture in the www folder: never an address outside this Home Assistant (MOOD-10)
 MOOD_IMAGE = re.compile(r"(/local/(?!.*\.\.)[\w./-]+\.(svg|png|webp|jpe?g|gif))?", re.IGNORECASE)
 _WEEKDAYS = [str(d) for d in range(7)]
+NEW_MOOD = "new_mood"
+WITHOUT_LIST = ("not_tonight", ONLY_WITH_ITSELF)  # their matches are fixed (MATCH-17)
 
 
 def _number(minimum: int, maximum: int, step: int = 1) -> NumberSelector:
@@ -328,7 +328,7 @@ class FriskyOptionsFlow(OptionsFlow):
 
     def __init__(self) -> None:
         """Initialize."""
-        self._mood_id: str | None = None
+        self._shown: tuple[Mood, ...] = ()  # the moods on the open page
 
     @property
     def _options(self) -> dict[str, Any]:
@@ -427,123 +427,38 @@ class FriskyOptionsFlow(OptionsFlow):
     # --- moods -------------------------------------------------------------------------------
 
     async def async_step_moods(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Pick a mood, add one, or go back (MOOD-1, CFG-17)."""
+        """Show all moods and an empty one on a single page (MOOD-1, CFG-9, CFG-17)."""
         errors: dict[str, str] = {}
-        if user_input is not None:
-            choice = user_input.get("mood")
-            if choice == BACK_TO_MENU:
-                return await self.async_step_init()
-            if choice == ADD_MOOD:
-                self._mood_id = None
-                return await self.async_step_mood_edit()
-            if choice:
-                self._mood_id = choice
-                return await self.async_step_mood()
-            errors["mood"] = "mood_missing"
+        problem = ""
         moods = moods_from_options(self._options)
-        choices = [SelectOptionDict(value=m.mood_id, label=m.label) for m in moods]
-        # The labels come from the translations of the selector
-        choices += [SelectOptionDict(value=v, label=v) for v in (ADD_MOOD, BACK_TO_MENU)]
-        selector = SelectSelector(
-            SelectSelectorConfig(
-                options=choices, mode=SelectSelectorMode.LIST, translation_key="mood_choice"
-            )
-        )
-        return self.async_show_form(
-            step_id="moods",
-            data_schema=vol.Schema({vol.Optional("mood"): selector}),
-            errors=errors,
-            last_step=False,
-        )
-
-    def _mood(self) -> Mood | None:
-        """Return the mood that was picked."""
-        moods = moods_from_options(self._options)
-        return next((m for m in moods if m.mood_id == self._mood_id), None)
-
-    async def async_step_mood(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Edit or delete the picked mood."""
-        mood = self._mood()
-        if mood is None:  # deleted in another window
-            return await self.async_step_moods()
-        return self.async_show_menu(
-            step_id="mood",
-            menu_options=["mood_edit", "mood_delete", "moods"],
-            description_placeholders={"mood": mood.label},
-        )
-
-    async def async_step_mood_delete(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Ask before a mood is deleted (CFG-18)."""
-        mood = self._mood()
-        if mood is None:
-            return await self.async_step_moods()
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            rest = (m for m in moods_from_options(self._options) if m.mood_id != mood.mood_id)
+        if user_input is None:
+            self._shown = moods
+        else:
             try:
-                return await self._save({OPT_MOODS: moods_to_options(normalize_moods(rest))})
+                updated = _apply_moods(moods, self._shown, user_input)
             except RuleError as err:
                 errors["base"] = str(err)
-        return self.async_show_form(
-            step_id="mood_delete",
-            data_schema=vol.Schema({}),
-            errors=errors,
-            description_placeholders={"mood": mood.label},
-        )
-
-    async def async_step_mood_edit(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Add or edit a mood; whether it is a no is fixed for built-in ones (CFG-9)."""
-        moods = moods_from_options(self._options)
-        current = self._mood()
-        if current is None and self._mood_id is not None:  # deleted in another window
-            return await self.async_step_moods()
-        errors: dict[str, str] = {}
-        if user_input is not None and not MOOD_IMAGE.fullmatch(user_input.get("image", "").strip()):
-            errors["image"] = "invalid_image"
-        elif user_input is not None:
-            try:
-                updated = _apply_mood_edit(moods, current, user_input)
-            except RuleError as err:
-                errors["base"] = str(err)
+                problem = _mood_with_problem(user_input)
             else:
                 return await self._save({OPT_MOODS: moods_to_options(updated)})
-        defaults = user_input or {
-            "name": current.name if current else "",
-            "emoji": current.emoji if current else "",
-            "image": current.image if current else "",
-            "blocks_all": current.blocks_all if current else False,
-        }
-        fields: dict[Any, Any] = {
-            vol.Required("name", default=defaults["name"]): TextSelector(),
-            # No default: an emptied field is not sent and would get the old emoji back
-            vol.Optional(
-                "emoji", description={"suggested_value": defaults.get("emoji", "")}
-            ): TextSelector(),
-            vol.Optional(
-                "image", description={"suggested_value": defaults.get("image", "")}
-            ): TextSelector(),
-        }
-        if current is None or current.mood_id not in BUILT_IN_MOODS:
-            fields[vol.Required("blocks_all", default=defaults["blocks_all"])] = BooleanSelector()
-        if current is None or current.mood_id not in ("not_tonight", ONLY_WITH_ITSELF):
-            fixed = {ONLY_WITH_ITSELF, current.mood_id if current else None}
-            others = [m for m in moods if not m.blocks_all and m.mood_id not in fixed]
-            chosen = {m.mood_id for m in others}  # everything, until the couple changes it
-            if user_input is not None:
-                chosen = set(user_input.get("matches_with", ()))
-            elif current is not None and not current.blocks_all:
-                chosen &= current.matches_with
-            fields[
-                vol.Optional("matches_with", description={"suggested_value": sorted(chosen)})
-            ] = _select(
-                [SelectOptionDict(value=m.mood_id, label=m.label) for m in others], multiple=True
+        entered = user_input or {}
+        fields: dict[Any, Any] = {}
+        for number, mood in enumerate((*self._shown, None), 1):
+            key = f"mood_{number}" if mood else NEW_MOOD
+            fields[vol.Required(key)] = section(
+                _mood_schema(self._shown, mood, entered.get(key)), {"collapsed": False}
             )
+        names = [m.label for m in self._shown]
+        names += [""] * (MAX_MOODS - len(names))
         return self.async_show_form(
-            step_id="mood_edit", data_schema=vol.Schema(fields), errors=errors
+            step_id="moods",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            # The names are the titles; the tab with the problem opens first (options-dialog.js)
+            description_placeholders={
+                **{f"mood_{n}": name for n, name in enumerate(names, 1)},
+                "problem": problem,
+            },
         )
 
     # --- quiet hours -------------------------------------------------------------------------
@@ -551,69 +466,31 @@ class FriskyOptionsFlow(OptionsFlow):
     async def async_step_quiet_hours(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick the partner whose quiet hours to edit."""
-        return self.async_show_menu(
-            step_id="quiet_hours",
-            menu_options=[f"quiet_hours_{pid}" for pid in PARTNER_IDS],
-            description_placeholders={
-                "partner_a": self._name(PARTNER_A),
-                "partner_b": self._name(PARTNER_B),
-            },
-        )
-
-    async def async_step_quiet_hours_partner_a(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Quiet hours of partner A."""
-        return await self._quiet_hours(PARTNER_A, user_input)
-
-    async def async_step_quiet_hours_partner_b(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Quiet hours of partner B."""
-        return await self._quiet_hours(PARTNER_B, user_input)
-
-    async def _quiet_hours(
-        self, partner_id: str, user_input: dict[str, Any] | None
-    ) -> ConfigFlowResult:
-        """Up to three windows per partner (LIFE-13)."""
-        options = self._options
-        partners = self._partner_opts(options)
+        """Up to three windows for each of the two, on one page (LIFE-13, CFG-20)."""
+        partners = self._partner_opts(self._options)
         if user_input is not None:
-            partners[partner_id][P_QUIET_HOURS] = [
-                {
-                    "start": user_input[f"window_{n}_start"],
-                    "end": user_input[f"window_{n}_end"],
-                    "weekdays": sorted(int(d) for d in user_input[f"window_{n}_weekdays"]),
-                }
-                for n in range(1, QUIET_WINDOWS + 1)
-                if user_input[f"window_{n}_enabled"]
-            ]
+            for pid in PARTNER_IDS:
+                entered = user_input[pid]
+                partners[pid][P_QUIET_HOURS] = [
+                    {
+                        "start": entered[f"window_{n}_start"],
+                        "end": entered[f"window_{n}_end"],
+                        "weekdays": sorted(int(d) for d in entered[f"window_{n}_weekdays"]),
+                    }
+                    for n in range(1, QUIET_WINDOWS + 1)
+                    if entered[f"window_{n}_enabled"]
+                ]
             return await self._save({OPT_PARTNER_SETTINGS: partners})
-        existing = partners[partner_id][P_QUIET_HOURS]
-        fields: dict[Any, Any] = {}
-        for n in range(1, QUIET_WINDOWS + 1):
-            window = existing[n - 1] if n <= len(existing) else None
-            start = window["start"] if window else "22:00:00"
-            end = window["end"] if window else "07:00:00"
-            weekdays = [str(d) for d in window["weekdays"]] if window else _WEEKDAYS
-            fields[vol.Required(f"window_{n}_enabled", default=window is not None)] = (
-                BooleanSelector()
+        fields: dict[Any, Any] = {
+            vol.Required(pid): section(
+                _quiet_schema(partners[pid][P_QUIET_HOURS]), {"collapsed": False}
             )
-            fields[vol.Required(f"window_{n}_start", default=start)] = TimeSelector()
-            fields[vol.Required(f"window_{n}_end", default=end)] = TimeSelector()
-            fields[vol.Required(f"window_{n}_weekdays", default=weekdays)] = SelectSelector(
-                SelectSelectorConfig(
-                    options=_WEEKDAYS,
-                    multiple=True,
-                    translation_key="weekday",
-                    mode=SelectSelectorMode.LIST,
-                )
-            )
+            for pid in PARTNER_IDS
+        }
         return self.async_show_form(
-            step_id=f"quiet_hours_{partner_id}",
+            step_id="quiet_hours",
             data_schema=vol.Schema(fields),
-            description_placeholders={"partner": self._name(partner_id)},
+            description_placeholders=self._placeholders(),
         )
 
     # --- notifications -----------------------------------------------------------------------
@@ -621,52 +498,14 @@ class FriskyOptionsFlow(OptionsFlow):
     async def async_step_notifications(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Settings and texts are two pages (CFG-19)."""
-        return self.async_show_menu(
-            step_id="notifications",
-            menu_options=["notification_settings", "notification_messages"],
-        )
-
-    async def async_step_notification_settings(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Self confirmation and page to open (NOTIF-15, NOTIF-22)."""
+        """Confirmation, page to open and texts on one page (NOTIF-10, NOTIF-22, CFG-19)."""
         options = self._options
         partners = self._partner_opts(options)
         errors: dict[str, str] = {}
         if user_input is not None:
             path = user_input.get(OPT_DASHBOARD_PATH, "").strip()
-            if not path or DASHBOARD_PATH.fullmatch(path):
-                for pid in PARTNER_IDS:
-                    partners[pid][P_SELF_CONFIRMATION] = user_input[f"{pid}_self_confirmation"]
-                return await self._save({OPT_PARTNER_SETTINGS: partners, OPT_DASHBOARD_PATH: path})
-            errors[OPT_DASHBOARD_PATH] = "invalid_path"
-        fields: dict[Any, Any] = {
-            vol.Required(
-                f"{pid}_self_confirmation", default=partners[pid][P_SELF_CONFIRMATION]
-            ): BooleanSelector()
-            for pid in PARTNER_IDS
-        }
-        fields[
-            vol.Optional(
-                OPT_DASHBOARD_PATH,
-                description={"suggested_value": options.get(OPT_DASHBOARD_PATH, "")},
-            )
-        ] = TextSelector()
-        return self.async_show_form(
-            step_id="notification_settings",
-            data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), user_input),
-            errors=errors,
-            description_placeholders=self._placeholders(),
-        )
-
-    async def async_step_notification_messages(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Texts of the messages (NOTIF-10, NOTIF-24)."""
-        options = self._options
-        errors: dict[str, str] = {}
-        if user_input is not None:
+            if path and not DASHBOARD_PATH.fullmatch(path):
+                errors[OPT_DASHBOARD_PATH] = "invalid_path"
             standard = default_options(options[OPT_LANGUAGE])[OPT_MESSAGES]
             messages: dict[str, str] = {}
             for type_ in NotificationType:
@@ -676,19 +515,33 @@ class FriskyOptionsFlow(OptionsFlow):
                     errors[field] = "invalid_placeholder"
                 messages[type_.value] = text
             if not errors:
-                return await self._save({OPT_MESSAGES: messages})
-        texts = {f"message_{t.value}": options[OPT_MESSAGES][t.value] for t in NotificationType}
-        fields = {
-            # Not required, so that an emptied field can bring the standard text back
-            vol.Optional(key, description={"suggested_value": text}): TextSelector()
-            for key, text in texts.items()
+                for pid in PARTNER_IDS:
+                    partners[pid][P_SELF_CONFIRMATION] = user_input[f"{pid}_self_confirmation"]
+                return await self._save(
+                    {
+                        OPT_PARTNER_SETTINGS: partners,
+                        OPT_DASHBOARD_PATH: path,
+                        OPT_MESSAGES: messages,
+                    }
+                )
+        fields: dict[Any, Any] = {
+            vol.Required(
+                f"{pid}_self_confirmation", default=partners[pid][P_SELF_CONFIRMATION]
+            ): BooleanSelector()
+            for pid in PARTNER_IDS
         }
+        texts = {OPT_DASHBOARD_PATH: options.get(OPT_DASHBOARD_PATH, "")}
+        texts |= {f"message_{t.value}": options[OPT_MESSAGES][t.value] for t in NotificationType}
+        for key, text in texts.items():
+            # Not required, so that an emptied field can bring the standard text back
+            fields[vol.Optional(key, description={"suggested_value": text})] = TextSelector()
         return self.async_show_form(
-            step_id="notification_messages",
+            step_id="notifications",
             data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), user_input),
             errors=errors,
             # The texts name the tokens a message may use; show them literally (I18N-14).
             description_placeholders={
+                **self._placeholders(),
                 "time": "{time}",
                 "count": "{count}",
                 "matches": "{matches}",
@@ -795,6 +648,134 @@ def _parse_presets(value: str) -> list[int]:
     if not minutes or not all(15 <= m <= 1440 for m in minutes):
         raise ValueError("invalid_presets")
     return minutes
+
+
+def _offered(moods: Iterable[Mood], mood: Mood | None) -> list[Mood]:
+    """Moods in the list *Match with* of a mood (CFG-9)."""
+    fixed = {ONLY_WITH_ITSELF, mood.mood_id if mood else None}
+    return [m for m in moods if not m.blocks_all and m.mood_id not in fixed]
+
+
+def _selected(moods: Iterable[Mood], mood: Mood | None) -> set[str]:
+    """Return what is selected in that list: everything, until the couple changes it."""
+    offered = {m.mood_id for m in _offered(moods, mood)}
+    return offered if mood is None or mood.blocks_all else offered & mood.matches_with
+
+
+def _locked_switch() -> BooleanSelector:
+    """Return a switch that only shows its value (CFG-9)."""
+    try:
+        return BooleanSelector({"read_only": True})
+    except vol.Invalid:  # older Home Assistant: it can be moved, but that changes nothing
+        return BooleanSelector()
+
+
+def _mood_schema(
+    moods: tuple[Mood, ...], mood: Mood | None, entered: dict[str, Any] | None
+) -> vol.Schema:
+    """Fields of one mood, or of a new one."""
+    values = entered or {
+        "name": mood.name if mood else "",
+        "emoji": mood.emoji if mood else "",
+        "image": mood.image if mood else "",
+        "blocks_all": mood.blocks_all if mood else False,
+        "matches_with": sorted(_selected(moods, mood)),
+    }
+    fields: dict[Any, Any] = {
+        # No default: an emptied field is not sent and would get the old text back
+        vol.Optional(key, description={"suggested_value": values.get(key, "")}): TextSelector()
+        for key in ("name", "emoji", "image")
+    }
+    if mood is not None and mood.mood_id in BUILT_IN_MOODS:
+        fields[vol.Required("blocks_all", default=mood.blocks_all)] = _locked_switch()
+    else:
+        fields[vol.Required("blocks_all", default=values["blocks_all"])] = BooleanSelector()
+    if mood is None or mood.mood_id not in WITHOUT_LIST:
+        suggested = {"suggested_value": values.get("matches_with", [])}
+        fields[vol.Optional("matches_with", description=suggested)] = _select(
+            [SelectOptionDict(value=m.mood_id, label=m.label) for m in _offered(moods, mood)],
+            multiple=True,
+        )
+    if mood is not None:
+        fields[vol.Required("delete", default=values.get("delete", False))] = BooleanSelector()
+    return vol.Schema(fields)
+
+
+def _quiet_schema(existing: list[dict[str, Any]]) -> vol.Schema:
+    """Fields of the quiet hours of one partner."""
+    fields: dict[Any, Any] = {}
+    for n in range(1, QUIET_WINDOWS + 1):
+        window = existing[n - 1] if n <= len(existing) else None
+        start = window["start"] if window else "22:00:00"
+        end = window["end"] if window else "07:00:00"
+        weekdays = [str(d) for d in window["weekdays"]] if window else _WEEKDAYS
+        enabled = vol.Required(f"window_{n}_enabled", default=window is not None)
+        fields[enabled] = BooleanSelector()
+        fields[vol.Required(f"window_{n}_start", default=start)] = TimeSelector()
+        fields[vol.Required(f"window_{n}_end", default=end)] = TimeSelector()
+        fields[vol.Required(f"window_{n}_weekdays", default=weekdays)] = SelectSelector(
+            SelectSelectorConfig(
+                options=_WEEKDAYS,
+                multiple=True,
+                translation_key="weekday",
+                mode=SelectSelectorMode.LIST,
+            )
+        )
+    return vol.Schema(fields)
+
+
+def _check_mood(entered: dict[str, Any]) -> None:
+    """Refuse a mood without a name or with a picture from elsewhere (MOOD-10)."""
+    if not entered.get("name", "").strip():
+        raise RuleError("name_missing")
+    if not MOOD_IMAGE.fullmatch(entered.get("image", "").strip()):
+        raise RuleError("invalid_image")
+
+
+def _is_filled(new: dict[str, Any]) -> bool:
+    """Return whether something was entered for a new mood."""
+    return any(new.get(key) for key in ("name", "emoji", "image", "blocks_all"))
+
+
+def _mood_with_problem(data: dict[str, Any]) -> str:
+    """Return the part of the page that was refused, or nothing if it is about all moods."""
+    for key, entered in data.items():
+        if entered.get("delete") or (key == NEW_MOOD and not _is_filled(entered)):
+            continue
+        try:
+            _check_mood(entered)
+        except RuleError:
+            return key
+    return ""
+
+
+def _apply_moods(
+    moods: tuple[Mood, ...], shown: tuple[Mood, ...], data: dict[str, Any]
+) -> tuple[Mood, ...]:
+    """Apply the page of all moods (CFG-9).
+
+    A match stands in the lists of both moods. Only what changed in a list counts, so the
+    untouched list of the other mood does not bring back a match that was just removed.
+    """
+    entries = [(mood, data[f"mood_{n}"]) for n, mood in enumerate(shown, 1)]
+    deleted = {mood.mood_id for mood, entered in entries if entered["delete"]}
+    for before, entered in entries:
+        current = next((m for m in moods if m.mood_id == before.mood_id), None)
+        if current is None or before.mood_id in deleted:  # gone in another window, or about to go
+            continue
+        _check_mood(entered)
+        fixed = {"blocks_all": current.blocks_all} if before.mood_id in BUILT_IN_MOODS else {}
+        chosen = frozenset(entered.get("matches_with", ()))
+        if not before.blocks_all:
+            old = _selected(shown, before) if before.mood_id not in WITHOUT_LIST else set()
+            chosen = (current.matches_with | (chosen - old)) - (old - chosen)
+        moods = _apply_mood_edit(moods, current, {**entered, **fixed, "matches_with": chosen})
+    moods = normalize_moods(m for m in moods if m.mood_id not in deleted)
+    new = data[NEW_MOOD]
+    if _is_filled(new):
+        _check_mood(new)
+        moods = _apply_mood_edit(moods, None, new)
+    return moods
 
 
 def _apply_mood_edit(

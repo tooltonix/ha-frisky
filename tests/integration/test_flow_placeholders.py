@@ -57,29 +57,6 @@ async def test_options_steps_supply_their_placeholders(
             flow["flow_id"], {"next_step_id": step}
         )
         _assert_supplied("options", result)
-        if result["type"] is FlowResultType.MENU:
-            for sub in result["menu_options"]:
-                inner = await hass.config_entries.options.async_init(entry.entry_id)
-                await hass.config_entries.options.async_configure(
-                    inner["flow_id"], {"next_step_id": step}
-                )
-                sub_result = await hass.config_entries.options.async_configure(
-                    inner["flow_id"], {"next_step_id": sub}
-                )
-                _assert_supplied("options", sub_result)
-                hass.config_entries.options.async_abort(inner["flow_id"])
-        for choice in ("add-mood", "yes_please") if step == "moods" else ():
-            picked = await hass.config_entries.options.async_init(entry.entry_id)
-            for data in ({"next_step_id": "moods"}, {"mood": choice}):
-                page = await hass.config_entries.options.async_configure(picked["flow_id"], data)
-            _assert_supplied("options", page)
-            if choice == "yes_please":
-                page = await hass.config_entries.options.async_configure(
-                    picked["flow_id"], {"next_step_id": "mood_delete"}
-                )
-                _assert_supplied("options", page)
-                assert page["description_placeholders"]["mood"] == "🔥 Yes please"
-            hass.config_entries.options.async_abort(picked["flow_id"])
         hass.config_entries.options.async_abort(flow["flow_id"])
         flow = await hass.config_entries.options.async_init(entry.entry_id)
 

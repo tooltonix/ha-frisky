@@ -82,96 +82,334 @@
       },
       "moods": {
         "title": "Stemmingen",
-        "description": "Kies een stemming om te wijzigen of te verwijderen, of voeg een nieuwe toe.",
-        "data": {
-          "mood": "Stemming"
-        },
-        "data_description": {
-          "mood": "Er verandert pas iets als je op de volgende pagina opslaat."
-        }
-      },
-      "mood_edit": {
-        "title": "Stemming",
-        "data": {
-          "name": "Naam",
-          "emoji": "Emoji",
-          "image": "Afbeelding",
-          "blocks_all": "Betekent altijd nee",
-          "matches_with": "Match met"
-        },
-        "data_description": {
-          "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
-          "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
-          "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
-          "blocks_all": "Aan: met deze stemming is er nooit een match, wat de ander ook kiest. De lijst hieronder telt dan niet.",
-          "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag."
+        "sections": {
+          "mood_1": {
+            "name": "{mood_1}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_2": {
+            "name": "{mood_2}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_3": {
+            "name": "{mood_3}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_4": {
+            "name": "{mood_4}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_5": {
+            "name": "{mood_5}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_6": {
+            "name": "{mood_6}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_7": {
+            "name": "{mood_7}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_8": {
+            "name": "{mood_8}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_9": {
+            "name": "{mood_9}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_10": {
+            "name": "{mood_10}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_11": {
+            "name": "{mood_11}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "mood_12": {
+            "name": "{mood_12}",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met",
+              "delete": "Deze stemming verwijderen"
+            },
+            "data_description": {
+              "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match. Vast bij de ingebouwde stemmingen.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
+              "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht. Ze wordt verwijderd als je opslaat, zonder nog een vraag."
+            }
+          },
+          "new_mood": {
+            "name": "Nieuwe stemming",
+            "data": {
+              "name": "Naam",
+              "emoji": "Emoji",
+              "image": "Afbeelding",
+              "blocks_all": "Betekent altijd nee",
+              "matches_with": "Match met"
+            },
+            "data_description": {
+              "name": "Laat leeg als je geen stemming wilt toevoegen. Voorbeeld: Filmavond.",
+              "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+              "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
+              "blocks_all": "Aan: met deze stemming is er nooit een match, wat de ander ook kiest. De lijst hieronder telt dan niet.",
+              "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag."
+            }
+          }
         },
         "submit": "Opslaan"
       },
       "quiet_hours": {
         "title": "Stille uren",
-        "description": "Berichten wachten tot het einde van de stille uren – en komen alleen als ze nog kloppen.",
-        "menu_options": {
-          "quiet_hours_partner_a": "{partner_a}",
-          "quiet_hours_partner_b": "{partner_b}"
-        }
-      },
-      "quiet_hours_partner_a": {
-        "title": "Stille uren – {partner}",
         "description": "Geen berichten in deze tijden. Voorbeeld: nacht van 22:00 tot 07:00. Een bericht van 23:00 komt dan om 07:00 aan, maar alleen als het nog klopt. Tot drie vensters.",
-        "data": {
-          "window_1_enabled": "Periode 1 actief",
-          "window_1_start": "Periode 1: van",
-          "window_1_end": "Periode 1: tot",
-          "window_1_weekdays": "Periode 1: op deze dagen (startdag)",
-          "window_2_enabled": "Periode 2 actief",
-          "window_2_start": "Periode 2: van",
-          "window_2_end": "Periode 2: tot",
-          "window_2_weekdays": "Periode 2: op deze dagen (startdag)",
-          "window_3_enabled": "Periode 3 actief",
-          "window_3_start": "Periode 3: van",
-          "window_3_end": "Periode 3: tot",
-          "window_3_weekdays": "Periode 3: op deze dagen (startdag)"
-        },
-        "data_description": {
-          "window_1_enabled": "Alleen ingeschakelde vensters tellen mee.",
-          "window_1_start": "Vanaf dit tijdstip wachten berichten. Voorbeeld: 22:00.",
-          "window_1_end": "Op dit tijdstip komen wachtende berichten aan. Dat mag de volgende dag zijn. Voorbeeld: 07:00.",
-          "window_1_weekdays": "De dag waarop het venster begint, telt. Voorbeeld: vrijdag 22:00 tot 07:00 eindigt zaterdagochtend."
-        },
-        "submit": "Opslaan"
-      },
-      "quiet_hours_partner_b": {
-        "title": "Stille uren – {partner}",
-        "description": "Geen berichten in deze tijden. Voorbeeld: nacht van 22:00 tot 07:00. Een bericht van 23:00 komt dan om 07:00 aan, maar alleen als het nog klopt. Tot drie vensters.",
-        "data": {
-          "window_1_enabled": "Periode 1 actief",
-          "window_1_start": "Periode 1: van",
-          "window_1_end": "Periode 1: tot",
-          "window_1_weekdays": "Periode 1: op deze dagen (startdag)",
-          "window_2_enabled": "Periode 2 actief",
-          "window_2_start": "Periode 2: van",
-          "window_2_end": "Periode 2: tot",
-          "window_2_weekdays": "Periode 2: op deze dagen (startdag)",
-          "window_3_enabled": "Periode 3 actief",
-          "window_3_start": "Periode 3: van",
-          "window_3_end": "Periode 3: tot",
-          "window_3_weekdays": "Periode 3: op deze dagen (startdag)"
-        },
-        "data_description": {
-          "window_1_enabled": "Alleen ingeschakelde vensters tellen mee.",
-          "window_1_start": "Vanaf dit tijdstip wachten berichten. Voorbeeld: 22:00.",
-          "window_1_end": "Op dit tijdstip komen wachtende berichten aan. Dat mag de volgende dag zijn. Voorbeeld: 07:00.",
-          "window_1_weekdays": "De dag waarop het venster begint, telt. Voorbeeld: vrijdag 22:00 tot 07:00 eindigt zaterdagochtend."
+        "sections": {
+          "partner_a": {
+            "name": "{partner_a}",
+            "data": {
+              "window_1_enabled": "Periode 1 actief",
+              "window_1_start": "Periode 1: van",
+              "window_1_end": "Periode 1: tot",
+              "window_1_weekdays": "Periode 1: op deze dagen (startdag)",
+              "window_2_enabled": "Periode 2 actief",
+              "window_2_start": "Periode 2: van",
+              "window_2_end": "Periode 2: tot",
+              "window_2_weekdays": "Periode 2: op deze dagen (startdag)",
+              "window_3_enabled": "Periode 3 actief",
+              "window_3_start": "Periode 3: van",
+              "window_3_end": "Periode 3: tot",
+              "window_3_weekdays": "Periode 3: op deze dagen (startdag)"
+            },
+            "data_description": {
+              "window_1_enabled": "Alleen ingeschakelde vensters tellen mee.",
+              "window_1_start": "Vanaf dit tijdstip wachten berichten. Voorbeeld: 22:00.",
+              "window_1_end": "Op dit tijdstip komen wachtende berichten aan. Dat mag de volgende dag zijn. Voorbeeld: 07:00.",
+              "window_1_weekdays": "De dag waarop het venster begint, telt. Voorbeeld: vrijdag 22:00 tot 07:00 eindigt zaterdagochtend."
+            }
+          },
+          "partner_b": {
+            "name": "{partner_b}",
+            "data": {
+              "window_1_enabled": "Periode 1 actief",
+              "window_1_start": "Periode 1: van",
+              "window_1_end": "Periode 1: tot",
+              "window_1_weekdays": "Periode 1: op deze dagen (startdag)",
+              "window_2_enabled": "Periode 2 actief",
+              "window_2_start": "Periode 2: van",
+              "window_2_end": "Periode 2: tot",
+              "window_2_weekdays": "Periode 2: op deze dagen (startdag)",
+              "window_3_enabled": "Periode 3 actief",
+              "window_3_start": "Periode 3: van",
+              "window_3_end": "Periode 3: tot",
+              "window_3_weekdays": "Periode 3: op deze dagen (startdag)"
+            }
+          }
         },
         "submit": "Opslaan"
       },
       "notifications": {
         "title": "Meldingen",
-        "menu_options": {
-          "notification_settings": "Schakelaars en pagina",
-          "notification_messages": "Teksten van de berichten"
-        }
+        "description": "Houd teksten discreet: ze kunnen op het vergrendelscherm verschijnen.",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a}: bevestig mijn stemming aan mij",
+          "partner_b_self_confirmation": "{partner_b}: bevestig mijn stemming aan mij",
+          "dashboard_path": "Pagina die opent",
+          "message_accept_pending": "Geaccepteerd, wacht op de ander",
+          "message_match": "Match",
+          "message_match_accepted": "Match bevestigd",
+          "message_match_declined": "Match afgewezen",
+          "message_match_ended": "Match voorbij",
+          "message_expiry_reminder": "Verloopt binnenkort",
+          "message_self_confirmation": "Bevestiging voor jezelf",
+          "message_summary_weekly": "Weekoverzicht",
+          "message_summary_monthly": "Maandoverzicht"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
+          "partner_b_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
+          "dashboard_path": "De dashboardpagina die opent als je op een melding tikt, bijv. /dashboard-us/stemming. Open de pagina met de kaart in je browser en kopieer het deel van het adres na de servernaam. Leeg: Home Assistant opent zoals gewoonlijk.",
+          "message_accept_pending": "Gaat naar jou nadat je hebt geaccepteerd, zolang de andere persoon nog niet heeft gereageerd.",
+          "message_match": "Gaat naar jullie allebei als jullie stemmingen bij elkaar passen.",
+          "message_match_accepted": "Gaat naar jullie allebei als jullie allebei hebben geaccepteerd.",
+          "message_match_declined": "Gaat naar de andere persoon als een van jullie weigert. Er wordt geen reden genoemd.",
+          "message_match_ended": "Gaat naar jullie allebei als een match eindigt omdat een van jullie de stemming heeft veranderd. Er staat niet bij wie. Loopt de match gewoon af, dan komt er geen bericht.",
+          "message_expiry_reminder": "Gaat naar jou kort voordat je stemming eindigt, met de knop „Verlengen”.",
+          "message_self_confirmation": "Komt alleen als de bevestiging aan staat. {time} wordt de tijd, bijv. 21:30.",
+          "message_summary_weekly": "Komt alleen als de wekelijkse samenvatting onder Statistieken aan staat. {matches} wordt bijv. ‘3 matches’, {count} alleen het getal.",
+          "message_summary_monthly": "Komt alleen als de maandelijkse samenvatting onder Statistieken aan staat. {matches} wordt bijv. ‘3 matches’, {count} alleen het getal."
+        },
+        "submit": "Opslaan"
       },
       "statistics": {
         "title": "Statistieken",
@@ -231,61 +469,6 @@
           "partner_b_notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: kies hier de nieuwe telefoon na een aankoop."
         },
         "submit": "Opslaan"
-      },
-      "mood": {
-        "title": "Wijzigen of verwijderen",
-        "description": "{mood}",
-        "menu_options": {
-          "mood_edit": "Bewerken",
-          "mood_delete": "Deze stemming verwijderen",
-          "moods": "Terug naar alle stemmingen"
-        }
-      },
-      "mood_delete": {
-        "title": "Deze stemming verwijderen",
-        "description": "‘{mood}’ echt verwijderen?\n\nVerwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht.",
-        "submit": "Verwijderen"
-      },
-      "notification_settings": {
-        "title": "Schakelaars en pagina",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a}: bevestig mijn stemming aan mij",
-          "partner_b_self_confirmation": "{partner_b}: bevestig mijn stemming aan mij",
-          "dashboard_path": "Pagina die opent"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
-          "partner_b_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
-          "dashboard_path": "De dashboardpagina die opent als je op een melding tikt, bijv. /dashboard-us/stemming. Open de pagina met de kaart in je browser en kopieer het deel van het adres na de servernaam. Leeg: Home Assistant opent zoals gewoonlijk."
-        },
-        "submit": "Opslaan"
-      },
-      "notification_messages": {
-        "title": "Teksten van de berichten",
-        "description": "Houd teksten discreet: ze kunnen op het vergrendelscherm verschijnen.",
-        "data": {
-          "message_accept_pending": "Geaccepteerd, wacht op de ander",
-          "message_match": "Match",
-          "message_match_accepted": "Match bevestigd",
-          "message_match_declined": "Match afgewezen",
-          "message_match_ended": "Match voorbij",
-          "message_expiry_reminder": "Verloopt binnenkort",
-          "message_self_confirmation": "Bevestiging voor jezelf",
-          "message_summary_weekly": "Weekoverzicht",
-          "message_summary_monthly": "Maandoverzicht"
-        },
-        "data_description": {
-          "message_accept_pending": "Gaat naar jou nadat je hebt geaccepteerd, zolang de andere persoon nog niet heeft gereageerd.",
-          "message_match": "Gaat naar jullie allebei als jullie stemmingen bij elkaar passen.",
-          "message_match_accepted": "Gaat naar jullie allebei als jullie allebei hebben geaccepteerd.",
-          "message_match_declined": "Gaat naar de andere persoon als een van jullie weigert. Er wordt geen reden genoemd.",
-          "message_match_ended": "Gaat naar jullie allebei als een match eindigt omdat een van jullie de stemming heeft veranderd. Er staat niet bij wie. Loopt de match gewoon af, dan komt er geen bericht.",
-          "message_expiry_reminder": "Gaat naar jou kort voordat je stemming eindigt, met de knop „Verlengen”.",
-          "message_self_confirmation": "Komt alleen als de bevestiging onder ‘Schakelaars en pagina’ aan staat. {time} wordt de tijd, bijv. 21:30.",
-          "message_summary_weekly": "Komt alleen als de wekelijkse samenvatting onder Statistieken aan staat. {matches} wordt bijv. ‘3 matches’, {count} alleen het getal.",
-          "message_summary_monthly": "Komt alleen als de maandelijkse samenvatting onder Statistieken aan staat. {matches} wordt bijv. ‘3 matches’, {count} alleen het getal."
-        },
-        "submit": "Opslaan"
       }
     },
     "error": {
@@ -297,7 +480,6 @@
       "name_missing": "Vul een naam in.",
       "same_name": "Er zijn twee verschillende namen nodig.",
       "phone_missing": "Kies een telefoon.",
-      "mood_missing": "Kies een van de opties.",
       "invalid_placeholder": "Controleer de accolades: hier werken alleen de velden die eronder staan."
     }
   },
@@ -324,12 +506,6 @@
       "options": {
         "accept": "Accepteren",
         "decline": "Afwijzen"
-      }
-    },
-    "mood_choice": {
-      "options": {
-        "add-mood": "Nieuwe stemming toevoegen",
-        "back-to-menu": "Terug naar het menu"
       }
     }
   },
@@ -558,15 +734,16 @@
     "card_help_mood": "Stemming: alleen jij ziet je stemming hier. Tik erop om die te wijzigen. Er wordt niets verstuurd tot je op ‘Klaar’ tikt.",
     "card_help_duration": "Hoe lang: daarna stopt je stemming vanzelf. Voorbeeld: 15 minuten, gekozen om 21:00, eindigt om 21:15. De ring laat zien hoeveel tijd er over is.",
     "card_help_result": "Resultaat: ‘Match’ betekent dat jullie stemmingen bij elkaar passen. ‘Nog geen match’ betekent van niet, of dat een van jullie niets heeft gekozen. Er wordt niet verteld welke van de twee. Het resultaat komt ongeveer een minuut na de laatste wijziging, dus je kunt je nog bedenken.",
-    "card_help_circle": "De twee cirkels zijn jullie twee. Een vinkje betekent: deze persoon heeft geaccepteerd.",
+    "card_help_circle": "De cirkel laat zien wie een match heeft geaccepteerd. Grijs: nog niemand, of er is geen match.",
+    "card_help_circle_half": "Half: een van jullie heeft geaccepteerd. Eronder staat wie.",
+    "card_help_circle_full": "Vol: jullie hebben allebei geaccepteerd. Het staat vast.",
     "card_help_show_mood": "Uit betekent dat niemand anders je stemming ziet. Aan betekent dat iedereen die deze Home Assistant gebruikt die kan zien, ook zonder match. Is ze zichtbaar, dan kan de ander haar op de eigen kaart openen.",
     "card_help_count_matches": "Telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Het werkt alleen als jullie het allebei aanzetten.",
     "options_help_setup": "Hier geef je aan wie jullie zijn. Ieder heeft een eigen Home Assistant-gebruiker en een eigen telefoon nodig.\n\nVoorbeeld: Alex, gebruiker \"Alex\", telefoon \"Blauwe telefoon (Alex)\". Naam en telefoon kun je later wijzigen, de gebruiker niet.",
     "options_help_init": "Hier stel je alles in. Je hoeft niets te wijzigen, Frisky werkt zo al.\n\nStemmingen: hernoemen of zelf maken. Stille uren: wanneer niets mag storen. Meldingen: teksten wijzigen. Statistiek: hoe lang alles bewaard blijft. Geavanceerd: tijden en zichtbaarheid. Namen en telefoons: bijvoorbeeld bij een nieuwe telefoon.",
-    "options_help_moods": "Tik op een stemming om die te wijzigen of te verwijderen, of op “Nieuwe stemming toevoegen” om er zelf een te maken.\n\nVoorbeeld: \"Filmavond\" 🎬. Jullie hebben er minstens twee nodig.",
-    "options_help_mood_edit": "Hier bepaal je waar deze stemming bij past. Voorbeeld: \"Filmavond\" past alleen bij \"Ja, graag\". Kiest de ander \"Verras me\", dan is er geen match. De andere stemming past zich vanzelf aan.\n\nKiezen jullie dezelfde stemming, dan is het altijd een match. Een stemming die altijd nee betekent, geeft nooit een match. \"Knuffelen\" past altijd alleen bij \"Knuffelen\" en heeft daarom geen lijst.",
+    "options_help_moods": "Hier bepaal je waar deze stemming bij past. Voorbeeld: \"Filmavond\" past alleen bij \"Ja, graag\". Kiest de ander \"Verras me\", dan is er geen match. De andere stemming past zich vanzelf aan.\n\nKiezen jullie dezelfde stemming, dan is het altijd een match. Een stemming die altijd nee betekent, geeft nooit een match. \"Knuffelen\" past altijd alleen bij \"Knuffelen\" en heeft daarom geen lijst.\n\nDeze stemming verwijderen: De stemming verdwijnt voor jullie allebei uit de lijst. Dat kan niet ongedaan worden gemaakt, maar je kunt haar opnieuw maken.\n\nVoorbeeld: jullie hebben \"Filmavond\" niet meer nodig. Er moeten er minstens twee overblijven.",
     "options_help_quiet_hours": "Tijdens stille uren komt er geen bericht op de telefoon. Het wacht en komt daarna, maar alleen als het dan nog klopt.\n\nVoorbeeld: stil van 22:00 tot 07:00. Een match van 23:00 is om 07:00 voorbij, dus de telefoon blijft stil. Ieder heeft eigen stille uren.",
-    "options_help_notifications": "Twee pagina's: één voor de schakelaars en de pagina die een bericht opent, één voor de teksten.\n\nVoorbeeld: open de teksten om \"Het klikt 🔥\" te wijzigen.",
+    "options_help_notifications": "De bevestiging vertelt je dat je eigen stemming is ingesteld. De pagina opent als je op een bericht tikt.\n\nVoorbeeld: /dashboard-us/stemming opent de pagina met jullie kaart.\n\nHier wijzig je de teksten van de berichten. Een leeg veld krijgt de standaardtekst terug.\n\nVoorbeeld: \"Het klikt 🔥\" wordt \"Kijk even in de app\". Bedenk dat de tekst op het vergrendelscherm kan staan.",
     "options_help_statistics": "Frisky telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Dat werkt alleen als jullie allebei het tellen op de kaart aanzetten.\n\nVoorbeeld van een overzicht: \"Deze week: 2 matches 🔥\".",
     "options_help_advanced": "Deze waarden passen voor de meesten, laat ze gerust zo.\n\nVoorbeeld: een stemming duurt 15 minuten. Willen jullie meer tijd, vul dan 60 in. Na een wijziging wacht Frisky even, zodat een vergissing geen bericht verstuurt.",
     "options_help_partners": "Hier wijzig je namen en telefoons, bijvoorbeeld bij een nieuwe telefoon. Al het andere blijft zoals het is.\n\nDe Home Assistant-gebruiker kun je niet wijzigen. Daarvoor moet je Frisky opnieuw instellen.",
@@ -575,8 +752,7 @@
     "card_waiting_for": "Wacht op {name}",
     "card_withdraw": "Intrekken",
     "card_partner_mood": "Stemming van {name}",
-    "card_visible_hint": "Iedereen die deze Home Assistant gebruikt, ziet dan je stemming, ook zonder match.",
-    "card_visible_hint_both": "Dit geldt pas als jullie het allebei aanzetten.",
+    "card_help_show_mood_both": "Dit geldt pas als jullie het allebei aanzetten.",
     "card_runs_until": "Loopt tot {time}. Tik alleen als je dat wilt wijzigen.",
     "card_ends_match": "Dit beëindigt ook jullie match.",
     "card_change_anyway": "Toch wijzigen",
@@ -587,10 +763,6 @@
     "card_stat_note": "Alleen matches die begonnen toen jullie allebei het tellen aan hadden.",
     "card_help_match_end": "Een match eindigt met de eerste van jullie twee stemmingen. Voorbeeld: die van jou loopt tot 17:22, de andere tot 17:52, dus de match geldt tot 17:22. Een nieuwe match verlengt beide stemmingen als ze te vroeg zouden eindigen.",
     "card_help_withdraw": "Je kunt je ja intrekken zolang de ander nog niet heeft geantwoord. De match blijft en je kunt opnieuw antwoorden. Er komt geen bericht, alleen het vinkje op de andere kaart verdwijnt.",
-    "not_a_known_phone": "{name} – niet herkend als telefoon",
-    "options_help_notification_messages": "Hier wijzig je de teksten van de berichten. Een leeg veld krijgt de standaardtekst terug.\n\nVoorbeeld: \"Het klikt 🔥\" wordt \"Kijk even in de app\". Bedenk dat de tekst op het vergrendelscherm kan staan.",
-    "options_help_mood": "Tik op een stemming om die te wijzigen of te verwijderen, of op “Nieuwe stemming toevoegen” om er zelf een te maken.\n\nVoorbeeld: \"Filmavond\" 🎬. Jullie hebben er minstens twee nodig.",
-    "options_help_notification_settings": "De bevestiging vertelt je dat je eigen stemming is ingesteld. De pagina opent als je op een bericht tikt.\n\nVoorbeeld: /dashboard-us/stemming opent de pagina met jullie kaart.",
-    "options_help_mood_delete": "De stemming verdwijnt voor jullie allebei uit de lijst. Dat kan niet ongedaan worden gemaakt, maar je kunt haar opnieuw maken.\n\nVoorbeeld: jullie hebben \"Filmavond\" niet meer nodig. Er moeten er minstens twee overblijven."
+    "not_a_known_phone": "{name} – niet herkend als telefoon"
   }
 }

@@ -9,7 +9,7 @@ from typing import Any, cast
 from homeassistant import config_entries
 from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, section
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import slugify
 import pytest
@@ -184,9 +184,32 @@ async def _saved(hass: HomeAssistant, flow: dict[str, Any]) -> None:
     await hass.async_block_till_done()
 
 
-async def _pick(hass: HomeAssistant, flow: Any, mood: str, step: str = "mood_edit") -> Any:
-    """Pick a mood from the list and what to do with it."""
-    return await _go(hass, await _submit(hass, flow, {"mood": mood}), step)
+def _page(flow: Any) -> dict[str, Any]:
+    """Return what a page with sections shows, as Home Assistant would send it back."""
+    return {
+        str(name): {
+            str(key): value
+            for key in part.schema.schema
+            if (value := _shown(key)) not in (None, "")
+        }
+        for name, part in flow["data_schema"].schema.items()
+    }
+
+
+def _shown(key: Any) -> Any:
+    if key.default is not vol.UNDEFINED:
+        return key.default()
+    return (key.description or {}).get("suggested_value")
+
+
+def _slot(entry: MockConfigEntry, mood: str) -> str:
+    return f"mood_{list(_moods(entry)).index(mood) + 1}"
+
+
+def _list(flow: Any, slot: str) -> list[str]:
+    """Return the moods offered in *Match with*."""
+    fields = flow["data_schema"].schema[slot].schema.schema
+    return [o["value"] for o in fields["matches_with"].config["options"]]
 
 
 def _suggested(flow: Any, key: str) -> Any:
@@ -283,8 +306,8 @@ async def test_sc_70_every_page_is_saved_on_its_own(
 ) -> None:
     # CFG-8, CFG-3
     first = entry.runtime_data
-    flow = await _open(hass, entry, "quiet_hours", "quiet_hours_partner_a")
-    flow = await _submit(hass, flow, QUIET)
+    flow = await _open(hass, entry, "quiet_hours")
+    flow = await _submit(hass, flow, {**_page(flow), "partner_a": QUIET})
     await _saved(hass, flow)
     assert len(entry.options["partner_settings"]["partner_a"]["quiet_hours"]) == 2
     assert entry.runtime_data is not first  # already in use
@@ -298,7 +321,7 @@ async def test_sc_70_every_page_is_saved_on_its_own(
 
     # closing the dialog keeps everything that was saved; an open page changes nothing
     stored = dict(entry.options)
-    flow = await _open(hass, entry, "quiet_hours", "quiet_hours_partner_a")
+    flow = await _open(hass, entry, "quiet_hours")
     hass.config_entries.options.async_abort(flow["flow_id"])
     assert dict(entry.options) == stored
 
@@ -308,87 +331,161 @@ async def test_every_saving_page_has_a_save_button() -> None:
     path = Path(__file__).parents[2] / "custom_components" / DOMAIN / "strings.json"
     steps = json.loads(path.read_text(encoding="utf-8"))["options"]["step"]
     without = {step for step, texts in steps.items() if "submit" not in texts}
-    assert without == {"init", "moods", "mood", "quiet_hours", "notifications"}
+    assert without == {"init"}
+
+
+async def test_every_entry_of_the_menu_is_one_page(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    # CFG-17, CFG-19, CFG-20: nothing to pick a second time, and nothing folded away
+    menu = await _open(hass, entry)
+    for step in menu["menu_options"]:
+        flow = await _open(hass, entry, step)
+        assert (flow["type"], flow["step_id"]) == (FlowResultType.FORM, step)
+        for part in flow["data_schema"].schema.values():
+            assert not isinstance(part, section) or part.options == {"collapsed": False}
+        hass.config_entries.options.async_abort(flow["flow_id"])
 
 
 async def test_options_add_edit_delete_mood(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # MOOD-1, MATCH-1, MATCH-2: everything that is a yes is selected at first
-    flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "add-mood"})
-    assert _values(flow, "matches_with") == ["yes_please", "surprise_me"]
-    assert _suggested(flow, "matches_with") == ["surprise_me", "yes_please"]
-    await _saved(hass, await _submit(hass, flow, {**CUDDLE, "matches_with": ["yes_please"]}))
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    assert list(page) == ["mood_1", "mood_2", "mood_3", "mood_4", "new_mood"]
+    assert flow["description_placeholders"]["mood_1"] == "🧊 Not tonight"
+    assert _list(flow, "new_mood") == ["yes_please", "surprise_me"]
+    assert page["new_mood"]["matches_with"] == ["surprise_me", "yes_please"]
+    assert "delete" not in page["new_mood"]
+    page["new_mood"] = {**CUDDLE, "matches_with": ["yes_please"]}
+    await _saved(hass, await _submit(hass, flow, page))
     moods = _moods(entry)
     assert moods["cuddle"]["matches_with"] == ["cuddle", "yes_please"]
     assert "cuddle" in moods["yes_please"]["matches_with"]
     assert "cuddle" not in moods["surprise_me"]["matches_with"]
 
-    # The other side shows the same; an emptied field is not sent
-    flow = await _pick(hass, await _open(hass, entry, "moods"), "yes_please")
-    assert _values(flow, "matches_with") == ["surprise_me", "cuddle"]
-    assert _suggested(flow, "matches_with") == ["cuddle", "surprise_me"]
-    await _saved(
-        hass, await _submit(hass, flow, {"name": "Gladly", "matches_with": ["surprise_me"]})
-    )
+    # The other side shows the same. Taking it away on one side is enough.
+    # An emptied field is not sent.
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    slot = _slot(entry, "yes_please")
+    assert _list(flow, slot) == ["surprise_me", "cuddle"]
+    assert page[slot]["matches_with"] == ["cuddle", "surprise_me"]
+    page[slot] = {"name": "Gladly", "matches_with": ["surprise_me"], "delete": False}
+    await _saved(hass, await _submit(hass, flow, page))
     moods = _moods(entry)
     assert (moods["yes_please"]["name"], moods["yes_please"]["emoji"]) == ("Gladly", "")
     assert moods["yes_please"]["matches_with"] == ["surprise_me", "yes_please"]
     assert moods["cuddle"]["matches_with"] == ["cuddle"]
 
-    # CFG-18: deleting is a page of its own and names the mood
-    flow = await _pick(hass, await _open(hass, entry, "moods"), "not_tonight", "mood_delete")
-    assert flow["description_placeholders"]["mood"] == "🧊 Not tonight"
-    assert "not_tonight" in _moods(entry)
-    await _saved(hass, await _submit(hass, flow, {}))
+    # CFG-18: deleting is a switch, off at first, and wins over the other fields
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    slot = _slot(entry, "not_tonight")
+    assert page[slot]["delete"] is False
+    page[slot] |= {"image": "bad", "delete": True}
+    await _saved(hass, await _submit(hass, flow, page))
     assert "not_tonight" not in _moods(entry)
+
+
+async def test_saving_the_untouched_page_changes_nothing(
+    hass: HomeAssistant, entry: MockConfigEntry
+) -> None:
+    before = _moods(entry)
+    flow = await _open(hass, entry, "moods")
+    await _saved(hass, await _submit(hass, flow, _page(flow)))
+    assert _moods(entry) == before
+
+
+async def test_several_moods_at_once(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    # CFG-9: one match is added on one side, another one removed on the other side
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    page["new_mood"] = {**CUDDLE, "matches_with": ["surprise_me"]}
+    page[_slot(entry, "surprise_me")]["name"] = "Dice"
+    flow = await _submit(hass, flow, page)
+    flow = await _go(hass, flow, "moods")
+    page = _page(flow)
+    page[_slot(entry, "yes_please")]["matches_with"] = ["surprise_me", "cuddle"]
+    page[_slot(entry, "surprise_me")]["matches_with"] = ["yes_please"]
+    page[_slot(entry, "not_tonight")]["delete"] = True
+    page["new_mood"] = {"name": "Movie", "matches_with": ["yes_please"], "blocks_all": False}
+    await _saved(hass, await _submit(hass, flow, page))
+    moods = _moods(entry)
+    assert "not_tonight" not in moods
+    assert moods["surprise_me"]["name"] == "Dice"
+    assert moods["cuddle"]["matches_with"] == ["cuddle", "yes_please"]
+    assert moods["surprise_me"]["matches_with"] == ["surprise_me", "yes_please"]
+    assert moods["movie"]["matches_with"] == ["movie", "yes_please"]
 
 
 async def test_sc_71_always_a_no(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # CFG-9, MOOD-5
-    flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "add-mood"})
-    flow = await _submit(hass, flow, {**CUDDLE, "matches_with": ["yes_please"]})
-    flow = await _pick(hass, await _go(hass, flow, "moods"), "cuddle")
-    flow = await _submit(hass, flow, {**CUDDLE, "blocks_all": True, "matches_with": ["yes_please"]})
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    page["new_mood"] = {**CUDDLE, "matches_with": ["yes_please"]}
+    flow = await _go(hass, await _submit(hass, flow, page), "moods")
+    page = _page(flow)
+    page[_slot(entry, "cuddle")]["blocks_all"] = True
+    flow = await _submit(hass, flow, page)
     moods = _moods(entry)
     assert moods["cuddle"]["blocks_all"] is True
     assert moods["cuddle"]["matches_with"] == []
     assert "cuddle" not in moods["yes_please"]["matches_with"]
 
     # No longer a no: everything is selected again
-    flow = await _pick(hass, await _go(hass, flow, "moods"), "cuddle")
-    assert _suggested(flow, "matches_with") == ["surprise_me", "yes_please"]
-
-
-async def test_mood_list_leads_back(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    # CFG-17
-    flow = await _submit(hass, await _open(hass, entry, "moods"), {})
-    assert flow["errors"] == {"mood": "mood_missing"}
-    assert _values(flow, "mood")[-2:] == ["add-mood", "back-to-menu"]
-    flow = await _submit(hass, flow, {"mood": "yes_please"})
-    assert flow["menu_options"] == ["mood_edit", "mood_delete", "moods"]
     flow = await _go(hass, flow, "moods")
-    assert flow["step_id"] == "moods"
-    assert (await _submit(hass, flow, {"mood": "back-to-menu"}))["step_id"] == "init"
+    page = _page(flow)
+    slot = _slot(entry, "cuddle")
+    assert page[slot]["matches_with"] == ["surprise_me", "yes_please"]
+    page[slot]["blocks_all"] = False
+    await _saved(hass, await _submit(hass, flow, page))
+    assert _moods(entry)["cuddle"]["matches_with"] == ["cuddle", "surprise_me", "yes_please"]
 
 
-@pytest.mark.parametrize("step", ["mood_edit", "mood_delete"])
+async def test_a_mood_needs_a_name(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    # CFG-4: the other inputs stay
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    page["mood_2"]["name"] = " "
+    page["mood_3"]["name"] = "Dice"
+    flow = await _submit(hass, flow, page)
+    assert flow["errors"] == {"base": "name_missing"}
+    assert flow["description_placeholders"]["problem"] == "mood_2"
+    page = _page(flow)
+    assert page["mood_3"]["name"] == "Dice"
+    page["mood_2"]["name"] = "Yes"
+    page["new_mood"]["emoji"] = "🎬"
+    flow = await _submit(hass, flow, page)
+    assert flow["errors"] == {"base": "name_missing"}
+    assert flow["description_placeholders"]["problem"] == "new_mood"
+
+
+@pytest.mark.parametrize("delete", [False, True])
 async def test_mood_deleted_in_another_window(
-    hass: HomeAssistant, entry: MockConfigEntry, step: str
+    hass: HomeAssistant, entry: MockConfigEntry, delete: bool
 ) -> None:
-    flow = await _submit(hass, await _open(hass, entry, "moods"), {"mood": "surprise_me"})
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    page[_slot(entry, "surprise_me")] |= {"name": "Surprise", "delete": delete}
+    page[_slot(entry, "just_cuddle")]["name"] = "Hug"
     moods = [m for m in entry.options["moods"] if m["mood_id"] != "surprise_me"]
     hass.config_entries.async_update_entry(entry, options={**entry.options, "moods": moods})
     await hass.async_block_till_done()
-    flow = await _go(hass, flow, step)
-    assert flow["step_id"] == "moods"
+    await _saved(hass, await _submit(hass, flow, page))
+    assert "surprise_me" not in _moods(entry)
+    assert _moods(entry)["just_cuddle"]["name"] == "Hug"
 
 
 async def test_mood_count_is_checked(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # MOOD-2, CFG-4
-    flow = await _open(hass, entry)
-    for mood in ("surprise_me", "just_cuddle", "yes_please"):
-        flow = await _pick(hass, await _go(hass, flow, "moods"), mood, "mood_delete")
-        flow = await _submit(hass, flow, {})
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    for slot in ("mood_1", "mood_2", "mood_3"):
+        page[slot]["delete"] = True
+    flow = await _submit(hass, flow, page)
     assert flow["errors"] == {"base": "mood_count"}
+    assert flow["description_placeholders"]["problem"] == ""
+    assert len(_moods(entry)) == 4
 
 
 async def test_options_quiet_hours_and_statistics(
@@ -396,8 +493,8 @@ async def test_options_quiet_hours_and_statistics(
 ) -> None:
     # LIFE-13: several windows per partner
     flow = await _open(hass, entry, "quiet_hours")
-    assert flow["menu_options"] == ["quiet_hours_partner_a", "quiet_hours_partner_b"]
-    flow = await _submit(hass, await _go(hass, flow, "quiet_hours_partner_b"), QUIET)
+    assert flow["description_placeholders"] == {"partner_a": "Alex", "partner_b": "Sam"}
+    flow = await _submit(hass, flow, {**_page(flow), "partner_b": QUIET})
     flow = await _go(hass, flow, "statistics")
     flow = await _submit(
         hass,
@@ -408,7 +505,7 @@ async def test_options_quiet_hours_and_statistics(
             "summary_time": "09:30:00",
         },
     )
-    flow = await _go(hass, flow, "notifications", "notification_settings")
+    flow = await _go(hass, flow, "notifications")
     flow = await _submit(hass, flow, flow["data_schema"]({}))
     await _saved(hass, flow)
     assert entry.options["partner_settings"]["partner_b"]["quiet_hours"] == [
@@ -423,7 +520,7 @@ async def test_sc_86_page_to_open_must_be_a_local_path(
     hass: HomeAssistant, entry: MockConfigEntry
 ) -> None:
     # NOTIF-22, CFG-4: an address of another server is refused, the other inputs stay.
-    flow = await _open(hass, entry, "notifications", "notification_settings")
+    flow = await _open(hass, entry, "notifications")
     data = {**flow["data_schema"]({}), "partner_a_self_confirmation": True}
     for wrong in ("https://example.com/mood", "//example.com", "mood", "/two words"):
         flow = await _submit(hass, flow, {**data, "dashboard_path": wrong})
@@ -434,7 +531,7 @@ async def test_sc_86_page_to_open_must_be_a_local_path(
     )
     assert entry.options["dashboard_path"] == "/dashboard-us/mood"
 
-    flow = await _open(hass, entry, "notifications", "notification_settings")
+    flow = await _open(hass, entry, "notifications")
     await _saved(hass, await _submit(hass, flow, flow["data_schema"]({})))
     assert entry.options["dashboard_path"] == ""  # cleared
 
@@ -442,11 +539,15 @@ async def test_sc_86_page_to_open_must_be_a_local_path(
 async def test_sc_96_message_texts(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # NOTIF-10, NOTIF-24, CFG-19
     before = entry.options["messages"]
-    flow = await _open(hass, entry, "notifications", "notification_messages")
+    flow = await _open(hass, entry, "notifications")
     assert "plural" not in " ".join(
-        _suggested(flow, str(key)) for key in flow["data_schema"].schema
+        _suggested(flow, str(key)) or "" for key in flow["data_schema"].schema
     )
-    texts = {"message_match": "Hello", "message_summary_weekly": "{matchs}!"}
+    texts = {
+        **flow["data_schema"]({}),
+        "message_match": "Hello",
+        "message_summary_weekly": "{matchs}!",
+    }
     flow = await _submit(hass, flow, texts)
     assert flow["errors"] == {"message_summary_weekly": "invalid_placeholder"}
     assert _suggested(flow, "message_match") == "Hello"  # the other inputs stay
@@ -491,7 +592,7 @@ async def test_sc_87_new_name_and_phone(
     new = {**data, "partner_a_name": "Alexis", "partner_a_notify_service": "notify.mobile_app_new"}
     flow = await _submit(hass, flow, new)
     await _saved(hass, flow)
-    flow = await _go(hass, flow, "notifications", "notification_settings")
+    flow = await _go(hass, flow, "notifications")
     assert flow["description_placeholders"]["partner_a"] == "Alexis"
     data = {**flow["data_schema"]({}), "partner_a_self_confirmation": True}
     await _saved(hass, await _submit(hass, flow, data))
@@ -523,27 +624,33 @@ async def test_sc_87_a_phone_that_is_gone_must_be_replaced(
 @pytest.mark.parametrize(
     ("mood", "fields"),
     [
-        ("not_tonight", {"name", "emoji", "image"}),
-        ("yes_please", {"name", "emoji", "image", "matches_with"}),
-        ("just_cuddle", {"name", "emoji", "image"}),
+        ("not_tonight", {"name", "emoji", "image", "blocks_all", "delete"}),
+        ("yes_please", {"name", "emoji", "image", "blocks_all", "matches_with", "delete"}),
+        ("just_cuddle", {"name", "emoji", "image", "blocks_all", "delete"}),
     ],
 )
 async def test_whether_a_built_in_mood_is_a_no_is_fixed(
     hass: HomeAssistant, entry: MockConfigEntry, mood: str, fields: set[str]
 ) -> None:
     # MATCH-17, CFG-9
-    flow = await _pick(hass, await _open(hass, entry, "moods"), mood)
-    assert {str(key) for key in flow["data_schema"].schema} == fields
+    flow = await _open(hass, entry, "moods")
+    slot = _slot(entry, mood)
+    assert {str(key) for key in flow["data_schema"].schema[slot].schema.schema} == fields
+    page = _page(flow)
+    assert page[slot]["blocks_all"] is (mood == "not_tonight")
+    page[slot]["blocks_all"] = mood != "not_tonight"  # locked, but older versions let it move
+    page[slot] |= {"name": "Other", "emoji": "🤔"}
     before = _moods(entry)[mood]
-    matches = {"matches_with": ["surprise_me"]} if mood == "yes_please" else {}
-    await _saved(hass, await _submit(hass, flow, {"name": "Other", "emoji": "🤔", **matches}))
+    await _saved(hass, await _submit(hass, flow, page))
     assert _moods(entry)[mood] == {**before, "name": "Other", "emoji": "🤔"}
 
 
 async def test_a_mood_can_have_a_picture(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # MOOD-10: only a picture of this Home Assistant
-    flow = await _pick(hass, await _open(hass, entry, "moods"), "yes_please")
-    data = {"name": "Yes please", "emoji": "🔥"}
+    slot = _slot(entry, "yes_please")
+    flow = await _open(hass, entry, "moods")
+    page = _page(flow)
+    data = page[slot]
     for wrong in (
         "https://example.com/a.svg",
         "//example.com/a.svg",
@@ -551,12 +658,13 @@ async def test_a_mood_can_have_a_picture(hass: HomeAssistant, entry: MockConfigE
         "/api/a.svg",
         "/local/a.js",
     ):
-        flow = await _submit(hass, flow, {**data, "image": wrong})
-        assert flow["errors"] == {"image": "invalid_image"}
-        assert _suggested(flow, "image") == wrong
-    await _saved(hass, await _submit(hass, flow, {**data, "image": " /local/movie-1.svg "}))
+        flow = await _submit(hass, flow, {**page, slot: {**data, "image": wrong}})
+        assert flow["errors"] == {"base": "invalid_image"}
+        assert _page(flow)[slot]["image"] == wrong
+    new = {**page, slot: {**data, "image": " /local/movie-1.svg "}}
+    await _saved(hass, await _submit(hass, flow, new))
     assert _moods(entry)["yes_please"]["image"] == "/local/movie-1.svg"
-    flow = await _pick(hass, await _open(hass, entry, "moods"), "yes_please")
-    assert _suggested(flow, "image") == "/local/movie-1.svg"
-    await _saved(hass, await _submit(hass, flow, data))
+    flow = await _open(hass, entry, "moods")
+    assert _page(flow)[slot]["image"] == "/local/movie-1.svg"
+    await _saved(hass, await _submit(hass, flow, page))
     assert _moods(entry)["yes_please"]["image"] == ""
