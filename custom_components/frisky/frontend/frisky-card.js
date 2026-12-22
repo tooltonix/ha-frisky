@@ -69,6 +69,14 @@ export const answers = (view) => [
   { name: view.partner_name, accepted: view.match_accepted || view.partner_accepted },
 ];
 
+/** The picture of a mood, or its emoji when there is none or it does not load. */
+function symbol(mood) {
+  if (!mood?.image) return mood?.emoji ?? "";
+  const image = h("img", { src: mood.image, alt: "" });
+  image.addEventListener("error", () => image.replaceWith(mood.emoji ?? ""));
+  return image;
+}
+
 /** First letter for the circle; also right for names that start with an emoji. */
 export const initial = (name) => [...(name ?? "").trim()][0]?.toUpperCase() ?? "?";
 
@@ -205,6 +213,7 @@ const STYLE = `
   .ring .left { stroke: var(--primary-color); }
   .ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     font-size: 30px; line-height: 1; }
+  .ring img { width: 40px; height: 40px; object-fit: contain; }
   .texts { min-width: 0; overflow-wrap: anywhere; }
   .big { font-size: 18px; font-weight: 500; line-height: 1.3; }
   .small { font-size: 14px; line-height: 1.4; color: var(--secondary-text-color); }
@@ -268,6 +277,7 @@ const STYLE = `
     min-height: 96px; padding: 12px 8px; border: 2px solid transparent; border-radius: 16px;
     background: var(--frisky-area); overflow-wrap: anywhere; line-height: 1.25; }
   .moods .emoji { font-size: 30px; line-height: 1; }
+  .moods img { display: block; width: 36px; height: 36px; object-fit: contain; }
   .lengths { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
   .lengths button { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; min-height: 44px; padding: 8px 6px; border: 2px solid var(--divider-color);
     border-radius: 22px; background: none; }
@@ -531,7 +541,7 @@ export class FriskyCard extends Base {
         ]
       : [h("div", { class: "big" }, this._t("no_mood"))];
     return [
-      h("span", { class: "ring" }, clock(mood), h("span", { "aria-hidden": "true" }, mood ? mood.emoji : "–")),
+      h("span", { class: "ring" }, clock(mood), h("span", { "aria-hidden": "true" }, mood ? symbol(mood) : "–")),
       h("div", { class: "texts" }, ...texts),
     ];
   }
@@ -552,7 +562,7 @@ export class FriskyCard extends Base {
     return h(
       "button",
       { class: "mood", type: "button", "data-key": "mood", "aria-haspopup": "dialog", onclick: () => this._openMoods() },
-      h("span", { class: "ring" }, clock(mood), h("span", { "aria-hidden": "true" }, mood ? (known?.emoji ?? "") : "+")),
+      h("span", { class: "ring" }, clock(mood), h("span", { "aria-hidden": "true" }, mood ? symbol(known) : "+")),
       h("span", { class: "texts" }, ...texts),
     );
   }
@@ -766,7 +776,7 @@ export class FriskyCard extends Base {
 
     const moods = view.moods.map((item) => ({
       value: item.mood_id,
-      content: [item.emoji && h("span", { class: "emoji", "aria-hidden": "true" }, item.emoji), item.name],
+      content: [(item.image || item.emoji) && h("span", { class: "emoji", "aria-hidden": "true" }, symbol(item)), item.name],
     }));
     const lengths = view.durations.map((minutes) => ({ value: minutes, content: [this._minutes(minutes)] }));
     if (view.until_reset) {

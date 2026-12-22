@@ -11,6 +11,7 @@ Each mood has the following attributes:
 | `mood_id` | string (slug, `^[a-z0-9_]{1,32}$`) | yes | Stable identifier. Generated from the name on creation, never changed afterwards. |
 | `name` | string (1–40 chars) | yes | Display name chosen by the user. |
 | `emoji` | string (0–8 chars) | no | Optional emoji or symbol shown before the name. |
+| `image` | string | no | Optional picture for the card, a path below `/local/` (`MOOD-10`). |
 | `order` | integer ≥ 0 | yes | Display position. Unique within the couple. |
 | `blocks_all` | boolean | yes | If `true`, the mood is blocking (see [03 – Matching](03-matching.md)). |
 | `matches_with` | list of `mood_id` | yes (may be empty) | Moods this mood matches. Every mood that is not blocking matches itself (`MATCH-4`). |
@@ -28,6 +29,9 @@ Display label: `"{emoji} {name}"` if an emoji is set, otherwise `"{name}"`.
 - **MOOD-7** Rules MUST be stored and displayed symmetrically (see `MATCH-2`).
 - **MOOD-8** Mood names and emojis are user content and MUST NOT be translated by the integration.
 - **MOOD-9** The default mood set (below) MUST be created on initial setup, using names in the Home Assistant language at setup time (English fallback). After setup the names are ordinary user content.
+- **MOOD-10** A mood MAY have a picture. The card MUST show it instead of the emoji and MUST fall back to the emoji if it does
+  not load. Only a picture file below `/local/` MUST be accepted, never another address. Everything that can only show text
+  (entities, lists, notifications) keeps the emoji.
 
 ## 3. Default mood set
 

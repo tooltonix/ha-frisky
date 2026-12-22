@@ -25,7 +25,7 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
 
 | Menu entry | Content |
 |------------|---------|
-| **Moods** | List; add, edit (name, emoji, *Always means no*, *Match with*), reorder, delete (`CFG-9`, `CFG-17`, `CFG-18`). |
+| **Moods** | List; add, edit (name, emoji, picture, *Always means no*, *Match with*), reorder, delete (`CFG-9`, `CFG-17`, `CFG-18`). |
 | **Timing** | per partner `default_duration`, `match_hold`, duration presets, `daily_reset_time`, `clear_after_match_minutes`, `expiry_reminder_minutes`, `debounce_seconds`. |
 | **Privacy** | `reciprocal_sharing`. |
 | **Quiet hours** | Pick a partner, then up to three windows (start, end, weekdays). |
@@ -49,7 +49,7 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
   name (`ENT-9`).
 - **CFG-8** Every page MUST have a *Save* button that stores its changes right away and returns to the menu. There is no
   second step to save, and closing the dialog MUST NOT lose anything that was saved. The menu MUST say so.
-- **CFG-9** One page MUST show everything about a mood: name, emoji, *Always means no* and *Match with*. *Match with*
+- **CFG-9** One page MUST show everything about a mood: name, emoji, picture, *Always means no* and *Match with*. *Match with*
   offers all other moods that can match and starts with **everything selected** for a new mood, so a yes matches every
   yes until the couple changes it. *Always means no* is only offered for custom moods. `not_tonight` and `just_cuddle`
   have no list and are never offered in one (`MATCH-17`). While a mood always means no, its list MUST be ignored.

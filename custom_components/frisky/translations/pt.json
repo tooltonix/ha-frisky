@@ -95,12 +95,14 @@
         "data": {
           "name": "Nome",
           "emoji": "Emoji",
+          "image": "Imagem",
           "blocks_all": "Significa sempre não",
           "matches_with": "Sintonia com"
         },
         "data_description": {
           "name": "Aparece na lista de estados do painel. Exemplo: Noite de cinema.",
           "emoji": "Opcional, aparece antes do nome. Exemplo: 🎬",
+          "image": "Opcional, aparece no cartão em vez do emoji. Coloca o ficheiro na pasta config/www. Exemplo: /local/filme.svg. Nas listas do Home Assistant mantém-se o emoji. Quem souber o endereço pode abrir a imagem sem iniciar sessão.",
           "blocks_all": "Ligado: com este estado nunca há sintonia, escolha a outra pessoa o que escolher. A lista abaixo não conta nesse caso.",
           "matches_with": "Há sintonia quando a outra pessoa escolhe um destes estados ou o mesmo. No início está tudo selecionado. Exemplo: só Sim, por favor."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Introduz minutos entre 15 e 1440, separados por vírgulas.",
       "mood_count": "Tem de haver entre 2 e 12 estados.",
       "invalid_path": "Indica uma página deste Home Assistant que comece por /, p. ex. /dashboard-us/animo.",
+      "invalid_image": "Indica uma imagem da pasta config/www, p. ex. /local/filme.svg.",
       "same_notify": "São precisos dois telemóveis diferentes.",
       "name_missing": "Indica um nome.",
       "same_name": "São precisos dois nomes diferentes.",

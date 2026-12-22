@@ -89,7 +89,12 @@ async def test_sc_73_owner_sees_own_mood_without_sharing(
     assert view["mood"] is None
     assert view["default_duration"] == 15
     assert view["durations"] == [15, 30, 60, 120]
-    assert view["moods"][0] == {"mood_id": "not_tonight", "name": "Not tonight", "emoji": "🧊"}
+    assert view["moods"][0] == {
+        "mood_id": "not_tonight",
+        "name": "Not tonight",
+        "emoji": "🧊",
+        "image": "",
+    }
     await _call(hass, "set_mood", partner="Alex", mood="not_tonight")
     view = (await alex.drain())[-1]
     mood = entry.runtime_data.data.moods[PARTNER_A]

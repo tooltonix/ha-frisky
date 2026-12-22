@@ -118,11 +118,11 @@ a dashboard card. Command: `frisky/subscribe_own`, without parameters.
   | `can_withdraw` | Whether the viewer can take their acceptance back (`MATCH-19`). |
   | `partner_accepted`, `partner_name` | Whether the other partner accepted (`MATCH-16`); their display name, always. |
   | `match_accepted` | Both accepted (`MATCH-11`). |
-  | `partner_mood` | Name of the other partner and their `mood` (`name`, `emoji`, `set_at`, `expires_at`, or `null` without one), only while it is shared (`PRIV-10`); otherwise `null`. |
+  | `partner_mood` | Name of the other partner and their `mood` (`name`, `emoji`, `image`, `set_at`, `expires_at`, or `null` without one), only while it is shared (`PRIV-10`); otherwise `null`. |
   | `show_mood`, `count_matches` | The viewer's own two settings. |
   | `show_mood_needs_both` | The couple's setting `reciprocal_sharing`. |
   | `statistics` | Counts, see `STAT-19`; `null` unless both partners count matches. |
-  | `moods` | `mood_id`, `name`, `emoji` of all moods, in order. |
+  | `moods` | `mood_id`, `name`, `emoji`, `image` of all moods, in order. |
   | `durations`, `default_duration` | Presets and the viewer's default, in minutes (`LIFE-3`). |
   | `until_reset` | Next daily reset, or `null` if none is configured (`LIFE-7`). |
 

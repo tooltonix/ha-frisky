@@ -95,12 +95,14 @@
         "data": {
           "name": "Nazwa",
           "emoji": "Emoji",
+          "image": "Obraz",
           "blocks_all": "Zawsze oznacza nie",
           "matches_with": "Dopasowanie z"
         },
         "data_description": {
           "name": "Pojawi się na liście nastrojów na pulpicie. Przykład: Wieczór filmowy.",
           "emoji": "Opcjonalnie, pojawia się przed nazwą. Przykład: 🎬",
+          "image": "Opcjonalnie, widoczny na karcie zamiast emoji. Umieść plik w folderze config/www. Przykład: /local/film.svg. Na listach Home Assistant pozostaje emoji. Kto zna adres, może otworzyć obraz bez logowania.",
           "blocks_all": "Włączone: z tym nastrojem nigdy nie ma dopasowania, cokolwiek wybierze druga osoba. Lista poniżej się wtedy nie liczy.",
           "matches_with": "Dopasowanie jest wtedy, gdy druga osoba wybierze jeden z tych nastrojów albo ten sam. Na początku wybrane są wszystkie. Przykład: tylko Tak, chętnie."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Podaj minuty od 15 do 1440, oddzielone przecinkami.",
       "mood_count": "Musi być od 2 do 12 nastrojów.",
       "invalid_path": "Podaj stronę tego Home Assistant zaczynającą się od /, np. /dashboard-us/nastroj.",
+      "invalid_image": "Podaj obraz z folderu config/www, np. /local/film.svg.",
       "same_notify": "Potrzebne są dwa różne telefony.",
       "name_missing": "Podaj imię.",
       "same_name": "Potrzebne są dwa różne imiona.",

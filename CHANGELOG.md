@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.1.3] – 2026-12-22
+
+### Added
+
+- A mood can have a picture of its own, for example an SVG from `config/www`; the card shows it instead of the emoji (MOOD-10).
+
 ## [0.1.2] – 2026-12-22
 
 ### Added
@@ -75,7 +81,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Only the two partners can change anything; moods stay hidden unless their owner shares them (PRIV-*).
 - Supports Home Assistant 2025.4 and newer (ADR-0008).
 
-[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/tooltonix/ha-frisky/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/tooltonix/ha-frisky/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/tooltonix/ha-frisky/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tooltonix/ha-frisky/releases/tag/v0.1.0

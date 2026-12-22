@@ -95,12 +95,14 @@
         "data": {
           "name": "Naam",
           "emoji": "Emoji",
+          "image": "Afbeelding",
           "blocks_all": "Betekent altijd nee",
           "matches_with": "Match met"
         },
         "data_description": {
           "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
           "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
+          "image": "Niet verplicht, staat op de kaart in plaats van de emoji. Zet het bestand in de map config/www. Voorbeeld: /local/film.svg. In lijsten van Home Assistant blijft de emoji staan. Wie het adres kent, kan de afbeelding zonder inloggen openen.",
           "blocks_all": "Aan: met deze stemming is er nooit een match, wat de ander ook kiest. De lijst hieronder telt dan niet.",
           "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Voer minuten tussen 15 en 1440 in, gescheiden door komma's.",
       "mood_count": "Het moeten er 2 tot 12 stemmingen zijn.",
       "invalid_path": "Vul een pagina van deze Home Assistant in die met / begint, bijv. /dashboard-us/stemming.",
+      "invalid_image": "Vul een afbeelding uit de map config/www in, bijv. /local/film.svg.",
       "same_notify": "Er zijn twee verschillende telefoons nodig.",
       "name_missing": "Vul een naam in.",
       "same_name": "Er zijn twee verschillende namen nodig.",

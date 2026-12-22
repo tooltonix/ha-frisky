@@ -95,12 +95,14 @@
         "data": {
           "name": "Nom",
           "emoji": "Emoji",
+          "image": "Image",
           "blocks_all": "Signifie toujours non",
           "matches_with": "Match avec"
         },
         "data_description": {
           "name": "Apparaît dans la liste des humeurs du tableau de bord. Exemple : Soirée film.",
           "emoji": "Facultatif, affiché avant le nom. Exemple : 🎬",
+          "image": "Facultatif, affichée sur la carte à la place de l’emoji. Mets le fichier dans le dossier config/www. Exemple : /local/film.svg. Les listes de Home Assistant gardent l’emoji. Toute personne qui connaît l’adresse peut ouvrir l’image sans se connecter.",
           "blocks_all": "Activé : cette humeur ne donne jamais de match, quoi que choisisse l'autre personne. La liste ci-dessous ne compte alors pas.",
           "matches_with": "Il y a un match quand l'autre personne choisit l'une de ces humeurs ou la même. Au début, tout est sélectionné. Exemple : seulement Oui, volontiers."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Saisis des minutes entre 15 et 1440, séparées par des virgules.",
       "mood_count": "Il faut entre 2 et 12 humeurs.",
       "invalid_path": "Saisis une page de ce Home Assistant qui commence par /, p. ex. /dashboard-us/humeur.",
+      "invalid_image": "Saisis une image du dossier config/www, p. ex. /local/film.svg.",
       "same_notify": "Il faut deux téléphones différents.",
       "name_missing": "Saisis un nom.",
       "same_name": "Il faut deux noms différents.",
