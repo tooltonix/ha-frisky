@@ -60,7 +60,7 @@
 ## 6. Git workflow
 
 - **CS-21** Branches: `feat/<topic>`, `fix/<topic>`, `docs/<topic>`, `chore/<topic>`. `main` is always releasable.
-- **CS-22** Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `feat(matching): add nudge-to-match upgrade (NOTIF-5)`.
+- **CS-22** Commits follow [Conventional Commits](https://www.conventionalcommits.org/): `feat(matching): reset a match on a new mood (MATCH-18)`.
   Subject ≤ 72 characters, imperative, English; body explains *why*.
 - **CS-23** Pull requests: small and focused, linked to requirement/scenario IDs, CI green, CHANGELOG updated.
 - **CS-24** Releases: [Semantic Versioning](https://semver.org/), tag `vX.Y.Z` (pre-releases `vX.Y.Z-beta.N`), GitHub release notes from CHANGELOG; `manifest.json` version matches the tag. `.github/workflows/release.yml` enforces this and publishes the release; steps in [`CONTRIBUTING.md`](../../CONTRIBUTING.md#releasing).

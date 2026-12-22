@@ -38,14 +38,12 @@ Frisky is meant to be usable worldwide. English is the source language; every us
 |---------------|------------|-----------|
 | mood | Mood | Stimmung |
 | outcome | Result | Ergebnis |
-| `none` | No match | Kein Match |
-| `nudge` | Nudge 😏 | Anstupser 😏 |
+| `none` | No match yet | Noch kein Match |
 | `match` | Match 🔥 | Match 🔥 |
 | `match_ended` | Match over | Match vorbei |
 | accept / decline (action) | Accept / Decline | Annehmen / Ablehnen |
-| upgrade from nudge (action) | I'm in | Bin dabei |
-| `accept_pending` | Accepted – waiting for your partner | Angenommen – wartet auf deinen Partner |
-| `match_accepted` | Match accepted | Match angenommen |
+| one partner accepted | Match accepted | Match angenommen |
+| `match_accepted` | Match confirmed | Match bestätigt |
 | `match_declined` | Match declined | Match abgelehnt |
 | match protection | Match time | Match-Zeit |
 | share | Show my mood | Meine Stimmung zeigen |
@@ -77,9 +75,9 @@ Frisky is meant to be usable worldwide. English is the source language; every us
 | `mood_id` | en | de | es | fr | it | nl | pt | pl |
 |-----------|----|----|----|----|----|----|----|----|
 | `not_tonight` | Not tonight | Heute nicht | Esta noche no | Pas ce soir | Stasera no | Vanavond niet | Hoje não | Nie dziś |
-| `maybe` | Maybe | Vielleicht | Quizás | Peut-être | Forse | Misschien | Talvez | Może |
 | `yes_please` | Yes please | Gerne | Sí, por favor | Oui, volontiers | Sì, grazie | Ja, graag | Sim, por favor | Tak, chętnie |
 | `surprise_me` | Surprise me | Überrasch mich | Sorpréndeme | Surprends-moi | Sorprendimi | Verras me | Surpreende-me | Zaskocz mnie |
+| `just_cuddle` | Cuddle | Kuscheln | Mimos | Câlin | Coccole | Knuffelen | Miminhos | Przytulanie |
 
 ### Notification messages
 
@@ -87,33 +85,30 @@ Titles are empty by default in all languages (`NOTIF-11`).
 
 | Type | en | de |
 |------|----|----|
-| `nudge` | Your partner is in the mood 😏 | Dein Schatz hätte Lust 😏 |
-| `accept_pending` | Accepted ✓ – waiting for your partner | Angenommen ✓ – wartet auf deinen Schatz |
+| `accept_pending` | You're in. Just one more yes to go … | Du bist dabei. Jetzt fehlt nur noch ein Ja … |
 | `match` | It's a match 🔥 | Es passt 🔥 |
-| `match_accepted` | Match accepted 🎉 | Match angenommen 🎉 |
-| `match_declined` | Match declined | Match abgelehnt |
+| `match_accepted` | Match confirmed | Match bestätigt |
+| `match_declined` | Not tonight after all 💤 | Heute doch nicht 💤 |
 | `match_ended` | Maybe another time 💤 | Vielleicht ein andermal 💤 |
 | `expiry_reminder` | Your mood expires soon. | Deine Stimmung läuft bald ab. |
 | `self_confirmation` | Your mood is set until {time}. | Deine Stimmung gilt bis {time}. |
 
 | Type | es | fr | it |
 |------|----|----|----|
-| `nudge` | A tu pareja le apetece 😏 | Ta moitié en a envie 😏 | La tua dolce metà ne ha voglia 😏 |
-| `accept_pending` | Aceptado ✓ – esperando a tu pareja | Accepté ✓ – en attente de ta moitié | Accettato ✓ – in attesa della tua dolce metà |
+| `accept_pending` | Te apuntas. Solo falta un sí más … | C'est oui pour toi. Il ne manque plus qu'un oui … | Ci stai. Manca solo un altro sì … |
 | `match` | ¡Coincidís! 🔥 | C'est un match 🔥 | È un match 🔥 |
-| `match_accepted` | Coincidencia aceptada 🎉 | Match accepté 🎉 | Match accettato 🎉 |
-| `match_declined` | Coincidencia rechazada | Match refusé | Match rifiutato |
+| `match_accepted` | Coincidencia confirmada | Match confirmé | Match confermato |
+| `match_declined` | Al final hoy no 💤 | Finalement pas ce soir 💤 | Alla fine stasera no 💤 |
 | `match_ended` | Quizás en otro momento 💤 | Une autre fois, peut-être 💤 | Magari un'altra volta 💤 |
 | `expiry_reminder` | Tu estado de ánimo caduca pronto. | Ton humeur expire bientôt. | Il tuo umore scade a breve. |
 | `self_confirmation` | Tu estado de ánimo está activo hasta las {time}. | Ton humeur est active jusqu'à {time}. | Il tuo umore è attivo fino alle {time}. |
 
 | Type | nl | pt | pl |
 |------|----|----|----|
-| `nudge` | Je partner heeft zin 😏 | O teu par está com vontade 😏 | Twoja druga połówka ma ochotę 😏 |
-| `accept_pending` | Geaccepteerd ✓ – wacht op je partner | Aceite ✓ – à espera do teu par | Przyjęte ✓ – czekamy na drugą połówkę |
+| `accept_pending` | Jij doet mee. Nu nog één ja … | Alinhas. Só falta mais um sim … | Wchodzisz w to. Brakuje jeszcze tylko jednego „tak” … |
 | `match` | Het klikt 🔥 | Há sintonia 🔥 | Jest dopasowanie 🔥 |
-| `match_accepted` | Match geaccepteerd 🎉 | Sintonia aceite 🎉 | Dopasowanie przyjęte 🎉 |
-| `match_declined` | Match afgewezen | Sintonia recusada | Dopasowanie odrzucone |
+| `match_accepted` | Match bevestigd | Sintonia confirmada | Dopasowanie potwierdzone |
+| `match_declined` | Vanavond toch niet 💤 | Afinal hoje não 💤 | Jednak nie dziś 💤 |
 | `match_ended` | Misschien een andere keer 💤 | Talvez noutra altura 💤 | Może innym razem 💤 |
 | `expiry_reminder` | Je stemming verloopt binnenkort. | O teu estado de espírito expira em breve. | Twój nastrój wkrótce wygaśnie. |
 | `self_confirmation` | Je stemming staat tot {time}. | O teu estado de espírito está ativo até às {time}. | Twój nastrój jest ustawiony do {time}. |
@@ -124,7 +119,6 @@ Titles are empty by default in all languages (`NOTIF-11`).
 |--------|----|----|----|----|----|----|----|----|
 | accept | Accept | Annehmen | Aceptar | Accepter | Accetta | Accepteren | Aceitar | Przyjmij |
 | decline | Decline | Ablehnen | Rechazar | Refuser | Rifiuta | Afwijzen | Recusar | Odrzuć |
-| im_in | I'm in | Bin dabei | Me apunto | Je suis partant | Ci sto | Ik doe mee | Alinho | Wchodzę w to |
 | extend | Extend | Verlängern | Prolongar | Prolonger | Prolunga | Verlengen | Prolongar | Przedłuż |
 
 ### Statistics summary (`STAT-15`, `I18N-12`)

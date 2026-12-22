@@ -72,7 +72,7 @@ async def test_reciprocal_sharing_reveals(
     hass: HomeAssistant, entry: MockConfigEntry, users: dict[str, User]
 ) -> None:
     # SC-21
-    await _select(hass, MOOD_A, "🤷 Maybe", users["a"])
+    await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
     await hass.services.async_call(
         "select",
         "select_option",
@@ -88,7 +88,7 @@ async def test_reciprocal_sharing_reveals(
         blocking=True,
         context=Context(user_id=users["b"].id),
     )
-    assert hass.states.get(MOOD_A).state == "🤷 Maybe"
+    assert hass.states.get(MOOD_A).state == "🎲 Surprise me"
 
 
 async def test_partner_cannot_touch_other_entities(
@@ -145,11 +145,11 @@ async def test_match_flow_with_notifications(
     notify.reset()
     hass.bus.async_fire("mobile_app_notification_action", {"action": accept_a})
     await hass.async_block_till_done()
-    assert notify.messages() == ["Accepted ✓ – waiting for your partner"]
+    assert notify.messages() == ["You're in. Just one more yes to go …"]
     notify.reset()
     hass.bus.async_fire("mobile_app_notification_action", {"action": accept_b})
     await hass.async_block_till_done()
-    assert notify.messages() == ["Match accepted 🎉", "Match accepted 🎉"]
+    assert notify.messages() == ["Match confirmed", "Match confirmed"]
     assert hass.states.get(ACCEPTED).state == "on"
 
 
@@ -160,29 +160,6 @@ async def test_foreign_action_is_ignored(
     hass.bus.async_fire("mobile_app_notification_action", {"action": f"{DOMAIN.upper()}|x|y|z"})
     await hass.async_block_till_done()
     assert notify.calls == []
-
-
-async def test_nudge_goes_to_undecided_only(
-    hass: HomeAssistant,
-    entry: MockConfigEntry,
-    users: dict[str, User],
-    notify: NotifyRecorder,
-    freezer: FrozenDateTimeFactory,
-) -> None:
-    # SC-05, SC-58, NOTIF-17, NOTIF-18
-    await _select(hass, MOOD_A, "🔥 Yes please", users["a"])
-    await _select(hass, MOOD_B, "🤷 Maybe", users["b"])
-    await _debounce(hass, freezer)
-    assert notify.messages("mobile_app_alex") == []
-    assert notify.messages("mobile_app_sam") == ["Your partner is in the mood 😏"]
-    _, data = notify.calls[-1]
-    im_in = data["data"]["actions"][0]
-    assert im_in["title"] == "I'm in"
-    notify.reset()
-    hass.bus.async_fire("mobile_app_notification_action", {"action": im_in["action"]})
-    await hass.async_block_till_done()
-    assert hass.states.get(RESULT).state == "match"
-    assert sorted(notify.messages()) == ["It's a match 🔥", "It's a match 🔥"]
 
 
 async def test_services_and_ownership(
@@ -221,7 +198,7 @@ async def test_services_and_ownership(
         )
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
-            DOMAIN, "set_mood", {"partner": "nobody", "mood": "maybe"}, blocking=True
+            DOMAIN, "set_mood", {"partner": "nobody", "mood": "surprise_me"}, blocking=True
         )
 
 
@@ -298,7 +275,7 @@ async def test_unload(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     assert entry.state is ConfigEntryState.NOT_LOADED
     with pytest.raises(ServiceValidationError):  # services stay registered (action-setup rule)
         await hass.services.async_call(
-            DOMAIN, "set_mood", {"partner": "partner_a", "mood": "maybe"}, blocking=True
+            DOMAIN, "set_mood", {"partner": "partner_a", "mood": "surprise_me"}, blocking=True
         )
 
 
@@ -323,7 +300,7 @@ async def test_buttons_select_and_services(
     assert notify.clears("mobile_app_sam") == 1  # NOTIF-20
     await _select(hass, MOOD_A, "not_set", users["a"])
     await hass.services.async_call(
-        DOMAIN, "set_mood", {"partner": "partner_b", "mood": "maybe"}, blocking=True
+        DOMAIN, "set_mood", {"partner": "partner_b", "mood": "surprise_me"}, blocking=True
     )
     await hass.services.async_call(DOMAIN, "extend_mood", {"partner": "partner_b"}, blocking=True)
     await hass.services.async_call(DOMAIN, "clear_mood", {"partner": "partner_b"}, blocking=True)
@@ -333,7 +310,7 @@ async def test_buttons_select_and_services(
         await hass.services.async_call(
             DOMAIN,
             "set_mood",
-            {"partner": "partner_a", "mood": "maybe", "until_reset": True},
+            {"partner": "partner_a", "mood": "surprise_me", "until_reset": True},
             blocking=True,
         )
 
@@ -437,7 +414,7 @@ async def test_duration_presets(
     # LIFE-3, ENT-4
     state = hass.states.get(DURATION_A)
     assert state.state == "15 min"
-    assert state.attributes["options"] == ["15 min", "30 min", "1 h", "2 h", "4 h"]
+    assert state.attributes["options"] == ["15 min", "30 min", "1 h", "2 h"]
     await hass.services.async_call(
         "select",
         "select_option",
@@ -468,7 +445,7 @@ async def test_duration_presets(
         context=Context(user_id=users["b"].id),
     )
     before = dt_util.utcnow()
-    await _select(hass, MOOD_A, "🤷 Maybe", users["a"])
+    await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
     expires = dt_util.parse_datetime(hass.states.get("sensor.frisky_alex_mood_expires").state)
     assert timedelta(minutes=59) < expires - before <= timedelta(minutes=61)
     assert hass.states.get(DURATION_A).state == "1 h"
@@ -492,46 +469,9 @@ async def test_until_reset_preset(
         blocking=True,
         context=Context(user_id=users["a"].id),
     )
-    await _select(hass, MOOD_A, "🤷 Maybe", users["a"])
+    await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
     coordinator = config_entry.runtime_data
     assert coordinator.data.moods["partner_a"].expires_at == coordinator.data.next_reset_at
-
-
-async def test_nudge_recorded_when_enabled(
-    hass: HomeAssistant,
-    entry_data: dict,
-    notify: NotifyRecorder,
-    users: dict[str, User],
-    freezer: FrozenDateTimeFactory,
-) -> None:
-    # STAT-7
-    from custom_components.frisky.options import default_options  # noqa: PLC0415
-
-    options = {**default_options("en"), "record_nudge": True}
-    config_entry = MockConfigEntry(domain=DOMAIN, data=entry_data, options=options, title="Frisky")
-    config_entry.add_to_hass(hass)
-    await hass.config_entries.async_setup(config_entry.entry_id)
-    await hass.async_block_till_done()
-    for user, name in ((users["a"], "alex"), (users["b"], "sam")):
-        await hass.services.async_call(
-            "select",
-            "select_option",
-            {"entity_id": f"select.frisky_{name}_count_matches", "option": "on"},
-            blocking=True,
-            context=Context(user_id=user.id),
-        )
-    await hass.services.async_call(
-        DOMAIN, "set_mood", {"partner": "partner_a", "mood": "maybe"}, blocking=True
-    )
-    await hass.services.async_call(
-        DOMAIN, "set_mood", {"partner": "partner_b", "mood": "yes_please"}, blocking=True
-    )
-    await _debounce(hass, freezer)
-    stats = await hass.services.async_call(
-        DOMAIN, "get_statistics", {}, blocking=True, return_response=True
-    )
-    assert stats["nudge_total"] == 1
-    assert stats["matches_total"] == 0
 
 
 async def test_sc_67_duration_of_a_running_mood(
@@ -544,7 +484,7 @@ async def test_sc_67_duration_of_a_running_mood(
     def remaining() -> timedelta:
         return entry.runtime_data.data.moods["partner_a"].expires_at - dt_util.utcnow()
 
-    await _select(hass, MOOD_A, "🤷 Maybe", users["a"])
+    await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
     assert remaining() == timedelta(minutes=15)
     freezer.tick(timedelta(minutes=10))
     await _select(hass, DURATION_A, "2 h", users["a"])
@@ -571,7 +511,7 @@ async def test_service_duration_is_shown(hass: HomeAssistant, entry: MockConfigE
         await hass.services.async_call(
             DOMAIN,
             "set_mood",
-            {"partner": "partner_a", "mood": "maybe", "duration": duration},
+            {"partner": "partner_a", "mood": "surprise_me", "duration": duration},
             blocking=True,
         )
         assert hass.states.get(DURATION_A).state == shown

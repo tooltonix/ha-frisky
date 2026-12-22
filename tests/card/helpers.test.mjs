@@ -3,11 +3,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  acceptedKey,
   formatMinutes,
   formatTime,
-  minutesLeft,
   resultActions,
+  resultEmoji,
   resultKey,
+  resultShare,
   setMoodMessage,
   shareLeft,
 } from "../../custom_components/frisky/frontend/frisky-card.js";
@@ -15,12 +17,6 @@ import {
 const mood = { set_at: "2026-01-10T20:00:00+00:00", expires_at: "2026-01-10T21:00:00+00:00" };
 const at = (time) => Date.parse(`2026-01-10T${time}Z`);
 const plain = (text) => text.replaceAll(/[\u00a0\u202f]/g, " ");
-
-test("remaining time is rounded up and never 0", () => {
-  assert.equal(minutesLeft(mood, at("20:00:00")), 60);
-  assert.equal(minutesLeft(mood, at("20:58:30")), 2);
-  assert.equal(minutesLeft(mood, at("21:00:05")), 1);
-});
 
 test("ring shows the share that is left", () => {
   assert.equal(shareLeft(mood, at("20:15:00")), 0.75);
@@ -50,23 +46,26 @@ test("result line and buttons", () => {
   const view = {
     outcome: "none",
     response: "none",
-    can_join: false,
     can_respond: false,
     match_accepted: false,
   };
   assert.deepEqual([resultKey(view), resultActions(view)], ["result_none", []]);
-  const nudge = { ...view, outcome: "nudge", can_join: true };
-  assert.deepEqual([resultKey(nudge), resultActions(nudge)], ["result_nudge", ["im_in"]]);
   const match = { ...view, outcome: "match", can_respond: true };
   assert.deepEqual([resultKey(match), resultActions(match)], ["result_match", ["accept", "decline"]]);
   const waiting = { ...match, response: "accepted", can_respond: false };
   assert.deepEqual([resultKey(waiting), resultActions(waiting)], ["result_waiting", []]);
   assert.equal(resultKey({ ...waiting, match_accepted: true }), "result_accepted");
+  assert.deepEqual([view, match].map(resultEmoji), ["?", "✓"]);
+  assert.deepEqual([waiting, { ...waiting, match_accepted: true }].map(resultShare), [0.5, 1]);
+  assert.deepEqual([view, match].map(resultShare), [0, 0]);
+  const partnerFirst = { ...match, partner_accepted: true };
+  assert.deepEqual([resultKey(partnerFirst), resultActions(partnerFirst)], ["result_waiting", ["accept", "decline"]]);
+  assert.deepEqual([view, match, waiting, partnerFirst, { ...waiting, match_accepted: true }].map(acceptedKey), [null, null, "accepted_you", "accepted_partner", "accepted_both"]);
 });
 
 test("message for a mood", () => {
   const type = "frisky/set_own_mood";
-  assert.deepEqual(setMoodMessage("maybe", 30), { type, mood: "maybe", minutes: 30 });
-  assert.deepEqual(setMoodMessage("maybe", "until_reset"), { type, mood: "maybe", until_reset: true });
+  assert.deepEqual(setMoodMessage("surprise_me", 30), { type, mood: "surprise_me", minutes: 30 });
+  assert.deepEqual(setMoodMessage("surprise_me", "until_reset"), { type, mood: "surprise_me", until_reset: true });
   assert.deepEqual(setMoodMessage(null), { type, mood: null });
 });

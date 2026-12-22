@@ -82,12 +82,18 @@ def test_card_texts_exist_and_are_used() -> None:
     help_keys = re.search(r"HELP = \[(.*?)\]", source)
     assert help_keys is not None
     used |= {f"help_{key}" for key in help_keys[1].split('"')[1::2]}
-    used |= {"result_none", "result_nudge", "result_match", "result_waiting", "result_accepted"}
-    used |= {"im_in", "accept", "decline", "show_mood", "count_matches"}
+    used |= {"result_none", "result_match", "result_waiting", "result_accepted"}
+    used |= {"accept", "decline", "show_mood", "count_matches"}
     used |= {"last_7_days", "last_30_days"}
+    used |= {"accepted_both", "accepted_you", "accepted_partner"}
     used |= {"help_show_mood", "help_count_matches"}  # info button of each setting
+    used |= set(re.findall(r'"(help_circle\w*)"', source))  # info button of the result
     strings = json.loads((BASE / "strings.json").read_text(encoding="utf-8"))
-    assert {f"card_{key}" for key in used} == set(strings["common"])
+    assert {f"card_{key}" for key in used} == {
+        key
+        for key in strings["common"]
+        if not key.startswith("options_help_")  # CFG-14
+    }
 
 
 def test_flow_errors_are_translated_where_they_appear() -> None:

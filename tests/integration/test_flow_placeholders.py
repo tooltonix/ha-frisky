@@ -70,11 +70,6 @@ async def test_options_steps_supply_their_placeholders(
                 flow["flow_id"], {"mood": "__add__"}
             )
             _assert_supplied("options", edit)
-            rules = await hass.config_entries.options.async_configure(
-                flow["flow_id"], {"name": "Cuddle", "blocks_all": False}
-            )
-            assert rules["step_id"] == "mood_rules"
-            _assert_supplied("options", rules)
         hass.config_entries.options.async_abort(flow["flow_id"])
         flow = await hass.config_entries.options.async_init(entry.entry_id)
 

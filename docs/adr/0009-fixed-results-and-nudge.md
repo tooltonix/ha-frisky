@@ -1,6 +1,6 @@
 # ADR-0009: Fixed results for the built-in moods, "almost" becomes "nudge"
 
-- Status: Accepted (supersedes the naming in ADR-0007, refines ADR-0004)
+- Status: Points 1 and 2 superseded by [ADR-0013](0013-match-or-no-match.md) (supersedes the naming in ADR-0007, refines ADR-0004)
 - Date: 2026-12-22
 
 ## Context

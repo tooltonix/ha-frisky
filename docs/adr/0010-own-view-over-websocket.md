@@ -1,6 +1,6 @@
 # ADR-0010: The own view goes over WebSocket, not through entities
 
-- Status: Accepted (refines ADR-0003 and ADR-0006)
+- Status: Accepted (refines ADR-0003 and ADR-0006; the parts about nudges are gone, see [ADR-0013](0013-match-or-no-match.md))
 - Date: 2026-12-22
 
 ## Context

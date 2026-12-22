@@ -36,11 +36,7 @@ Partners are **A** and **B**. Times are local.
 - **Then** the outcome is `none` and nobody is notified
 - Covers: MATCH-6
 
-### SC-05 Nudge, then upgrade
-- **Given** A has `maybe`, B has `yes_please` → outcome `nudge`; only A (undecided) receives `nudge`, B receives nothing
-- **When** A changes to `yes_please`
-- **Then** outcome is `match` and both receive a `match` notification (no second `nudge`)
-- Covers: NOTIF-4, NOTIF-5, NOTIF-17
+### SC-05 *(withdrawn)*
 
 ### SC-06 Match ends
 - **Given** outcome `match` was notified
@@ -49,11 +45,7 @@ Partners are **A** and **B**. Times are local.
 - **And** the message does not reveal who changed or to what
 - Covers: NOTIF-6, NOTIF-7
 
-### SC-07 Nudge ends silently
-- **Given** outcome `nudge` was notified
-- **When** A clears their mood
-- **Then** outcome is `none`, no notification is sent, and A's `nudge` notification is removed from A's device
-- Covers: NOTIF-21
+### SC-07 *(withdrawn)*
 
 ### SC-08 Rapid changes are debounced
 - **Given** A has `yes_please`
@@ -110,19 +102,9 @@ Partners are **A** and **B**. Times are local.
 - **Then** nothing happens
 - Covers: MATCH-14
 
-### SC-58 I'm in
-- **Given** A has `yes_please` since 18:00, B sets `maybe` at 20:30
-- **Then** only B receives `nudge` with the action *I'm in*
-- **When** B taps *I'm in* at 20:45
-- **Then** B's mood becomes `yes_please` (lowest order that matches A's mood) with B's default duration, the outcome is
-  evaluated immediately, and both receive `match` with *Accept* / *Decline*
-- Covers: NOTIF-17, NOTIF-18
+### SC-58 *(withdrawn)*
 
-### SC-59 Nudge notifications disabled
-- **Given** `nudge_notifications` is off
-- **When** A has `yes_please` and B sets `maybe`
-- **Then** `sensor.frisky_result` is `nudge`, but nobody receives a notification
-- Covers: NOTIF-17
+### SC-59 *(withdrawn)*
 
 ### SC-55 Match protection with time-shifted moods
 - **Given** A sets `yes_please` at 18:00 (expires 22:00), `match_hold` = 2 h
@@ -160,9 +142,9 @@ Partners are **A** and **B**. Times are local.
 - Covers: LIFE-15, NOTIF-6
 
 ### SC-12 Night
-- **Given** B has quiet hours daily 23:00–07:00, A sets `yes_please` at 01:00 while B has `maybe`
-- **Then** A (keen) receives nothing; B's `nudge` (B is undecided) is held
-- **And** at 07:00 B receives `nudge` only if A's mood is still active (default duration → expired at 05:00 → nothing)
+- **Given** B has quiet hours daily 23:00–07:00, A sets `yes_please` at 01:00 while B has `yes_please`
+- **Then** A receives `match`; B's `match` is held
+- **And** at 07:00 B receives `match` only if it still lasts (both moods have expired → nothing)
 
 ## Privacy
 
@@ -268,9 +250,9 @@ With sharing on, every mood is shown, including *Not tonight*.
 ## Persistence and configuration
 
 ### SC-30 Restart
-- **Given** A has `yes_please` until 23:00 and outcome is `nudge` (notified)
+- **Given** A has `yes_please` until 23:00 and outcome is `match` (notified)
 - **When** Home Assistant restarts at 21:00
-- **Then** A's mood, expiry, outcome and episode flags are restored and no duplicate `nudge` is sent
+- **Then** A's mood, expiry, outcome and episode flags are restored and no duplicate `match` is sent
 
 ### SC-31 Expired during downtime
 - **Given** outcome `match` was notified and A's mood expires at 22:00
@@ -278,12 +260,13 @@ With sharing on, every mood is shown, including *Not tonight*.
 - **Then** on startup A's mood is unset, outcome is `none`, and no notification is sent
 - Covers: LIFE-6, LIFE-19
 
-### SC-32 Symmetric rules
-- **Given** a custom mood `cuddle` with a `nudge` rule to `maybe`
-- **When** the user adds `maybe` to `cuddle.matches_with`
-- **Then** `cuddle` appears in `maybe.matches_with`
-- **And** the former `nudge` rule between them is removed
-- Covers: MATCH-2, MATCH-3
+### SC-32 Symmetric matches
+- **Given** a custom mood `movie_night` that matches nothing else
+- **When** the user adds `yes_please` to what `movie_night` matches with
+- **Then** `movie_night` also appears in the list of `yes_please`
+- **When** the user removes it there
+- **Then** it is gone on both sides
+- Covers: MATCH-2
 
 ### SC-33 Deleting an active mood
 - **Given** A has active mood `surprise_me`
@@ -317,17 +300,10 @@ With sharing on, every mood is shown, including *Not tonight*.
 
 ## Simple by default
 
-### SC-66 Both undecided
-- **Given** A and B both set `maybe`
-- **Then** after debounce the outcome is `nudge` and both receive `nudge` with *I'm in*
-- **When** A taps *I'm in*
-- **Then** A's mood becomes `yes_please`, the outcome stays `nudge`, and nobody receives anything new
-- **When** B taps *I'm in* as well
-- **Then** the outcome is `match` immediately and both receive `match`
-- Covers: MATCH-17, NOTIF-4, NOTIF-17, NOTIF-18
+### SC-66 *(withdrawn)*
 
 ### SC-67 Change the duration of a running mood
-- **Given** the default duration is 15 minutes and A sets `maybe` at 19:00
+- **Given** the default duration is 15 minutes and A sets `surprise_me` at 19:00
 - **When** A selects `2 h` at 19:10
 - **Then** A's mood expires at 21:10 and the duration select shows `2 h`
 - **When** A sets `yes_please` at 19:20
@@ -335,11 +311,7 @@ With sharing on, every mood is shown, including *Not tonight*.
 - **And** the select also returns to `15 min` when a mood ends
 - Covers: LIFE-2, LIFE-3
 
-### SC-68 Results between built-in moods are fixed
-- **Given** the options contain a `match` rule between `maybe` and `yes_please`
-- **Then** the outcome of the two is `nudge`
-- **And** editing a built-in mood offers only custom moods as rule partners, or no rule fields if there are none
-- Covers: MATCH-17
+### SC-68 *(withdrawn)*
 
 ### SC-69 *(withdrawn)*
 
@@ -351,11 +323,11 @@ With sharing on, every mood is shown, including *Not tonight*.
 - **Then** nothing changes, and the page above is shown
 - Covers: CFG-8, CFG-12
 
-### SC-71 Rules only when they apply
-- **When** the user adds a custom mood that is not blocking
-- **Then** a second step asks what it fits with, without offering `not_tonight`
+### SC-71 Always a no
+- **When** the user adds a custom mood
+- **Then** the same page asks what it matches with; everything is selected, and `not_tonight` and `just_cuddle` are not offered
 - **When** the user turns on *Always means no* for it
-- **Then** no rules are asked, and its existing rules are removed
+- **Then** its matches are removed on both sides
 - Covers: CFG-9, MOOD-5
 
 ### SC-72 Phones by name
@@ -376,17 +348,17 @@ With sharing on, every mood is shown, including *Not tonight*.
 - **Then** B gets no message, and B's view is the same as before
 - Covers: PRIV-10, PRIV-11
 
-### SC-75 A nudge is only for the undecided partner
-- **Given** A set `yes_please` and B set `maybe`
-- **Then** B's view shows `nudge` with *I'm in*, A's view shows `none` and A gets no message
-- **When** A changes to `not_tonight`
-- **Then** B's view changes only after the debounce
-- Covers: PRIV-11, PRIV-12
+### SC-75 No match gives nothing away
+- **Given** A set `yes_please`
+- **When** B has no mood, or `not_tonight`, or `just_cuddle`
+- **Then** A's view is exactly the same in all three cases, and nobody gets a message
+- Covers: PRIV-10, PRIV-11
 
 ### SC-76 A single acceptance in the own view
 - **Given** a match
 - **When** A accepts
-- **Then** A's view shows `accepted`, B gets no message
+- **Then** A's view shows `accepted`; B's view shows that the partner accepted and still offers *Accept* / *Decline*
+- **And** no entity changes and B gets no notification
 - **When** B accepts as well
 - **Then** both views show that the match is accepted
 - Covers: MATCH-16, SRV-4
@@ -418,7 +390,7 @@ With sharing on, every mood is shown, including *Not tonight*.
 - Covers: CARD-1
 
 ### SC-81 Acting on the own view only
-- **When** A sets a mood, taps *I'm in*, answers a match or changes a setting through the card's commands
+- **When** A sets a mood, answers a match or changes a setting through the card's commands
 - **Then** only A's data changes, and no service call with a mood is fired
 - **And** the same commands from a child or an administrator who is not a partner are rejected with `not_a_partner`
 - Covers: SRV-7, SRV-8
@@ -433,8 +405,8 @@ With sharing on, every mood is shown, including *Not tonight*.
 - Covers: CARD-3
 
 ### SC-83 Result, buttons and settings on the card
-- **Given** a nudge for A
-- **Then** the card shows it with its time and *I'm in*
+- **Given** no match
+- **Then** the card shows *No match yet* and no buttons
 - **Given** a match
 - **Then** it shows *Accept* and *Decline*
 - **When** A taps the bars at the top right
@@ -467,3 +439,23 @@ With sharing on, every mood is shown, including *Not tonight*.
 - **Then** A's notifications go to the new phone, and all entity IDs stay the same
 - **And** the same phone for both partners is refused
 - Covers: CFG-11, ENT-9
+
+### SC-88 The partner's mood on the card
+- **Given** only A shows their mood
+- **Then** neither card offers the other partner's mood
+- **When** B shows theirs as well
+- **Then** a button on each card opens the other partner's mood with the time it ends
+- **When** one of them stops showing it
+- **Then** the button is gone, and an open dialog closes
+- Covers: CARD-10, PRIV-10
+
+### SC-89 Help on every page
+- **When** the user taps the question mark on a page of the options
+- **Then** a text explains this page with an example, and no website opens
+- **And** the text exists in all languages
+- Covers: CFG-14
+
+### SC-90 Cuddle only matches cuddle
+- **Given** A set `just_cuddle`
+- **Then** there is a match only if B set `just_cuddle` as well, whatever the options contain
+- Covers: MATCH-17

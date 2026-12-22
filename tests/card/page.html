@@ -38,10 +38,10 @@
   };
 
   const names = {
-    en: ["Not tonight", "Maybe", "Yes please", "Surprise me"],
-    de: ["Heute nicht", "Vielleicht", "Gerne", "Überrasch mich"],
+    en: ["Not tonight", "Yes please", "Surprise me", "Cuddle"],
+    de: ["Heute nicht", "Gerne", "Überrasch mich", "Kuscheln"],
   };
-  const emojis = ["🧊", "🤷", "🔥", "🎲"];
+  const emojis = ["🧊", "🔥", "🎲", "🤗"];
   const minutes = (count) => new Date(Date.now() + count * 60000).toISOString();
   window.baseView = {
     partner: "partner_a",
@@ -49,29 +49,30 @@
     mood: null,
     outcome: "none",
     outcome_since: null,
-    can_join: false,
     can_respond: false,
     response: "none",
     match_accepted: false,
     show_mood: false,
     count_matches: false,
     statistics: null,
-    moods: ["not_tonight", "maybe", "yes_please", "surprise_me"].map((mood_id, index) => ({
+    moods: ["not_tonight", "yes_please", "surprise_me", "just_cuddle"].map((mood_id, index) => ({
       mood_id,
       name: (names[language] ?? names.en)[index],
       emoji: emojis[index],
     })),
-    durations: [15, 30, 60, 120, 240],
+    durations: [15, 30, 60, 120],
     default_duration: 15,
     until_reset: null,
   };
   window.views = {
     empty: {},
-    nudge: {
-      mood: { mood_id: "maybe", set_at: minutes(-10), expires_at: minutes(20) },
-      outcome: "nudge",
-      outcome_since: minutes(-3),
-      can_join: true,
+    shared: {
+      mood: { mood_id: "not_tonight", set_at: minutes(-10), expires_at: minutes(20) },
+      partner_mood: {
+        name: "Sam",
+        mood: { name: "Yes please", emoji: "🔥", set_at: minutes(-20), expires_at: minutes(20) },
+      },
+      show_mood: true,
     },
     match: {
       mood: { mood_id: "yes_please", set_at: minutes(-30), expires_at: minutes(90) },

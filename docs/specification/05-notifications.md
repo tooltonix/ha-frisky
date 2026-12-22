@@ -13,7 +13,6 @@
 
 | Type | Trigger | Recipients | Actions |
 |------|---------|------------|---------|
-| `nudge` | Outcome transition to `nudge` (see [03](03-matching.md)) | Undecided partner, or both if both are undecided (`NOTIF-17`) | *I'm in* (`NOTIF-18`) |
 | `accept_pending` | Own *Accept* while the other has not responded (`NOTIF-19`) | The accepting partner only | – |
 | `match` | Outcome transition to `match` | Both partners | *Accept*, *Decline* (`MATCH-9`) |
 | `match_accepted` | Both partners accepted (`MATCH-11`) | Both partners | – |
@@ -22,10 +21,10 @@
 | `expiry_reminder` | `LIFE-10` | Owner of the mood only | *Extend* |
 | `self_confirmation` | `NOTIF-15` | Owner of the mood only | – |
 
-- **NOTIF-4** A `nudge` and a `match` notification MUST each be sent at most once per episode **and partner**.
+- **NOTIF-4** A `match` notification MUST be sent at most once per episode **and partner**.
   Delivery state is tracked per partner, because quiet hours can delay one partner's notification (`LIFE-17`).
-- **NOTIF-5** An upgrade `nudge → match` within an episode MUST send a `match` notification.
-- **NOTIF-6** A `match_ended` notification MUST only be sent to a partner who actually received the `match` notification
+- **NOTIF-5** *(withdrawn)*
+- **NOTIF-6** A `match_ended` notification MUST only be sent to a partner who was told about the match (`match`, `accept_pending` or `match_accepted`)
   in the current episode, and only when the match ends through an active mood change by a partner. It MUST NOT be sent
   when the match ends by expiry or daily reset (`LIFE-19`), by `clear_after_match` (`LIFE-8`), or by a decline
   (`match_declined` is sent instead, `MATCH-12`).
@@ -34,7 +33,7 @@
 - **NOTIF-8** The *Extend* action MUST use the Companion App actionable notification mechanism and be
   handled by the integration via the `mobile_app_notification_action` event. The action identifier MUST
   include the config entry ID so multiple couples cannot interfere.
-- **NOTIF-9** `nudge`, `accept_pending`, `match`, `match_accepted`, `match_declined` and `match_ended` MUST share one `tag` per couple (`frisky_<entry_id>_outcome`), so each
+- **NOTIF-9** `accept_pending`, `match`, `match_accepted`, `match_declined` and `match_ended` MUST share one `tag` per couple (`frisky_<entry_id>_outcome`), so each
   newer outcome notification replaces the previous one on the device. `expiry_reminder` and `self_confirmation` MUST
   share a second tag per couple and partner (`frisky_<entry_id>_<partner_id>_self`).
 
@@ -46,11 +45,10 @@
 
 | Type | Default title | Default message (en) |
 |------|---------------|----------------------|
-| `nudge` | (empty) | Your partner is in the mood 😏 |
-| `accept_pending` | (empty) | Accepted ✓ – waiting for your partner |
+| `accept_pending` | (empty) | You're in. Just one more yes to go … |
 | `match` | (empty) | It's a match 🔥 |
-| `match_accepted` | (empty) | Match accepted 🎉 |
-| `match_declined` | (empty) | Match declined |
+| `match_accepted` | (empty) | Match confirmed |
+| `match_declined` | (empty) | Not tonight after all 💤 |
 | `match_ended` | (empty) | Maybe another time 💤 |
 | `expiry_reminder` | (empty) | Your mood expires soon. |
 | `self_confirmation` | (empty) | Your mood is set until {time}. |
@@ -65,26 +63,15 @@ Localized default messages: see [09 – Localization](09-localization.md#3-defau
 
 These rules keep the number of notifications low and make every notification say what it means for the recipient.
 
-- **NOTIF-17** *A nudge goes to whoever is undecided.* In a `nudge` pair, the **undecided** partner is the one
-  whose mood has the lower `order`; only that partner receives the `nudge` notification. The other partner receives
-  nothing (they already said what they want). If both partners have the same mood (*Maybe* + *Maybe*), both are undecided and both receive it.
-  If the outcome stays `nudge` but the other partner becomes undecided, that partner receives it too, unless they
-  already got a `nudge` or `match` in this episode (`NOTIF-4`).
-  The couple MAY disable `nudge` notifications entirely (`nudge_notifications`, default **on**); the outcome is still
-  shown in `sensor.frisky_result`. This resolves `Q-NOTIF-1`.
-- **NOTIF-18** *I'm in.* The `nudge` notification MUST carry the action *I'm in*. It sets the undecided partner's mood to
-  the mood with the **lowest `order`** that forms a `match` with the other partner's current mood. If both are
-  undecided with the same mood and no mood matches it, the target is the lowest keener mood that matches itself and
-  forms a `nudge` with the other's mood (*Maybe* → *Yes please*); the match follows when the other partner also taps
-  *I'm in*. The mood then lasts the partner's `default_duration`, or until its previous expiry if that is later, and is
-  evaluated **without debounce** (a deliberate choice). If there is no target, the action MUST NOT be offered.
-  Ownership rules apply (`SRV-1`).
+- **NOTIF-17** *(withdrawn, ADR-0013)*
+- **NOTIF-18** *(withdrawn, ADR-0013)*
+- **NOTIF-23** *(withdrawn, ADR-0013)*
 - **NOTIF-19** *Own acceptance is confirmed.* When a partner accepts and the other has not yet responded, the accepting
   partner's `match` notification MUST be replaced by `accept_pending` on their own device only. The other partner
   receives nothing (`MATCH-16`).
 - **NOTIF-20** *No echo of one's own decline.* On a decline, only the **other** partner receives `match_declined`.
   The declining partner's notification MUST be removed (`NOTIF-21`).
-- **NOTIF-21** *Remove instead of notify.* Whenever a match or nudge episode ends without a notification (silent end,
+- **NOTIF-21** *Remove instead of notify.* Whenever a match ends without a notification (silent end,
   `LIFE-19`; `clear_after_match`, `LIFE-8`; or for the declining partner, `NOTIF-20`), the integration MUST remove the
   outcome notification from the affected devices (Companion App `clear_notification` with the outcome tag). Removing
   is not a new notification and does not make a sound.
@@ -93,8 +80,8 @@ These rules keep the number of notifications low and make every notification say
   Assistant such as `/dashboard-us/mood`. Tapping any notification then opens it (Companion App `clickAction` on Android,
   `url` on iOS). Addresses of other servers MUST be refused.
 
-Typical evening (default moods): the keen partner receives 2 notifications (*Match*, *Match accepted*), the undecided
-partner 3 (*Nudge*, *Match*, *Match accepted*); each replaces the previous one on the device.
+Typical evening: who accepts first receives 3 notifications (*Match*, *You're in*, *Match confirmed*), the other partner
+2 (*Match*, *Match confirmed*); each replaces the previous one on the device.
 
 ## 5. Self confirmation
 
@@ -112,7 +99,7 @@ partner 3 (*Nudge*, *Match*, *Match accepted*); each replaces the previous one o
 
 ## 7. Open questions
 
-- **Q-NOTIF-1** *(resolved by NOTIF-17)* Who receives the `nudge` notification.
+- **Q-NOTIF-1** *(withdrawn)*
 - **Q-NOTIF-2** Should `match` carry actions such as "On my way" / "Give me 20 min"? Candidate for a later version.
 
 ## Related issues

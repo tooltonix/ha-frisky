@@ -30,7 +30,6 @@ from .const import (
     OPT_DURATION_PRESETS,
     OPT_LANGUAGE,
     OPT_MESSAGES,
-    OPT_RECORD_NUDGE,
     OPT_RETENTION,
     OPT_SUMMARY,
     OPT_SUMMARY_TIME,
@@ -228,7 +227,6 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         self.match_log = self.match_log.apply(
             effect,
             consent=self.statistics_consent,
-            record_nudge=self.config_entry.options.get(OPT_RECORD_NUDGE, False),
         )
         self._stats_store.async_delay_save(self.match_log.to_dict, 5)
 
@@ -388,6 +386,7 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
 
     def own_view(self, partner_id: str) -> dict[str, Any]:
         """Everything one partner may see about themselves (SRV-4)."""
+        view = own_view(self.data, partner_id)
         reset = self.data.next_reset_at
         default = self.engine.partners[partner_id].default_duration
         minutes = self.config_entry.options.get(OPT_DURATION_PRESETS, DEFAULT_DURATION_PRESETS)
@@ -395,7 +394,12 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         return {
             "partner": partner_id,
             "name": self.partners[partner_id].name,
-            **own_view(self.data, partner_id),
+            **view,
+            # Only where the card shows it: the other one accepted first
+            "partner_name": self.partners[self.engine.other(partner_id)].name
+            if view["partner_accepted"]
+            else None,
+            "partner_mood": self._shared_mood(self.other(partner_id)),
             "show_mood": self.switches[partner_id][SWITCH_SHARE],
             "count_matches": self.switches[partner_id][SWITCH_STATISTICS],
             "statistics": self._statistics_overview() if self.statistics_consent else None,
@@ -406,6 +410,24 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
             "default_duration": default_minutes,
             "until_reset": reset.isoformat() if reset else None,
         }
+
+    def _shared_mood(self, partner_id: str) -> dict[str, Any] | None:
+        """A partner's mood for the other one's card, or None while it is hidden (PRIV-1)."""
+        owner = self.engine.partners[partner_id]
+        other = self.engine.partners[self.other(partner_id)]
+        if not owner.share or (self.engine.settings.reciprocal_sharing and not other.share):
+            return None
+        active = self.data.moods.get(partner_id)
+        mood = self.rules.get(active.mood_id) if active else None
+        shared: dict[str, Any] = {"name": self.partners[partner_id].name, "mood": None}
+        if active and mood:
+            shared["mood"] = {
+                "name": mood.name,
+                "emoji": mood.emoji,
+                "set_at": active.set_at.isoformat(),
+                "expires_at": active.expires_at.isoformat(),
+            }
+        return shared
 
     def _statistics_overview(self) -> dict[str, dict[str, int]]:
         """Return counts only, for the last 7 and 30 days including today (STAT-19)."""
@@ -496,16 +518,11 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         """Accept or decline the current match."""
         await self._apply(self.engine.respond(self.data, partner_id, response, dt_util.utcnow()))
 
-    async def async_im_in(self, partner_id: str) -> None:
-        """Upgrade from a nudge."""
-        await self._apply(self.engine.im_in(self.data, partner_id, dt_util.utcnow()))
-
     async def async_handle_action(self, partner_id: str, action: Action) -> None:
         """Handle a tapped notification button."""
         handlers: Mapping[Action, Callable[[], Any]] = {
             Action.ACCEPT: lambda: self.async_respond(partner_id, Response.ACCEPTED),
             Action.DECLINE: lambda: self.async_respond(partner_id, Response.DECLINED),
-            Action.IM_IN: lambda: self.async_im_in(partner_id),
             Action.EXTEND: lambda: self.async_extend(partner_id),
         }
         await handlers[action]()
@@ -531,7 +548,6 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
             end or today,
             self.tz,
             include_entries=include_entries,
-            include_nudge=self.config_entry.options.get(OPT_RECORD_NUDGE, False),
         )
 
     @callback

@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from datetime import time, timedelta
 from typing import Any
 
 from .const import (
     DEFAULT_DURATION_MINUTES,
     DEFAULT_DURATION_PRESETS,
+    DEFAULT_MATCH_HOLD_MINUTES,
     OPT_ACTION_LABELS,
     OPT_CLEAR_AFTER_MATCH,
     OPT_DAILY_RESET,
@@ -20,10 +22,8 @@ from .const import (
     OPT_MATCH_HOLD,
     OPT_MESSAGES,
     OPT_MOODS,
-    OPT_NUDGE_NOTIFICATIONS,
     OPT_PARTNER_SETTINGS,
     OPT_RECIPROCAL,
-    OPT_RECORD_NUDGE,
     OPT_RETENTION,
     OPT_SUMMARY,
     OPT_SUMMARY_TIME,
@@ -32,8 +32,9 @@ from .const import (
     P_SELF_CONFIRMATION,
     PARTNER_IDS,
 )
-from .core.defaults import default_action_labels, default_messages, default_moods
+from .core.defaults import OLD_MESSAGES, default_action_labels, default_messages, default_moods
 from .core.models import CoupleSettings, Mood, PartnerSettings, QuietWindow
+from .core.rules import MAX_MOODS, MIN_MOODS, normalize_moods
 from .core.statistics import SUMMARY_OFF
 
 
@@ -46,7 +47,6 @@ def mood_to_dict(mood: Mood) -> dict[str, Any]:
         "order": mood.order,
         "blocks_all": mood.blocks_all,
         "matches_with": sorted(mood.matches_with),
-        "nudge_with": sorted(mood.nudge_with),
     }
 
 
@@ -59,7 +59,6 @@ def mood_from_dict(data: Mapping[str, Any]) -> Mood:
         emoji=data.get("emoji", ""),
         blocks_all=data.get("blocks_all", False),
         matches_with=frozenset(data.get("matches_with", ())),
-        nudge_with=frozenset(data.get("nudge_with", ())),
     )
 
 
@@ -90,17 +89,15 @@ def default_options(language: str) -> dict[str, Any]:
         OPT_MESSAGES: {k.value: v for k, v in default_messages(language).items()},
         OPT_ACTION_LABELS: {k.value: v for k, v in default_action_labels(language).items()},
         OPT_DEBOUNCE: 60,
-        OPT_MATCH_HOLD: 120,
+        OPT_MATCH_HOLD: DEFAULT_MATCH_HOLD_MINUTES,
         OPT_CLEAR_AFTER_MATCH: 0,
         OPT_EXPIRY_REMINDER: 30,
         OPT_DAILY_RESET: None,
         OPT_RECIPROCAL: True,
-        OPT_NUDGE_NOTIFICATIONS: True,
         OPT_RETENTION: 365,
         OPT_SUMMARY: SUMMARY_OFF,
         OPT_SUMMARY_TIME: "10:00:00",
         OPT_LANGUAGE: language,
-        OPT_RECORD_NUDGE: False,
         OPT_DURATION_PRESETS: list(DEFAULT_DURATION_PRESETS),
         OPT_DASHBOARD_PATH: "",
     }
@@ -146,10 +143,47 @@ def couple_settings(options: Mapping[str, Any]) -> CoupleSettings:
     """Build per-couple core settings from options."""
     clear_after = options.get(OPT_CLEAR_AFTER_MATCH, 0)
     return CoupleSettings(
-        match_hold=timedelta(minutes=options.get(OPT_MATCH_HOLD, 120)),
+        match_hold=timedelta(minutes=options.get(OPT_MATCH_HOLD, DEFAULT_MATCH_HOLD_MINUTES)),
         reciprocal_sharing=options.get(OPT_RECIPROCAL, True),
-        nudge_notifications=options.get(OPT_NUDGE_NOTIFICATIONS, True),
         expiry_reminder=timedelta(minutes=options.get(OPT_EXPIRY_REMINDER, 30)),
         clear_after_match=timedelta(minutes=clear_after) if clear_after else None,
         daily_reset_time=parse_time(options.get(OPT_DAILY_RESET)),
     )
+
+
+_REMOVED_OPTIONS = ("nudge_notifications", "record_nudge")
+
+
+def migrate_from_0_1_0(options: Mapping[str, Any], language: str) -> dict[str, Any]:
+    """Replace defaults that v0.1.0 stored; everything the couple changed itself stays (CFG-13)."""
+    new = {k: v for k, v in options.items() if k not in _REMOVED_OPTIONS}
+    fresh = default_options(options.get(OPT_LANGUAGE, language))
+    if new.get(OPT_MATCH_HOLD) == 120:
+        new[OPT_MATCH_HOLD] = fresh[OPT_MATCH_HOLD]
+    presets = [m for m in new.get(OPT_DURATION_PRESETS, ()) if m != 240]
+    new[OPT_DURATION_PRESETS] = presets or fresh[OPT_DURATION_PRESETS]
+    partners = new.get(OPT_PARTNER_SETTINGS, {})
+    new[OPT_PARTNER_SETTINGS] = {
+        pid: {**p, P_DEFAULT_DURATION: 120} if p.get(P_DEFAULT_DURATION) == 240 else p
+        for pid, p in partners.items()
+    }
+    new[OPT_ACTION_LABELS] = fresh[OPT_ACTION_LABELS]  # cannot be edited
+    new[OPT_MESSAGES] = {
+        key: fresh[OPT_MESSAGES][key] if text in OLD_MESSAGES.get(key, ()) else text
+        for key, text in new.get(OPT_MESSAGES, fresh[OPT_MESSAGES]).items()
+        if key in fresh[OPT_MESSAGES]
+    }
+    # *Maybe* and nudges are gone (MATCH-1)
+    moods = [mood_from_dict(m) for m in new[OPT_MOODS] if m["mood_id"] != "maybe"]
+    if len(moods) < MIN_MOODS:
+        new[OPT_MOODS] = fresh[OPT_MOODS]
+    else:
+        moods.sort(key=lambda m: m.order)
+        cuddle = default_moods(options.get(OPT_LANGUAGE, language))[-1]  # new in v0.1.1
+        taken = {m.mood_id for m in moods} | {m.name.casefold() for m in moods}
+        if len(moods) < MAX_MOODS and taken.isdisjoint({cuddle.mood_id, cuddle.name.casefold()}):
+            moods.append(cuddle)
+        new[OPT_MOODS] = moods_to_options(
+            normalize_moods(replace(m, order=i) for i, m in enumerate(moods))
+        )
+    return new

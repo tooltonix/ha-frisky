@@ -11,15 +11,7 @@ class Outcome(StrEnum):
     """Result of comparing both partners' moods (03-matching)."""
 
     NONE = "none"
-    NUDGE = "nudge"
     MATCH = "match"
-
-
-class RuleType(StrEnum):
-    """Relationship between two moods (MATCH-1)."""
-
-    MATCH = "match"
-    NUDGE = "nudge"
 
 
 class Response(StrEnum):
@@ -44,7 +36,6 @@ class ChangeCause(StrEnum):
 class NotificationType(StrEnum):
     """Notification types (05-notifications)."""
 
-    NUDGE = "nudge"
     ACCEPT_PENDING = "accept_pending"
     MATCH = "match"
     MATCH_ACCEPTED = "match_accepted"
@@ -57,11 +48,10 @@ class NotificationType(StrEnum):
 
 
 class Action(StrEnum):
-    """Actionable notification buttons (MATCH-9, NOTIF-8, NOTIF-18)."""
+    """Actionable notification buttons (MATCH-9, NOTIF-8)."""
 
     ACCEPT = "accept"
     DECLINE = "decline"
-    IM_IN = "im_in"
     EXTEND = "extend"
 
 
@@ -75,7 +65,6 @@ class Mood:
     emoji: str = ""
     blocks_all: bool = False
     matches_with: frozenset[str] = frozenset()
-    nudge_with: frozenset[str] = frozenset()
 
     @property
     def label(self) -> str:
@@ -122,9 +111,8 @@ class ActiveMood:
 class CoupleSettings:
     """Per-couple configuration (08-configuration-flow §3)."""
 
-    match_hold: timedelta = timedelta(hours=2)
+    match_hold: timedelta = timedelta(minutes=30)
     reciprocal_sharing: bool = True
-    nudge_notifications: bool = True
     expiry_reminder: timedelta = timedelta(minutes=30)
     clear_after_match: timedelta | None = None
     daily_reset_time: time | None = None
@@ -134,9 +122,9 @@ class CoupleSettings:
 class PartnerEpisode:
     """Per-partner delivery and response state within an episode (NOTIF-4, MATCH-10)."""
 
-    notified_nudge: bool = False
     notified_match: bool = False
     response: Response = Response.NONE
+    responded_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

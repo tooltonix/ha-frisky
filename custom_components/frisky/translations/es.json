@@ -36,7 +36,7 @@
       "single_instance_allowed": "Frisky ya está configurado. Admite una pareja por Home Assistant."
     },
     "create_entry": {
-      "default": "Deja el nombre de dispositivo propuesto abajo y no elijas ninguna área: con un área, el dispositivo aparece en las vistas de áreas y en los asistentes de voz."
+      "default": "Deja el nombre de dispositivo propuesto abajo y no elijas ninguna área: con un área, el dispositivo aparece en las vistas de áreas y en los asistentes de voz.\n\nDespués, recarga esta página una vez para que la tarjeta aparezca en el selector de tarjetas.\n\n&nbsp;"
     }
   },
   "options": {
@@ -69,26 +69,15 @@
           "name": "Nombre",
           "emoji": "Emoji",
           "blocks_all": "Siempre significa no",
+          "matches_with": "Coincide con",
           "delete": "Borrar este estado"
         },
         "data_description": {
-          "name": "Aparece en la lista de estados del panel. Ejemplo: Mimos.",
-          "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🤗",
-          "blocks_all": "Con este estado nunca hay coincidencia ni empujoncito, elija lo que elija la otra persona. Ejemplo: Esta noche no.",
+          "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
+          "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+          "blocks_all": "Activado: con este estado nunca hay coincidencia, elija lo que elija la otra persona. La lista de abajo no cuenta entonces.",
+          "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor.",
           "delete": "Quita el estado de la lista. Si está activo ahora mismo, termina sin mensaje."
-        },
-        "submit": "Guardar"
-      },
-      "mood_rules": {
-        "title": "¿Qué encaja con {mood}?",
-        "description": "Lo que pasa entre los cuatro estados incluidos es fijo. Aquí solo eliges para tus estados propios.",
-        "data": {
-          "matches_with": "Coincide con",
-          "nudge_with": "Empujoncito con"
-        },
-        "data_description": {
-          "matches_with": "Os llega a los dos una notificación de coincidencia. Ejemplo: Mimos coincide con Sí, por favor. Si un estado está en las dos listas, cuenta la coincidencia.",
-          "nudge_with": "La persona indecisa recibe un empujoncito con el botón “Me apunto”. Ejemplo: Mimos y Quizás."
         },
         "submit": "Guardar"
       },
@@ -154,14 +143,12 @@
         "title": "Notificaciones",
         "description": "Mantén los textos discretos: pueden aparecer en la pantalla bloqueada.",
         "data": {
-          "nudge_notifications": "Enviar notificaciones de empujoncito",
           "partner_a_self_confirmation": "{partner_a}: confírmame mi estado de ánimo",
           "partner_b_self_confirmation": "{partner_b}: confírmame mi estado de ánimo",
           "dashboard_path": "Página que se abre",
-          "message_nudge": "Empujoncito (a la persona indecisa)",
           "message_accept_pending": "Aceptado, esperando a la otra persona",
           "message_match": "Coincidencia",
-          "message_match_accepted": "Coincidencia aceptada",
+          "message_match_accepted": "Coincidencia confirmada",
           "message_match_declined": "Coincidencia rechazada",
           "message_match_ended": "Coincidencia terminada",
           "message_expiry_reminder": "Caduca pronto",
@@ -170,11 +157,9 @@
           "message_summary_monthly": "Resumen mensual ({count} = coincidencias)"
         },
         "data_description": {
-          "nudge_notifications": "Si una persona dice Quizás y la otra Sí, por favor, la persona indecisa recibe un empujoncito. Desactivado: no llega ningún mensaje; solo lo veis en el panel.",
           "partner_a_self_confirmation": "Te envía una notificación breve que indica que tu estado de ánimo está activo y hasta cuándo. Es útil, porque en el panel tu propio estado de ánimo está oculto.",
           "partner_b_self_confirmation": "Te envía una notificación breve que indica que tu estado de ánimo está activo y hasta cuándo. Es útil, porque en el panel tu propio estado de ánimo está oculto.",
           "dashboard_path": "La página del panel que se abre al tocar una notificación, p. ej. /dashboard-us/animo. Abre en el navegador la página con la tarjeta y copia la parte de la dirección que va después del nombre del servidor. Vacío: Home Assistant se abre como siempre.",
-          "message_nudge": "Va a la persona que dijo Quizás.",
           "message_accept_pending": "Te llega a ti cuando has aceptado y la otra persona todavía no ha respondido.",
           "message_match": "Os llega a los dos cuando vuestros estados coinciden.",
           "message_match_accepted": "Os llega a los dos cuando ambos han aceptado.",
@@ -193,14 +178,12 @@
         "data": {
           "statistics_retention_days": "Conservar durante (días)",
           "statistics_summary": "Resumen",
-          "summary_time": "Hora del resumen",
-          "record_nudge": "Contar también los empujoncitos"
+          "summary_time": "Hora del resumen"
         },
         "data_description": {
           "statistics_retention_days": "Las coincidencias más antiguas se borran solas. Ejemplo: 365 = un año.",
           "statistics_summary": "Un mensaje corto para los dos con el número de coincidencias. Ejemplo: “Esta semana: 3 coincidencias”.",
-          "summary_time": "Semanal: los lunes a esta hora. Mensual: el día 1 a esta hora. Ejemplo: 10:00.",
-          "record_nudge": "Desactivado: solo se cuentan las coincidencias reales. Activado: los empujoncitos también se cuentan, por separado."
+          "summary_time": "Semanal: los lunes a esta hora. Mensual: el día 1 a esta hora. Ejemplo: 10:00."
         },
         "submit": "Guardar"
       },
@@ -220,14 +203,14 @@
         },
         "data_description": {
           "debounce_seconds": "Tiempo para cambiar de opinión: si vuelves a cambiar tu estado de ánimo dentro de este tiempo, no se envía ninguna notificación. Ejemplo: 60 = un minuto.",
-          "match_hold_minutes": "Tras una coincidencia (o una aceptación), ambos estados siguen activos al menos este tiempo. Ejemplo: 120 = dos horas.",
+          "match_hold_minutes": "Tras una coincidencia (o una aceptación), ambos estados siguen activos al menos este tiempo. Ejemplo: 30 = media hora.",
           "clear_after_match_minutes": "Ambos estados terminan solos este tiempo después de la coincidencia. Ejemplo: 180 = tres horas.",
           "expiry_reminder_minutes": "Recibes un mensaje este tiempo antes de que termine tu estado, para poder prolongarlo. Los estados más cortos no reciben ninguno. Ejemplo: 30, estado hasta las 22:00, mensaje a las 21:30.",
           "daily_reset_time": "Cada día a esta hora terminan ambos estados sin mensaje. Ejemplo: 04:00, así cada día empieza de cero.",
           "reciprocal_sharing": "Ejemplo: solo Alex muestra su estado. Entonces el de Sam queda oculto, y también el de Alex, hasta que ambos muestren el suyo.",
-          "partner_a_default_duration_minutes": "Cuánto tiempo sigue activo un nuevo estado de ánimo antes de terminar por sí solo. Ejemplo: 240 = 4 horas.",
-          "partner_b_default_duration_minutes": "Cuánto tiempo sigue activo un nuevo estado de ánimo antes de terminar por sí solo. Ejemplo: 240 = 4 horas.",
-          "duration_presets": "Por ejemplo 15, 30, 60, 120, 240. Cada uno entre 15 y 1440."
+          "partner_a_default_duration_minutes": "Cuánto tiempo sigue activo un nuevo estado de ánimo antes de terminar por sí solo. Ejemplo: 30 = media hora.",
+          "partner_b_default_duration_minutes": "Cuánto tiempo sigue activo un nuevo estado de ánimo antes de terminar por sí solo. Ejemplo: 30 = media hora.",
+          "duration_presets": "Por ejemplo 15, 30, 60, 120. Cada uno entre 15 y 1440."
         },
         "submit": "Guardar"
       },
@@ -317,7 +300,6 @@
         "name": "Resultado",
         "state": {
           "none": "Sin coincidencia",
-          "nudge": "Empujoncito",
           "match": "Coincidencia"
         }
       },
@@ -482,15 +464,15 @@
     "card_title": "Mi estado de ánimo",
     "card_no_mood": "Ningún estado de ánimo elegido",
     "card_tap_to_choose": "Toca para elegir",
-    "card_left": "quedan {time}",
     "card_until": "hasta: {time}",
-    "card_result_none": "Sin coincidencia",
-    "card_result_nudge": "Empujoncito 😏",
-    "card_result_match": "Coincidencia 🔥",
-    "card_result_waiting": "Aceptado ✓ – esperando a tu pareja",
-    "card_result_accepted": "Coincidencia aceptada 🎉",
+    "card_result_none": "Aún sin coincidencia",
+    "card_result_match": "Coincidencia",
+    "card_result_waiting": "Coincidencia aceptada",
+    "card_result_accepted": "Coincidencia confirmada",
     "card_since": "desde: {time}",
-    "card_im_in": "Me apunto",
+    "card_accepted_both": "aceptado por ambas partes",
+    "card_accepted_you": "aceptado por ti",
+    "card_accepted_partner": "aceptado por {name}",
     "card_accept": "Aceptar",
     "card_decline": "Rechazar",
     "card_show_mood": "Mostrar mi estado de ánimo",
@@ -511,9 +493,20 @@
     "card_error": "No ha funcionado. Inténtalo de nuevo.",
     "card_help_mood": "Estado de ánimo: aquí solo lo ves tú. Tócalo para cambiarlo. No se envía nada hasta que tocas «Listo».",
     "card_help_duration": "Cuánto tiempo: después, tu estado de ánimo termina solo. Ejemplo: 15 minutos, elegido a las 21:00, termina a las 21:15. El anillo muestra cuánto tiempo queda.",
-    "card_help_result": "Resultado: «Coincidencia» significa que vuestros estados de ánimo encajan. «Sin coincidencia» significa que no encajan o que falta elegir uno. No se dice cuál de las dos cosas. El resultado llega más o menos un minuto después del último cambio, así que aún puedes cambiar de idea.",
-    "card_help_nudge": "Empujoncito: una persona quiere y la otra ha dicho Quizás, o las dos habéis dicho Quizás. Quien ha dicho Quizás recibe un empujoncito con el botón «Me apunto». Convierte el Quizás en un Sí y hay coincidencia. Si las dos personas habéis dicho Quizás, las dos tenéis que pulsarlo. Si no haces nada, la otra persona no recibe ningún mensaje.",
-    "card_help_show_mood": "Si está desactivado, nadie más lo ve. Si está activado, puede verlo cualquiera que use este Home Assistant, incluso sin coincidencia.",
-    "card_help_count_matches": "Cuenta cuántas veces habéis coincidido, nunca vuestros estados de ánimo. Solo funciona si lo activáis los dos."
+    "card_help_result": "Resultado: «Coincidencia» significa que vuestros estados de ánimo encajan. «Aún sin coincidencia» significa que no encajan o que falta elegir uno. No se dice cuál de las dos cosas. El resultado llega más o menos un minuto después del último cambio, así que aún puedes cambiar de idea.",
+    "card_help_circle": "El círculo muestra quién ha aceptado una coincidencia. Gris: todavía nadie, o no hay coincidencia.",
+    "card_help_circle_half": "Medio: una persona ha aceptado. Debajo pone quién.",
+    "card_help_circle_full": "Completo: habéis aceptado los dos. Está decidido.",
+    "card_help_show_mood": "Si está desactivado, nadie más lo ve. Si está activado, puede verlo cualquiera que use este Home Assistant, incluso sin coincidencia. Si lo activáis los dos, veis el estado de la otra persona con la figura de arriba a la derecha.",
+    "card_help_count_matches": "Cuenta cuántas veces habéis coincidido, nunca vuestros estados de ánimo. Solo funciona si lo activáis los dos.",
+    "options_help_setup": "Aquí indicas quiénes sois los dos. Cada persona necesita su propio usuario de Home Assistant y su propio móvil.\n\nEjemplo: Alex, usuario «Alex», móvil «Móvil azul (Alex)». El nombre y el móvil se pueden cambiar después, el usuario no.",
+    "options_help_init": "Aquí se ajusta todo. No hace falta cambiar nada, Frisky funciona tal cual.\n\nEstados de ánimo: cambiar nombres o crear otros. Horas de silencio: cuándo no debe molestar nada. Notificaciones: cambiar los textos. Estadísticas: cuánto tiempo se guardan. Avanzado: tiempos y visibilidad. Nombres y móviles: por ejemplo, al estrenar móvil.",
+    "options_help_moods": "Toca un estado para cambiarlo o borrarlo, o + para crear uno propio.\n\nEjemplo: + → «Noche de cine» 🎬. Necesitáis al menos dos.",
+    "options_help_mood_edit": "Aquí decides con qué coincide este estado. Ejemplo: «Noche de cine» solo va con «Sí, por favor». Si la otra persona elige «Sorpréndeme», no hay coincidencia. El otro estado se ajusta solo.\n\nSi elegís los dos el mismo, siempre coincide. Un estado que siempre significa no nunca da una coincidencia. «Mimos» solo coincide con «Mimos», por eso no tiene lista.",
+    "options_help_quiet_hours": "Durante las horas de silencio no llega ningún mensaje al móvil. Espera y llega después, pero solo si sigue siendo válido.\n\nEjemplo: silencio de 22:00 a 07:00. Una coincidencia de las 23:00 ya ha terminado a las 07:00, así que el móvil no suena. Cada persona tiene sus propias horas.",
+    "options_help_notifications": "Aquí cambias los textos de los mensajes. Un campo vacío recupera el texto estándar.\n\nEjemplo: «¡Coincidís! 🔥» pasa a ser «Mira la app». Ten en cuenta que el texto puede verse en la pantalla de bloqueo.",
+    "options_help_statistics": "Frisky cuenta cuántas veces habéis coincidido, nunca vuestros estados. Solo funciona si los dos activáis el recuento en la tarjeta.\n\nEjemplo de resumen: «Esta semana: 2 coincidencias 🔥».",
+    "options_help_advanced": "Estos valores sirven para casi todo el mundo, podéis dejarlos así.\n\nEjemplo: un estado dura 15 minutos. Si queréis más tiempo, poned 60. Tras un cambio, Frisky espera un momento para que un despiste no envíe un mensaje.",
+    "options_help_partners": "Aquí cambias nombres y móviles, por ejemplo al estrenar móvil. Todo lo demás se queda igual.\n\nEl usuario de Home Assistant no se puede cambiar. Para eso hay que configurar Frisky de nuevo."
   }
 }

@@ -16,12 +16,12 @@
 
 ## What it does
 
-Each partner privately sets a mood – for example *Not tonight*, *Maybe*, *Yes please* or *Surprise me*.
+Each partner privately sets a mood – for example *Not tonight*, *Yes please*, *Surprise me* or *Cuddle*.
 When both moods are compatible, both partners receive a discreet push notification. If they are not, nobody finds out.
 
 - **Private by default** – the other partner never sees your mood unless you choose to share it.
 - **Your own moods** – names, emojis and which moods match are fully configurable in the UI.
-- **Match and nudge** – a full match 🔥 with *Accept* / *Decline*, or a gentle nudge 😏 to whoever is undecided, with an *I'm in* button.
+- **A match or nothing** – when it fits, both get a push 🔥 with *Accept* / *Decline*. Both accept → "Match confirmed".
 - **Time-aware** – moods expire, can be extended, and notifications respect quiet hours.
 - **Local only** – no cloud, no external service; notifications use the Home Assistant Companion App.
 - **Optional statistics** – if you both agree: when and how often you matched, with retention and one-tap deletion.
@@ -29,9 +29,9 @@ When both moods are compatible, both partners receive a discreet push notificati
 
 ## How it works
 
-| You both want to | One of you wants to, the other says *Maybe* | One of you says *Not tonight* |
-|:---:|:---:|:---:|
-| 🔥 **Match** – both get a push with *Accept* / *Decline*; both accept → "Match accepted 🎉" | 😏 **Nudge** – whoever said *Maybe* gets a push with *I'm in* | Nothing happens – and nobody finds out why |
+| You both want to | One of you does not, or has not said anything |
+|:---:|:---:|
+| 🔥 **Match** – both get a push with *Accept* / *Decline*; both accept → "Match confirmed" | Nothing happens – and nobody finds out why |
 
 More in [How Frisky works – in plain words](docs/concept.md).
 
@@ -63,7 +63,8 @@ Home Assistant **2026.11 and newer** has HACS built in as **Marketplace**; older
 2. Optional: *Settings → Devices & services → Frisky → ⚙️ → Notifications → Page to open*, e.g.
    `/dashboard-us/mood`. Tapping a notification then opens the page with your card.
 
-One card is enough for both of you: each partner sees only their own mood. For children, guests and everybody else the
+One card is enough for both of you: each partner sees only their own mood. If **both** of you switch on *Show my mood*, a small person
+at the top right opens the other one's mood. For children, guests and everybody else the
 card is invisible. The ⓘ next to the title explains every part.
 
 The entities described below are only needed for automations or if you want to build your own dashboard.
@@ -138,7 +139,7 @@ recorder:
       - frisky_outcome_changed
       - frisky_match_accepted
       - call_service                    # holds the mood you pick on the dashboard
-      - mobile_app_notification_action  # holds who tapped Accept / Decline / I'm in
+      - mobile_app_notification_action  # holds who tapped Accept / Decline
 
 logbook:
   exclude:

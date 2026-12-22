@@ -36,7 +36,7 @@
       "single_instance_allowed": "Frisky è già configurato. Supporta una coppia per Home Assistant."
     },
     "create_entry": {
-      "default": "Lascia il nome del dispositivo proposto qui sotto e non scegliere alcuna area: con un'area, il dispositivo compare nelle viste per area e negli assistenti vocali."
+      "default": "Lascia il nome del dispositivo proposto qui sotto e non scegliere alcuna area: con un'area, il dispositivo compare nelle viste per area e negli assistenti vocali.\n\nPoi ricarica questa pagina una volta, così la scheda compare nel selettore delle schede.\n\n&nbsp;"
     }
   },
   "options": {
@@ -69,26 +69,15 @@
           "name": "Nome",
           "emoji": "Emoji",
           "blocks_all": "Significa sempre no",
+          "matches_with": "Match con",
           "delete": "Elimina questo umore"
         },
         "data_description": {
-          "name": "Appare nell'elenco degli umori nella dashboard. Esempio: Coccole.",
-          "emoji": "Facoltativo, appare prima del nome. Esempio: 🤗",
-          "blocks_all": "Con questo umore non c'è mai match né spintarella, qualunque cosa scelga l'altra persona. Esempio: Stasera no.",
+          "name": "Appare nell'elenco degli umori nella dashboard. Esempio: Serata film.",
+          "emoji": "Facoltativo, appare prima del nome. Esempio: 🎬",
+          "blocks_all": "Attivo: con questo umore non c'è mai un match, qualunque cosa scelga l'altra persona. L'elenco qui sotto allora non conta.",
+          "matches_with": "C'è un match quando l'altra persona sceglie uno di questi umori o lo stesso. All'inizio è selezionato tutto. Esempio: solo Sì, grazie.",
           "delete": "Rimuove l'umore dall'elenco. Se è attivo in questo momento, finisce senza messaggio."
-        },
-        "submit": "Salva"
-      },
-      "mood_rules": {
-        "title": "Cosa va bene con {mood}?",
-        "description": "I risultati tra i quattro umori predefiniti sono fissi. Qui scegli solo per i tuoi umori personalizzati.",
-        "data": {
-          "matches_with": "Match con",
-          "nudge_with": "Spintarella con"
-        },
-        "data_description": {
-          "matches_with": "Riceverete entrambi una notifica di match. Esempio: Coccole va con Sì, grazie. Se un umore è in entrambe le liste, conta il match.",
-          "nudge_with": "La persona indecisa riceve una spintarella con il pulsante «Ci sto». Esempio: Coccole e Forse."
         },
         "submit": "Salva"
       },
@@ -154,14 +143,12 @@
         "title": "Notifiche",
         "description": "Mantieni testi discreti: possono apparire sulla schermata di blocco.",
         "data": {
-          "nudge_notifications": "Invia notifiche di spintarella",
           "partner_a_self_confirmation": "{partner_a}: confermami il mio stato d'animo",
           "partner_b_self_confirmation": "{partner_b}: confermami il mio stato d'animo",
           "dashboard_path": "Pagina da aprire",
-          "message_nudge": "Spintarella (alla persona indecisa)",
           "message_accept_pending": "Accettato, in attesa dell'altra persona",
           "message_match": "Match",
-          "message_match_accepted": "Match accettato",
+          "message_match_accepted": "Match confermato",
           "message_match_declined": "Match rifiutato",
           "message_match_ended": "Match finito",
           "message_expiry_reminder": "Scade a breve",
@@ -170,11 +157,9 @@
           "message_summary_monthly": "Riepilogo mensile ({count} = match)"
         },
         "data_description": {
-          "nudge_notifications": "Se una persona dice Forse e l'altra Sì, grazie, la persona indecisa riceve una spintarella. Disattivato: nessun messaggio, lo vedete solo nella dashboard.",
           "partner_a_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
           "partner_b_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
           "dashboard_path": "La pagina della plancia che si apre quando tocchi una notifica, ad es. /dashboard-us/umore. Apri nel browser la pagina con la scheda e copia la parte dell'indirizzo dopo il nome del server. Vuoto: Home Assistant si apre come al solito.",
-          "message_nudge": "Va a chi ha detto Forse.",
           "message_accept_pending": "Arriva a te dopo che hai accettato, finché l'altra persona non ha ancora risposto.",
           "message_match": "Arriva a entrambi quando i vostri umori coincidono.",
           "message_match_accepted": "Arriva a entrambi quando avete accettato entrambi.",
@@ -193,14 +178,12 @@
         "data": {
           "statistics_retention_days": "Conserva per (giorni)",
           "statistics_summary": "Riepilogo",
-          "summary_time": "Ora del riepilogo",
-          "record_nudge": "Conta anche le spintarelle"
+          "summary_time": "Ora del riepilogo"
         },
         "data_description": {
           "statistics_retention_days": "I match più vecchi vengono cancellati da soli. Esempio: 365 = un anno.",
           "statistics_summary": "Un breve messaggio a entrambi con il numero di match. Esempio: «Questa settimana: 3 match».",
-          "summary_time": "Settimanale: il lunedì a quest'ora. Mensile: il giorno 1 a quest'ora. Esempio: 10:00.",
-          "record_nudge": "Disattivato: si contano solo i match veri. Attivato: le spintarelle vengono contate anche, separatamente."
+          "summary_time": "Settimanale: il lunedì a quest'ora. Mensile: il giorno 1 a quest'ora. Esempio: 10:00."
         },
         "submit": "Salva"
       },
@@ -220,14 +203,14 @@
         },
         "data_description": {
           "debounce_seconds": "Tempo per ripensarci: se cambi di nuovo stato d'animo entro questo tempo, non viene inviata alcuna notifica. Esempio: 60 = un minuto.",
-          "match_hold_minutes": "Dopo un match (o un'accettazione), entrambi gli umori restano attivi almeno per questo tempo. Esempio: 120 = due ore.",
+          "match_hold_minutes": "Dopo un match (o un'accettazione), entrambi gli umori restano attivi almeno per questo tempo. Esempio: 30 = mezz'ora.",
           "clear_after_match_minutes": "Entrambi gli umori finiscono da soli dopo questo tempo dal match. Esempio: 180 = tre ore.",
           "expiry_reminder_minutes": "Ricevi un messaggio questo tempo prima che il tuo umore finisca, così puoi prolungarlo. Gli umori più brevi non ne ricevono. Esempio: 30, umore fino alle 22:00, messaggio alle 21:30.",
           "daily_reset_time": "Ogni giorno a quest'ora entrambi gli umori finiscono senza messaggio. Esempio: 04:00, così ogni giorno ricomincia da zero.",
           "reciprocal_sharing": "Esempio: solo Alex mostra il proprio umore. Allora quello di Sam resta nascosto, e anche quello di Alex, finché entrambi non mostrano il proprio.",
-          "partner_a_default_duration_minutes": "Quanto a lungo un nuovo stato d'animo resta attivo prima di terminare da solo. Esempio: 240 = 4 ore.",
-          "partner_b_default_duration_minutes": "Quanto a lungo un nuovo stato d'animo resta attivo prima di terminare da solo. Esempio: 240 = 4 ore.",
-          "duration_presets": "Ad esempio 15, 30, 60, 120, 240. Ognuno tra 15 e 1440."
+          "partner_a_default_duration_minutes": "Quanto a lungo un nuovo stato d'animo resta attivo prima di terminare da solo. Esempio: 30 = mezz'ora.",
+          "partner_b_default_duration_minutes": "Quanto a lungo un nuovo stato d'animo resta attivo prima di terminare da solo. Esempio: 30 = mezz'ora.",
+          "duration_presets": "Ad esempio 15, 30, 60, 120. Ognuno tra 15 e 1440."
         },
         "submit": "Salva"
       },
@@ -317,7 +300,6 @@
         "name": "Risultato",
         "state": {
           "none": "Nessun match",
-          "nudge": "Spintarella",
           "match": "Match"
         }
       },
@@ -482,15 +464,15 @@
     "card_title": "Il mio umore",
     "card_no_mood": "Nessun umore scelto",
     "card_tap_to_choose": "Tocca per scegliere",
-    "card_left": "ancora {time}",
     "card_until": "fino a: {time}",
-    "card_result_none": "Nessun match",
-    "card_result_nudge": "Spintarella 😏",
-    "card_result_match": "Match 🔥",
-    "card_result_waiting": "Accettato ✓ – in attesa della tua dolce metà",
-    "card_result_accepted": "Match accettato 🎉",
+    "card_result_none": "Ancora nessun match",
+    "card_result_match": "Match",
+    "card_result_waiting": "Match accettato",
+    "card_result_accepted": "Match confermato",
     "card_since": "da: {time}",
-    "card_im_in": "Ci sto",
+    "card_accepted_both": "accettato da entrambi",
+    "card_accepted_you": "accettato da te",
+    "card_accepted_partner": "accettato da {name}",
     "card_accept": "Accetta",
     "card_decline": "Rifiuta",
     "card_show_mood": "Mostra il mio umore",
@@ -511,9 +493,20 @@
     "card_error": "Non ha funzionato. Riprova.",
     "card_help_mood": "Umore: qui lo vedi solo tu. Toccalo per cambiarlo. Non viene inviato nulla finché non tocchi «Fatto».",
     "card_help_duration": "Per quanto tempo: poi il tuo umore finisce da solo. Esempio: 15 minuti, scelto alle 21:00, finisce alle 21:15. L'anello mostra quanto tempo resta.",
-    "card_help_result": "Risultato: «Match» significa che i vostri umori vanno d'accordo. «Nessun match» significa di no, oppure che uno dei due non ha scelto nulla. Non viene detto quale dei due casi. Il risultato arriva circa un minuto dopo l'ultima modifica, quindi puoi ancora cambiare idea.",
-    "card_help_nudge": "Spintarella: una persona vuole e l'altra ha detto Forse, oppure avete detto Forse entrambi. Chi ha detto Forse riceve una spintarella con il pulsante «Ci sto». Trasforma il Forse in un Sì ed è un match. Se avete detto Forse entrambi, dovete toccarlo entrambi. Se non fai nulla, l'altra persona non riceve alcun messaggio.",
-    "card_help_show_mood": "Se è disattivato, nessun altro lo vede. Se è attivato, può vederlo chiunque usi questo Home Assistant, anche senza match.",
-    "card_help_count_matches": "Conta quante volte avete avuto un match, mai i vostri umori. Funziona solo se lo attivate entrambi."
+    "card_help_result": "Risultato: «Match» significa che i vostri umori vanno d'accordo. «Ancora nessun match» significa di no, oppure che uno dei due non ha scelto nulla. Non viene detto quale dei due casi. Il risultato arriva circa un minuto dopo l'ultima modifica, quindi puoi ancora cambiare idea.",
+    "card_help_circle": "Il cerchio mostra chi ha accettato un match. Grigio: ancora nessuno, oppure non c'è un match.",
+    "card_help_circle_half": "A metà: una persona ha accettato. Sotto c'è scritto chi.",
+    "card_help_circle_full": "Pieno: avete accettato entrambi. È deciso.",
+    "card_help_show_mood": "Se è disattivato, nessun altro lo vede. Se è attivato, può vederlo chiunque usi questo Home Assistant, anche senza match. Se lo attivate entrambi, la figura in alto a destra vi mostra l'umore dell'altra persona.",
+    "card_help_count_matches": "Conta quante volte avete avuto un match, mai i vostri umori. Funziona solo se lo attivate entrambi.",
+    "options_help_setup": "Qui indichi chi siete voi due. Ogni persona ha bisogno del proprio utente Home Assistant e del proprio telefono.\n\nEsempio: Alex, utente «Alex», telefono «Telefono blu (Alex)». Nome e telefono si possono cambiare dopo, l'utente no.",
+    "options_help_init": "Qui si imposta tutto. Non serve cambiare nulla, Frisky funziona già così.\n\nUmori: rinominarli o crearne altri. Ore di silenzio: quando nulla deve disturbare. Notifiche: cambiare i testi. Statistiche: per quanto tempo restano. Avanzate: tempi e visibilità. Nomi e telefoni: per esempio con un telefono nuovo.",
+    "options_help_moods": "Tocca un umore per modificarlo o eliminarlo, oppure + per crearne uno.\n\nEsempio: + → «Serata film» 🎬. Ne servono almeno due.",
+    "options_help_mood_edit": "Qui decidi con che cosa va d'accordo questo umore. Esempio: «Serata film» va solo con «Sì, grazie». Se l'altra persona sceglie «Sorprendimi», non c'è match. L'altro umore si adegua da solo.\n\nSe scegliete lo stesso umore, è sempre un match. Un umore che significa sempre no non dà mai un match. «Coccole» va solo con «Coccole», perciò non ha un elenco.",
+    "options_help_quiet_hours": "Durante le ore di silenzio non arriva nessun messaggio sul telefono. Aspetta e arriva dopo, ma solo se è ancora valido.\n\nEsempio: silenzio dalle 22:00 alle 07:00. Un match delle 23:00 alle 07:00 è già finito, quindi il telefono tace. Ogni persona ha le proprie ore.",
+    "options_help_notifications": "Qui cambi i testi dei messaggi. Un campo vuoto torna al testo standard.\n\nEsempio: «È un match 🔥» diventa «Guarda nell'app». Ricorda che il testo può apparire sulla schermata di blocco.",
+    "options_help_statistics": "Frisky conta quante volte avete avuto un match, mai i vostri umori. Funziona solo se attivate entrambi il conteggio nella scheda.\n\nEsempio di riepilogo: «Questa settimana: 2 match 🔥».",
+    "options_help_advanced": "Questi valori vanno bene per quasi tutti, potete lasciarli così.\n\nEsempio: un umore dura 15 minuti. Se volete più tempo, inserite 60. Dopo una modifica Frisky aspetta un momento, così una svista non invia messaggi.",
+    "options_help_partners": "Qui cambi nomi e telefoni, per esempio con un telefono nuovo. Tutto il resto rimane com'è.\n\nL'utente Home Assistant non si può cambiare. Per quello bisogna configurare Frisky da capo."
   }
 }

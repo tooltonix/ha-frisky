@@ -25,6 +25,7 @@ from custom_components.frisky.core.models import (
     Response,
 )
 from custom_components.frisky.core.rules import RuleSet
+from custom_components.frisky.core.visibility import own_view
 
 from .conftest import A, B
 
@@ -68,9 +69,6 @@ class Harness:
 
     def respond(self, partner: str, response: Response, now: datetime) -> list[Effect]:
         return self._take(self.engine.respond(self.state, partner, response, now))
-
-    def im_in(self, partner: str, now: datetime) -> list[Effect]:
-        return self._take(self.engine.im_in(self.state, partner, now))
 
     def extend(self, partner: str, now: datetime) -> list[Effect]:
         return self._take(self.engine.extend(self.state, partner, now))
@@ -146,33 +144,12 @@ def test_sc_04_blocking_overrides(h: Harness) -> None:
     assert h.state.outcome is Outcome.NONE
 
 
-def test_sc_05_nudge_then_upgrade(h: Harness) -> None:
-    h.set(A, "maybe", t(19))
-    h.set(B, "yes_please", t(19))
-    assert notes(h.run_until(t(19, 2))) == [(A, T.NUDGE)]  # NOTIF-17: only the undecided
-    nudge = next(e for e in h.effects if isinstance(e, Notify) and e.type is T.NUDGE)
-    assert nudge.actions == (Action.IM_IN,)
-    h.set(A, "yes_please", t(19, 10))
-    assert sorted(notes(h.run_until(t(19, 12)))) == [(A, T.MATCH), (B, T.MATCH)]
-
-
 def test_sc_06_match_ends_by_active_change(h: Harness) -> None:
     h.set(A, "yes_please", t(19))
     h.set(B, "yes_please", t(19))
     h.run_until(t(19, 2))
     h.set(B, "not_tonight", t(19, 30))
     assert sorted(notes(h.run_until(t(19, 32)))) == [(A, T.MATCH_ENDED), (B, T.MATCH_ENDED)]
-
-
-def test_sc_07_nudge_ends_silently(h: Harness) -> None:
-    h.set(A, "maybe", t(19))
-    h.set(B, "yes_please", t(19))
-    h.run_until(t(19, 2))
-    h.clear(A, t(19, 10))
-    effects = h.run_until(t(19, 12))
-    assert notes(effects) == []
-    assert removed(effects) == [A]
-    assert h.state.outcome is Outcome.NONE
 
 
 def test_sc_08_rapid_changes_are_debounced(h: Harness) -> None:
@@ -248,24 +225,33 @@ def test_sc_11_held_notification_becomes_invalid(work_quiet: Harness) -> None:
     assert (A, T.MATCH_ENDED) not in notes(effects)  # silent end by expiry (LIFE-19)
 
 
+def test_held_reminder_only_while_the_mood_lasts(work_quiet: Harness) -> None:  # LIFE-15
+    h = work_quiet
+    h.set(B, "yes_please", t(15), duration=timedelta(hours=1))  # reminder 15:30, gone at 16:00
+    assert notes(h.run_until(t(17, 1))) == []
+    h.set(B, "yes_please", t(15, 15, day=22), duration=timedelta(hours=2))  # still there at 17:00
+    assert notes(h.run_until(t(17, 1, day=22))) == [(B, T.EXPIRY_REMINDER)]
+
+
 def test_sc_12_night(rules: RuleSet, partners: dict[str, PartnerSettings]) -> None:
     night = QuietWindow(time(23), time(7))
     partners = {**partners, B: replace(partners[B], quiet_hours=(night,))}
     h = Harness(make_engine(rules, partners))
-    h.set(B, "maybe", t(0, 50, day=22))
+    h.set(B, "yes_please", t(0, 50, day=22))
     h.set(A, "yes_please", t(1, day=22))
-    assert notes(h.run_until(t(1, 2, day=22))) == []  # A is keen: nothing; B held
+    assert notes(h.run_until(t(1, 2, day=22))) == [(A, T.MATCH)]  # held for B
     later = notes(h.run_until(t(7, 1, day=22)))
-    assert (B, T.NUDGE) not in later  # A's mood expired at 05:00
+    assert (B, T.MATCH) not in later  # A's mood expired at 05:00
 
 
 def test_held_notifications_collapse(work_quiet: Harness) -> None:  # LIFE-16
     h = work_quiet
-    h.set(B, "maybe", t(12), duration=timedelta(hours=8))
+    h.set(B, "surprise_me", t(12), duration=timedelta(hours=8))
     h.set(A, "yes_please", t(12), duration=timedelta(hours=8))
-    h.run_until(t(12, 2))  # nudge held for B
+    h.run_until(t(12, 2))  # match held for B
     h.set(B, "yes_please", t(12, 30), duration=timedelta(hours=8))
-    h.run_until(t(12, 32))  # match held for B
+    h.run_until(t(12, 32))  # the new match as well
+    assert [n.type for n in h.state.held[B]].count(T.MATCH) >= 1
     assert notes(h.run_until(t(17))) == [(B, T.MATCH)]
 
 
@@ -348,7 +334,8 @@ def test_response_is_final(matched: Harness) -> None:  # MATCH-10
     assert h.respond(A, Response.DECLINED, t(20, 6)) == []
 
 
-def test_sc_55_match_protection(h: Harness) -> None:
+def test_sc_55_match_protection(rules: RuleSet, partners: dict[str, PartnerSettings]) -> None:
+    h = Harness(make_engine(rules, partners, match_hold=timedelta(hours=2)))
     h.set(A, "yes_please", t(18))
     h.set(B, "yes_please", t(20))
     h.run_until(t(20, 1))
@@ -365,38 +352,12 @@ def test_sc_55_match_protection(h: Harness) -> None:
 def test_sc_56_per_partner_duration(rules: RuleSet, partners: dict[str, PartnerSettings]) -> None:
     partners = {**partners, B: replace(partners[B], default_duration=timedelta(hours=6))}
     h = Harness(make_engine(rules, partners))
-    h.set(A, "maybe", t(19))
-    h.set(B, "maybe", t(19))
+    h.set(A, "surprise_me", t(19))
+    h.set(B, "surprise_me", t(19))
     assert h.state.moods[A] is not None
     assert h.state.moods[B] is not None
     assert h.state.moods[A].expires_at == t(23)  # type: ignore[union-attr]
     assert h.state.moods[B].expires_at == t(1, day=22)  # type: ignore[union-attr]
-
-
-def test_sc_58_im_in(h: Harness) -> None:
-    h.set(A, "yes_please", t(18))
-    h.set(B, "maybe", t(20, 30))
-    h.run_until(t(20, 31))
-    effects = h.im_in(B, t(20, 45))
-    assert sorted(notes(effects)) == [(A, T.MATCH), (B, T.MATCH)]  # immediate, no debounce
-    mood = h.state.moods[B]
-    assert mood is not None
-    assert mood.mood_id == "yes_please"
-
-
-def test_im_in_without_nudge_is_ignored(h: Harness) -> None:
-    h.set(B, "maybe", t(20))
-    assert h.im_in(B, t(20, 5)) == []
-
-
-def test_sc_59_nudge_notifications_disabled(
-    rules: RuleSet, partners: dict[str, PartnerSettings]
-) -> None:
-    h = Harness(make_engine(rules, partners, nudge_notifications=False))
-    h.set(A, "yes_please", t(19))
-    h.set(B, "maybe", t(19))
-    assert notes(h.run_until(t(19, 2))) == []
-    assert h.state.outcome is Outcome.NUDGE
 
 
 def test_sc_27_self_confirmation(rules: RuleSet, partners: dict[str, PartnerSettings]) -> None:
@@ -451,7 +412,7 @@ def test_sanitize_drops_deleted_moods(h: Harness, partners: dict[str, PartnerSet
 
 def test_unknown_partner_is_rejected(h: Harness) -> None:
     with pytest.raises(KeyError):
-        h.set("stranger", "maybe", t(19))
+        h.set("stranger", "surprise_me", t(19))
 
 
 def test_unknown_mood_is_rejected(h: Harness) -> None:
@@ -465,7 +426,7 @@ def test_state_roundtrip(matched: Harness) -> None:  # STORE-1
 
 
 def test_change_cause_is_recorded(h: Harness) -> None:
-    h.set(A, "maybe", t(19))
+    h.set(A, "surprise_me", t(19))
     assert h.state.change_cause is ChangeCause.ACTIVE
 
 
@@ -522,30 +483,8 @@ def test_respond_none_is_ignored(matched: Harness) -> None:
     assert matched.respond(A, Response.NONE, t(20, 5)) == []
 
 
-def test_im_in_by_keen_partner_is_ignored(h: Harness) -> None:
-    h.set(A, "yes_please", t(19))
-    h.set(B, "maybe", t(19))
-    h.run_until(t(19, 2))
-    assert h.im_in(A, t(19, 5)) == []
-
-
-def test_im_in_without_matching_target(partners: dict[str, PartnerSettings]) -> None:
-    from custom_components.frisky.core.models import Mood  # noqa: PLC0415
-
-    rules = RuleSet.from_moods(
-        (Mood("low", "Low", 0, nudge_with=frozenset({"high"})), Mood("high", "High", 1))
-    )
-    h = Harness(make_engine(rules, partners))
-    h.set(A, "low", t(19))
-    h.set(B, "high", t(19))
-    effects = h.run_until(t(19, 2))
-    nudge = next(e for e in effects if isinstance(e, Notify))
-    assert nudge.actions == ()
-    assert h.im_in(A, t(19, 5)) == []
-
-
 def test_sanitize_without_changes(h: Harness) -> None:
-    h.set(A, "maybe", t(19))
+    h.set(A, "surprise_me", t(19))
     assert h.engine.sanitize(h.state, t(19, 1)).state == h.state
 
 
@@ -609,82 +548,7 @@ def test_held_notification_waits_if_still_quiet(
     assert notes(h.run_until(t(18))) == [(B, T.MATCH)]
 
 
-def test_nudge_hooks_for_statistics(h: Harness) -> None:  # STAT-7
-    h.set(A, "maybe", t(19))
-    h.set(B, "yes_please", t(19))
-    h.run_until(t(19, 1))
-    assert MatchLogged("nudge_started", t(19, 1)) in h.effects
-    h.set(A, "yes_please", t(19, 10))
-    h.run_until(t(19, 11))
-    assert MatchLogged("nudge_ended", t(19, 11), "match") in h.effects
-    assert MatchLogged("started", t(19, 11)) in h.effects
-
-
-def test_nudge_end_reason(h: Harness) -> None:
-    h.set(A, "maybe", t(19))
-    h.set(B, "yes_please", t(19))
-    h.run_until(t(19, 1))
-    h.clear(B, t(19, 5))
-    h.run_until(t(19, 6))
-    assert MatchLogged("nudge_ended", t(19, 6), "changed") in h.effects
-
-
-# --- Both undecided, nudges and durations -----------------------------------------------------
-
-
-def test_sc_66_both_undecided(h: Harness) -> None:
-    h.set(A, "maybe", t(19))
-    h.set(B, "maybe", t(19))
-    effects = h.run_until(t(19, 1))
-    assert notes(effects) == [(A, T.NUDGE), (B, T.NUDGE)]
-    assert all(e.actions == (Action.IM_IN,) for e in effects if isinstance(e, Notify))
-
-    assert notes(h.im_in(A, t(19, 5))) == []  # B was already nudged (NOTIF-4)
-    assert h.state.moods[A].mood_id == "yes_please"  # type: ignore[union-attr]
-    assert h.state.outcome is Outcome.NUDGE
-    assert h.im_in(A, t(19, 6)) == []  # A is keen now
-
-    assert sorted(notes(h.im_in(B, t(19, 10)))) == [(A, T.MATCH), (B, T.MATCH)]
-
-
-def test_partner_who_becomes_undecided_is_nudged_once(h: Harness) -> None:  # NOTIF-17, NOTIF-4
-    h.set(A, "maybe", t(19))
-    h.set(B, "yes_please", t(19))
-    assert notes(h.run_until(t(19, 1))) == [(A, T.NUDGE)]
-    h.set(B, "maybe", t(19, 10))
-    assert notes(h.run_until(t(19, 11))) == [(B, T.NUDGE)]
-    h.set(B, "yes_please", t(19, 20))
-    h.set(A, "maybe", t(19, 20))
-    assert notes(h.run_until(t(19, 21))) == []
-
-
-def test_held_nudge_is_not_held_twice(work_quiet: Harness) -> None:  # NOTIF-4, LIFE-14
-    h = work_quiet
-    h.set(A, "yes_please", t(12), duration=timedelta(hours=8))
-    h.set(B, "maybe", t(12), duration=timedelta(hours=8))
-    h.run_until(t(12, 1))
-    h.set(A, "surprise_me", t(12, 10), duration=timedelta(hours=8))
-    h.run_until(t(12, 11))
-    assert [n.type for n in h.state.held[B]] == [T.NUDGE]
-
-
-def test_no_nudge_after_a_match_in_the_same_episode(matched: Harness) -> None:
-    matched.set(A, "maybe", t(20, 10))
-    assert sorted(notes(matched.run_until(t(20, 11)))) == [(A, T.MATCH_ENDED), (B, T.MATCH_ENDED)]
-    matched.set(B, "surprise_me", t(20, 20))
-    assert notes(matched.run_until(t(20, 21))) == []
-
-
-def test_im_in_never_shortens_the_mood(
-    rules: RuleSet, partners: dict[str, PartnerSettings]
-) -> None:  # NOTIF-18
-    short = {p: replace(s, default_duration=timedelta(minutes=30)) for p, s in partners.items()}
-    h = Harness(make_engine(rules, short))
-    h.set(A, "maybe", t(19), duration=timedelta(hours=4))
-    h.set(B, "maybe", t(19), duration=timedelta(hours=4))
-    h.run_until(t(19, 1))
-    h.im_in(A, t(19, 5))
-    assert h.state.moods[A].expires_at == t(23)  # type: ignore[union-attr]
+# --- Durations --------------------------------------------------------------------------------
 
 
 def test_extend_with_short_default_adds_time(
@@ -720,3 +584,118 @@ def test_change_duration_never_shortens_a_match(matched: Harness) -> None:  # LI
     change = matched.engine.change_duration
     matched._take(change(matched.state, A, t(20, 10), duration=timedelta(minutes=30)))
     assert matched.state.moods[A].expires_at == before  # type: ignore[union-attr]
+
+
+# --- New mood during a match (MATCH-18) --------------------------------------------------------
+
+
+@pytest.mark.parametrize("accepted", [False, True])
+def test_another_fitting_mood_starts_a_new_match(matched: Harness, accepted: bool) -> None:
+    h = matched
+    if accepted:
+        h.respond(A, Response.ACCEPTED, t(20, 5))
+        h.respond(B, Response.ACCEPTED, t(20, 6))
+    assert notes(h.set(A, "surprise_me", t(20, 10))) == []
+    assert own_view(h.state, A)["outcome"] == "none"
+    effects = h.run_until(t(20, 11))
+    assert sorted(notes(effects)) == [(A, T.MATCH), (B, T.MATCH)]
+    assert [e.kind for e in effects if isinstance(e, MatchLogged)] == ["ended", "started"]
+    assert h.state.response_result is Response.NONE
+    assert h.state.outcome_since == t(20, 11)
+    for partner in (A, B):
+        view = own_view(h.state, partner)
+        assert (view["outcome"], view["can_respond"], view["response"]) == ("match", True, "none")
+
+
+def test_new_mood_is_not_visible_to_the_other_before_the_evaluation(matched: Harness) -> None:
+    h = matched
+    before = own_view(h.state, B)
+    for mood in ("surprise_me", "not_tonight"):
+        h.set(A, mood, t(20, 10))
+        assert own_view(h.state, B) == before
+
+
+def test_quick_correction_keeps_the_match(matched: Harness) -> None:
+    h = matched
+    h.respond(A, Response.ACCEPTED, t(20, 5))
+    h.set(A, "not_tonight", t(20, 10))
+    h.set(A, "yes_please", t(20, 10, 20))
+    assert own_view(h.state, A)["response"] == "accepted"
+    assert notes(h.run_until(t(20, 12))) == []
+    assert h.state.episode[A].response is Response.ACCEPTED
+
+
+def test_clearing_and_choosing_the_same_mood_starts_a_new_match(matched: Harness) -> None:
+    h = matched
+    h.clear(A, t(20, 10))
+    h.set(A, "yes_please", t(20, 10, 20))
+    assert own_view(h.state, A)["outcome"] == "none"
+    assert sorted(notes(h.run_until(t(20, 12)))) == [(A, T.MATCH), (B, T.MATCH)]
+
+
+def test_old_match_cannot_be_answered_after_choosing_again(matched: Harness) -> None:
+    h = matched
+    h.respond(A, Response.ACCEPTED, t(20, 5))
+    h.set(A, "surprise_me", t(20, 10))
+    assert h.respond(A, Response.DECLINED, t(20, 10, 10)) == []
+    # The old acceptance no longer counts, and B learns nothing about it.
+    assert notes(h.respond(B, Response.ACCEPTED, t(20, 10, 20))) == [(B, T.ACCEPT_PENDING)]
+    assert h.state.response_result is Response.NONE
+
+
+def test_new_match_drops_messages_held_for_the_old_one(work_quiet: Harness) -> None:
+    h = work_quiet
+    h.set(A, "yes_please", t(9), duration=timedelta(hours=10))
+    h.set(B, "yes_please", t(9), duration=timedelta(hours=10))
+    h.run_until(t(9, 1))
+    h.set(A, "surprise_me", t(9, 10), duration=timedelta(hours=10))
+    h.run_until(t(9, 11))
+    assert [n.type for n in h.state.held[B]] == [T.MATCH]
+
+
+def test_state_without_match_moods_keeps_its_match(matched: Harness) -> None:
+    old = matched.state.to_dict()
+    del old["match_moods"]  # stored by v0.1.0
+    assert own_view(CoupleState.from_dict(old), A)["outcome"] == "match"
+
+
+def test_own_view_shows_who_accepted(matched: Harness) -> None:  # CARD-4, MATCH-16
+    h = matched
+    assert own_view(h.state, B)["partner_accepted"] is False
+    h.respond(A, Response.ACCEPTED, t(20, 5))
+    first, second = own_view(h.state, A), own_view(h.state, B)
+    assert (first["response"], first["partner_accepted"]) == ("accepted", False)
+    assert (second["response"], second["partner_accepted"]) == ("none", True)
+    assert second["can_respond"] is True
+    assert first["outcome_since"] == second["outcome_since"] == t(20, 5).isoformat()
+    h.respond(B, Response.ACCEPTED, t(20, 12))
+    for partner in (A, B):
+        view = own_view(h.state, partner)
+        assert (view["match_accepted"], view["outcome_since"]) == (True, t(20, 12).isoformat())
+    assert CoupleState.from_dict(h.state.to_dict()) == h.state
+
+
+def test_accepting_and_choosing_again_stays_hidden_until_the_evaluation(matched: Harness) -> None:
+    h = matched  # PRIV-11
+    h.respond(A, Response.ACCEPTED, t(20, 5))
+    before = own_view(h.state, B)
+    h.set(A, "not_tonight", t(20, 10))
+    assert own_view(h.state, B) == before
+
+
+def test_state_of_v0_1_0_with_a_nudge_is_read(h: Harness) -> None:  # STORE-6
+    h.set(A, "yes_please", t(19))
+    old = h.state.to_dict()
+    old["outcome"] = "nudge"
+    old["nudged"] = {B: True}
+    old["episode"][B]["notified_nudge"] = True
+    old["held"][B] = [
+        {"type": "nudge", "release_at": t(20).isoformat(), "actions": ["im_in"], "data": {}}
+    ]
+    old["moods"][B] = {**old["moods"][A], "mood_id": "maybe"}
+    state = CoupleState.from_dict(old)
+    assert state.outcome is Outcome.NONE
+    assert state.held[B] == ()
+    result = h.engine.sanitize(state, t(19, 5))
+    assert result.state.moods[B] is None
+    assert [e for e in result.effects if isinstance(e, Notify)] == []

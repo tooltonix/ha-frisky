@@ -36,7 +36,7 @@
       "single_instance_allowed": "Frisky jest już skonfigurowany. Obsługuje jedną parę na Home Assistant."
     },
     "create_entry": {
-      "default": "Zostaw poniżej proponowaną nazwę urządzenia i nie wybieraj obszaru: z obszarem urządzenie pojawia się w widokach obszarów i w asystentach głosowych."
+      "default": "Zostaw poniżej proponowaną nazwę urządzenia i nie wybieraj obszaru: z obszarem urządzenie pojawia się w widokach obszarów i w asystentach głosowych.\n\nPotem odśwież tę stronę raz, aby karta pojawiła się w wyborze kart.\n\n&nbsp;"
     }
   },
   "options": {
@@ -69,26 +69,15 @@
           "name": "Nazwa",
           "emoji": "Emoji",
           "blocks_all": "Zawsze oznacza nie",
+          "matches_with": "Dopasowanie z",
           "delete": "Usuń ten nastrój"
         },
         "data_description": {
-          "name": "Pojawi się na liście nastrojów na pulpicie. Przykład: Przytulanie.",
-          "emoji": "Opcjonalnie, pojawia się przed nazwą. Przykład: 🤗",
-          "blocks_all": "Przy tym nastroju nigdy nie ma dopasowania ani zachęty, bez względu na to, co wybierze druga osoba. Przykład: Nie dziś.",
+          "name": "Pojawi się na liście nastrojów na pulpicie. Przykład: Wieczór filmowy.",
+          "emoji": "Opcjonalnie, pojawia się przed nazwą. Przykład: 🎬",
+          "blocks_all": "Włączone: z tym nastrojem nigdy nie ma dopasowania, cokolwiek wybierze druga osoba. Lista poniżej się wtedy nie liczy.",
+          "matches_with": "Dopasowanie jest wtedy, gdy druga osoba wybierze jeden z tych nastrojów albo ten sam. Na początku wybrane są wszystkie. Przykład: tylko Tak, chętnie.",
           "delete": "Usuwa nastrój z listy. Jeśli jest teraz aktywny, kończy się bez wiadomości."
-        },
-        "submit": "Zapisz"
-      },
-      "mood_rules": {
-        "title": "Co pasuje do {mood}?",
-        "description": "Wyniki między czterema wbudowanymi nastrojami są stałe. Tutaj wybierasz tylko dla własnych nastrojów.",
-        "data": {
-          "matches_with": "Dopasowanie z",
-          "nudge_with": "Zachęta z"
-        },
-        "data_description": {
-          "matches_with": "Obie osoby dostają powiadomienie o dopasowaniu. Przykład: Przytulanie pasuje do Tak, chętnie. Jeśli nastrój jest na obu listach, liczy się dopasowanie.",
-          "nudge_with": "Osoba, która się nie zdecydowała, dostaje zachętę z przyciskiem „Wchodzę w to”. Przykład: Przytulanie i Może."
         },
         "submit": "Zapisz"
       },
@@ -154,14 +143,12 @@
         "title": "Powiadomienia",
         "description": "Pisz dyskretnie: teksty mogą pojawić się na ekranie blokady.",
         "data": {
-          "nudge_notifications": "Wysyłaj powiadomienia o zachęcie",
           "partner_a_self_confirmation": "{partner_a}: potwierdź mi mój nastrój",
           "partner_b_self_confirmation": "{partner_b}: potwierdź mi mój nastrój",
           "dashboard_path": "Otwierana strona",
-          "message_nudge": "Zachęta (do osoby niezdecydowanej)",
           "message_accept_pending": "Przyjęte, czekamy na drugą osobę",
           "message_match": "Dopasowanie",
-          "message_match_accepted": "Dopasowanie przyjęte",
+          "message_match_accepted": "Dopasowanie potwierdzone",
           "message_match_declined": "Dopasowanie odrzucone",
           "message_match_ended": "Dopasowanie zakończone",
           "message_expiry_reminder": "Wkrótce wygasa",
@@ -170,11 +157,9 @@
           "message_summary_monthly": "Podsumowanie miesiąca ({count} = dopasowania)"
         },
         "data_description": {
-          "nudge_notifications": "Jeśli jedna osoba wybierze Może, a druga Tak, chętnie, osoba niezdecydowana dostaje zachętę. Wyłączone: brak wiadomości, widać to tylko na pulpicie.",
           "partner_a_self_confirmation": "Wysyła krótkie powiadomienie, że twój nastrój jest ustawiony i do kiedy. Przydatne, bo twój własny nastrój jest na pulpicie ukryty.",
           "partner_b_self_confirmation": "Wysyła krótkie powiadomienie, że twój nastrój jest ustawiony i do kiedy. Przydatne, bo twój własny nastrój jest na pulpicie ukryty.",
           "dashboard_path": "Strona pulpitu, która otwiera się po dotknięciu powiadomienia, np. /dashboard-us/nastroj. Otwórz w przeglądarce stronę z kartą i skopiuj część adresu po nazwie serwera. Puste: Home Assistant otwiera się jak zwykle.",
-          "message_nudge": "Wysyłana do osoby, która wybrała Może.",
           "message_accept_pending": "Wysyłana do Ciebie po akceptacji, dopóki druga osoba jeszcze nie odpowiedziała.",
           "message_match": "Wysyłana do obu osób, gdy nastroje się zgadzają.",
           "message_match_accepted": "Wysyłana do obu osób, gdy obie zaakceptowały.",
@@ -193,14 +178,12 @@
         "data": {
           "statistics_retention_days": "Przechowuj przez (dni)",
           "statistics_summary": "Podsumowanie",
-          "summary_time": "Godzina podsumowania",
-          "record_nudge": "Licz też zachęty"
+          "summary_time": "Godzina podsumowania"
         },
         "data_description": {
           "statistics_retention_days": "Starsze dopasowania usuwają się same. Przykład: 365 = rok.",
           "statistics_summary": "Krótka wiadomość do obu osób z liczbą dopasowań. Przykład: „W tym tygodniu: 3 dopasowania”.",
-          "summary_time": "Co tydzień: w poniedziałki o tej godzinie. Co miesiąc: 1. dnia o tej godzinie. Przykład: 10:00.",
-          "record_nudge": "Wyłączone: liczą się tylko prawdziwe dopasowania. Włączone: zachęty są liczone dodatkowo, osobno."
+          "summary_time": "Co tydzień: w poniedziałki o tej godzinie. Co miesiąc: 1. dnia o tej godzinie. Przykład: 10:00."
         },
         "submit": "Zapisz"
       },
@@ -220,14 +203,14 @@
         },
         "data_description": {
           "debounce_seconds": "Czas na zmianę zdania: jeśli w tym czasie znowu zmienisz nastrój, powiadomienie nie zostanie wysłane. Przykład: 60 = jedna minuta.",
-          "match_hold_minutes": "Po dopasowaniu (lub akceptacji) oba nastroje pozostają aktywne co najmniej tyle czasu. Przykład: 120 = dwie godziny.",
+          "match_hold_minutes": "Po dopasowaniu (lub akceptacji) oba nastroje pozostają aktywne co najmniej tyle czasu. Przykład: 30 = pół godziny.",
           "clear_after_match_minutes": "Oba nastroje kończą się same tyle czasu po dopasowaniu. Przykład: 180 = trzy godziny.",
           "expiry_reminder_minutes": "Wiadomość przychodzi tyle wcześniej, zanim nastrój się skończy, aby można go było przedłużyć. Krótsze nastroje jej nie dostają. Przykład: 30, nastrój do 22:00, wiadomość o 21:30.",
           "daily_reset_time": "Każdego dnia o tej godzinie oba nastroje kończą się bez wiadomości. Przykład: 04:00, dzięki czemu każdy dzień zaczyna się od nowa.",
           "reciprocal_sharing": "Przykład: tylko Alex pokazuje swój nastrój. Wtedy oba nastroje pozostają ukryte, dopóki Sam też nie pokaże swojego.",
-          "partner_a_default_duration_minutes": "Jak długo nowy nastrój pozostaje aktywny, zanim sam się zakończy. Przykład: 240 = 4 godziny.",
-          "partner_b_default_duration_minutes": "Jak długo nowy nastrój pozostaje aktywny, zanim sam się zakończy. Przykład: 240 = 4 godziny.",
-          "duration_presets": "Na przykład 15, 30, 60, 120, 240. Każda wartość od 15 do 1440."
+          "partner_a_default_duration_minutes": "Jak długo nowy nastrój pozostaje aktywny, zanim sam się zakończy. Przykład: 30 = pół godziny.",
+          "partner_b_default_duration_minutes": "Jak długo nowy nastrój pozostaje aktywny, zanim sam się zakończy. Przykład: 30 = pół godziny.",
+          "duration_presets": "Na przykład 15, 30, 60, 120. Każda wartość od 15 do 1440."
         },
         "submit": "Zapisz"
       },
@@ -317,7 +300,6 @@
         "name": "Wynik",
         "state": {
           "none": "Brak dopasowania",
-          "nudge": "Zachęta",
           "match": "Dopasowanie"
         }
       },
@@ -482,15 +464,15 @@
     "card_title": "Mój nastrój",
     "card_no_mood": "Nie wybrano nastroju",
     "card_tap_to_choose": "Dotknij, aby wybrać",
-    "card_left": "jeszcze {time}",
     "card_until": "do {time}",
-    "card_result_none": "Brak dopasowania",
-    "card_result_nudge": "Zachęta 😏",
-    "card_result_match": "Dopasowanie 🔥",
-    "card_result_waiting": "Przyjęte ✓ – czekamy na drugą połówkę",
-    "card_result_accepted": "Dopasowanie przyjęte 🎉",
+    "card_result_none": "Jeszcze brak dopasowania",
+    "card_result_match": "Dopasowanie",
+    "card_result_waiting": "Dopasowanie przyjęte",
+    "card_result_accepted": "Dopasowanie potwierdzone",
     "card_since": "od {time}",
-    "card_im_in": "Wchodzę w to",
+    "card_accepted_both": "przyjęte przez was oboje",
+    "card_accepted_you": "przyjęte przez ciebie",
+    "card_accepted_partner": "przyjęte przez: {name}",
     "card_accept": "Przyjmij",
     "card_decline": "Odrzuć",
     "card_show_mood": "Pokazuj mój nastrój",
@@ -511,9 +493,20 @@
     "card_error": "Nie udało się. Spróbuj ponownie.",
     "card_help_mood": "Nastrój: nikt poza tobą go tu nie widzi. Dotknij, aby go zmienić. Nic nie zostanie wysłane, dopóki nie dotkniesz „Gotowe”.",
     "card_help_duration": "Na jak długo: potem nastrój wygasa sam. Przykład: 15 minut, wybrany o 21:00, kończy się o 21:15. Pierścień pokazuje, ile czasu zostało.",
-    "card_help_result": "Wynik: „Dopasowanie” oznacza, że wasze nastroje do siebie pasują. „Brak dopasowania” oznacza, że nie pasują albo ktoś z was nic nie wybrał. Nie mówimy, co jest powodem. Wynik pojawia się około minuty po ostatniej zmianie, więc możesz jeszcze zmienić zdanie.",
-    "card_help_nudge": "Zachęta: jedna osoba chce, a druga odpowiedziała Może, albo oboje odpowiedzieliście Może. Kto odpowiedział Może, dostaje zachętę z przyciskiem „Wchodzę w to”. Zmienia on Może w Tak i jest dopasowanie. Jeśli oboje odpowiedzieliście Może, oboje musicie go nacisnąć. Jeśli nic nie zrobisz, druga osoba nie dostanie wiadomości.",
-    "card_help_show_mood": "Gdy wyłączone, nikt inny go nie widzi. Gdy włączone, może go zobaczyć każdy, kto korzysta z tego Home Assistant, nawet bez dopasowania.",
-    "card_help_count_matches": "Liczy, ile razy było dopasowanie, nigdy wasze nastroje. Działa tylko wtedy, gdy włączycie to oboje."
+    "card_help_result": "Wynik: „Dopasowanie” oznacza, że wasze nastroje do siebie pasują. „Jeszcze brak dopasowania” oznacza, że nie pasują albo ktoś z was nic nie wybrał. Nie mówimy, co jest powodem. Wynik pojawia się około minuty po ostatniej zmianie, więc możesz jeszcze zmienić zdanie.",
+    "card_help_circle": "Okrąg pokazuje, kto przyjął dopasowanie. Szary: jeszcze nikt albo nie ma dopasowania.",
+    "card_help_circle_half": "Połowa: jedna osoba przyjęła dopasowanie. Poniżej widać, kto.",
+    "card_help_circle_full": "Cały: dopasowanie przyjęte przez was oboje. Ustalone.",
+    "card_help_show_mood": "Gdy wyłączone, nikt inny go nie widzi. Gdy włączone, może go zobaczyć każdy, kto korzysta z tego Home Assistant, nawet bez dopasowania. Jeśli oboje to włączycie, ikona osoby w prawym górnym rogu pokaże wam nastrój drugiej osoby.",
+    "card_help_count_matches": "Liczy, ile razy było dopasowanie, nigdy wasze nastroje. Działa tylko wtedy, gdy włączycie to oboje.",
+    "options_help_setup": "Tutaj podajesz, kim jesteście. Każda osoba potrzebuje własnego użytkownika Home Assistant i własnego telefonu.\n\nPrzykład: Alex, użytkownik „Alex”, telefon „Niebieski telefon (Alex)”. Imię i telefon można później zmienić, użytkownika nie.",
+    "options_help_init": "Tutaj ustawicie wszystko. Nie trzeba nic zmieniać, Frisky działa od razu.\n\nNastroje: zmiana nazw albo własne. Cisza: kiedy nic nie ma przeszkadzać. Powiadomienia: zmiana tekstów. Statystyki: jak długo są przechowywane. Zaawansowane: czasy i widoczność. Imiona i telefony: na przykład po zmianie telefonu.",
+    "options_help_moods": "Dotknij nastroju, aby go zmienić lub usunąć, albo + aby dodać własny.\n\nPrzykład: + → „Wieczór filmowy” 🎬. Potrzebne są co najmniej dwa.",
+    "options_help_mood_edit": "Tutaj wybierasz, z czym pasuje ten nastrój. Przykład: „Wieczór filmowy” pasuje tylko do „Tak, chętnie”. Jeśli druga osoba wybierze „Zaskocz mnie”, dopasowania nie będzie. Drugi nastrój zmieni się sam.\n\nTen sam nastrój u was obojga zawsze pasuje. Nastrój, który zawsze znaczy „nie”, nigdy nie daje dopasowania. „Przytulanie” pasuje zawsze tylko do „Przytulanie”, dlatego nie ma listy.",
+    "options_help_quiet_hours": "W czasie ciszy żadna wiadomość nie trafia na telefon. Czeka i przychodzi później, ale tylko jeśli jest nadal aktualna.\n\nPrzykład: cisza od 22:00 do 07:00. Dopasowanie z 23:00 o 07:00 już minęło, więc telefon milczy. Każda osoba ma własne godziny ciszy.",
+    "options_help_notifications": "Tutaj zmieniasz teksty wiadomości. Puste pole wraca do tekstu standardowego.\n\nPrzykład: „Jest dopasowanie 🔥” zmienia się w „Zajrzyj do aplikacji”. Pamiętaj, że tekst może być widoczny na ekranie blokady.",
+    "options_help_statistics": "Frisky liczy, ile razy było dopasowanie, nigdy wasze nastroje. Działa to tylko, gdy oboje włączycie liczenie na karcie.\n\nPrzykład podsumowania: „W tym tygodniu: 2 dopasowania 🔥”.",
+    "options_help_advanced": "Te wartości pasują większości, możecie je zostawić.\n\nPrzykład: nastrój trwa 15 minut. Jeśli chcecie więcej czasu, wpiszcie 60. Po zmianie Frisky chwilę czeka, żeby pomyłka nie wysłała wiadomości.",
+    "options_help_partners": "Tutaj zmieniasz imiona i telefony, na przykład po zmianie telefonu. Cała reszta zostaje bez zmian.\n\nUżytkownika Home Assistant nie można zmienić. W tym celu trzeba skonfigurować Frisky od nowa."
   }
 }

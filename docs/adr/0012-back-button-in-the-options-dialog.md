@@ -14,6 +14,8 @@ separate menu entry *Save and close* was not understood: each page already had a
 1. Every page stores its changes at once (CFG-8). Nothing is collected, *Save and close* is gone.
 2. A small script, loaded like the card (ADR-0011), replaces the close button with a back button on the pages of this
    integration (CFG-12). Going back opens a new options flow at the page above and ends the old one.
+3. The same script answers the question mark with a text of ours instead of a link to the website (CFG-14), because people
+   looked for an explanation and ended up in the source code.
 
 ## Consequences
 

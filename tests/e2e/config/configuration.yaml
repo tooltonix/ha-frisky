@@ -27,7 +27,7 @@ recorder:
       - frisky_outcome_changed
       - frisky_match_accepted
       - call_service                    # holds the mood you pick on the dashboard
-      - mobile_app_notification_action  # holds who tapped Accept / Decline / I'm in
+      - mobile_app_notification_action  # holds who tapped Accept / Decline
 
 logbook:
   exclude:

@@ -12,7 +12,7 @@ how it ends and how timing interacts with notifications.
   `default_duration` MUST be used. Each partner configures it separately. Default: **15 minutes**. Allowed range: 15 minutes – 24 hours.
 - **LIFE-3** The integration MUST offer duration presets in the UI: a per-partner select
   `select.frisky_<p>_mood_duration`.
-  Default presets: `15 min`, `30 min`, `1 h`, `2 h`, `4 h` (configurable in minutes under *Advanced*), plus the partner's default
+  Default presets: `15 min`, `30 min`, `1 h`, `2 h` (configurable in minutes under *Advanced*), plus the partner's default
   duration, plus `until reset time` when a daily reset is configured.
   - Chosen while a mood is active, the duration MUST apply to that mood at once, counted from now (no debounce, the
     outcome does not change). During a match it MUST NOT shorten the mood (`LIFE-18`).
@@ -59,13 +59,13 @@ how it ends and how timing interacts with notifications.
   weekdays); the options UI offers up to three per partner. Windows MAY span midnight. Disabled by default.
 - **LIFE-14** Notifications to a partner during their quiet hours MUST be held, not dropped.
 - **LIFE-15** At the end of the window, a held notification MUST be delivered only if it is still valid:
-  - nudge/match notifications: the outcome is still at least the held level, no response result exists yet and,
-    for `match`, the recipient has not responded already (otherwise `accept_pending` is the relevant one);
+  - match notifications: the outcome is still `match`, no response result exists yet and the recipient has not
+    responded already (otherwise `accept_pending` is the relevant one);
   - `match_accepted` / `match_declined`: always delivered (they describe a final result of the episode);
   - match-ended notifications: delivered only if the corresponding match notification was delivered;
   - expiry reminders: the mood is still active and not yet expired.
 - **LIFE-16** Multiple held notifications MUST be collapsed into the single most relevant one
-  (priority: match_declined > match_accepted > match > accept_pending > nudge > match-ended > expiry reminder).
+  (priority: match_declined > match_accepted > match > accept_pending > match-ended > expiry reminder).
 - **LIFE-17** Quiet hours affect only the partner they belong to. The other partner MAY receive their
   notification immediately.
 
@@ -76,14 +76,14 @@ mood could expire shortly after the match push. These rules prevent that.
 
 - **LIFE-18** *Match protection:* when the outcome becomes `match`, every active mood MUST be extended so that
   `expires_at ≥ match_started_at + match_hold`. The same applies when a match is accepted (`MATCH-11`), counted from
-  the acceptance. `match_hold` is a per-couple setting, default **2 hours**, range 0–12 hours (0 = disabled).
+  the acceptance. `match_hold` is a per-couple setting, default **30 minutes**, range 0–12 hours (0 = disabled).
   Moods that already expire later are not shortened.
 - **LIFE-19** *Silent end:* if a match ends because a mood expires (`LIFE-5`, `LIFE-6`) or because of the daily reset
   (`LIFE-7`), no `match_ended` notification MUST be sent. `match_ended` is reserved for an active change of a mood by a
   partner (set, change or clear).
 
-Example: partner A sets `yes_please` at 18:00 (4 h → 22:00), partner B sets `yes_please` at 20:00 (4 h → 00:00).
-The match starts at 20:01; A's mood is extended to 22:01 (`match_hold` 2 h). The match lasts until 22:01 and then ends
+Example: partner A sets `yes_please` at 18:00 (2 h → 20:00), partner B sets `yes_please` at 19:50 (2 h → 21:50).
+With `match_hold` = 30 min, the match starts at 19:51 and A's mood is extended to 20:21. The match lasts until 20:21 and then ends
 without a push, unless one of them extends or changes their mood earlier.
 
 ## 8. Open questions

@@ -183,7 +183,7 @@ _TRACES = (
     "Not tonight",
     "Yes please",
     "Surprise me",
-    "🤷 Maybe",
+    "just_cuddle",
     "FRISKY|",
 )
 
@@ -257,8 +257,8 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
                 "clear_after_match_minutes": 0,
                 "expiry_reminder_minutes": 30,
                 "reciprocal_sharing": True,
-                "partner_a_default_duration_minutes": 240,
-                "partner_b_default_duration_minutes": 240,
+                "partner_a_default_duration_minutes": 120,
+                "partner_b_default_duration_minutes": 120,
             },
         )
         check(opt["step_id"] == "init", "options saved (debounce 2 s), back in the menu (CFG-8)")
@@ -316,63 +316,59 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
             )
             check(status == 200, f"{name} consents to statistics")
 
-        print("Nudge → I'm in → match → accepted")  # noqa: T201
+        print("No match → match → accepted")  # noqa: T201
         await ha.service(
             alex, "select", "select_option", {"entity_id": MOOD_ALEX, "option": "🔥 Yes please"}
         )
         check(await ha.state(sam, MOOD_ALEX) == "unknown", "Sam cannot see the mood")
-        await ha.ws(sam, {"type": f"{DOMAIN}/set_own_mood", "mood": "maybe", "minutes": 60})
+        await ha.ws(sam, {"type": f"{DOMAIN}/set_own_mood", "mood": "just_cuddle", "minutes": 60})
         await asyncio.sleep(4)
-        check(await ha.state(admin, RESULT) == "nudge", "result is nudge")
+        check(await ha.state(admin, RESULT) == "none", "a mood that does not fit is no match")
         view_alex, view_sam = await ha.own_view(alex), await ha.own_view(sam)
         assert view_alex is not None
         assert view_sam is not None
         check(view_alex["mood"]["mood_id"] == "yes_please", "Alex sees the own mood (SRV-4)")
-        check(view_alex["outcome"] == "none", "Alex does not learn about the nudge (PRIV-12)")
-        check(view_sam["outcome"] == "nudge" and view_sam["can_join"], "Sam sees the nudge (SRV-4)")
+        check(view_sam["partner_mood"] is None, "nothing about the other mood (PRIV-10)")
         check("yes_please" not in json.dumps(view_sam["mood"]), "Sam only gets the own mood")
         for token, who in ((kid, "another household user"), (admin, "a non-partner admin")):
             check(await ha.own_view(token) is None, f"{who} gets no own view (SRV-5)")
+        check(not read_notifications(log), "nobody is notified without a match")
+
+        await ha.ws(sam, {"type": f"{DOMAIN}/set_own_mood", "mood": "surprise_me", "minutes": 60})
+        await asyncio.sleep(4)
+        check(await ha.state(admin, RESULT) == "match", "moods that fit are a match")
         notes = read_notifications(log)
         check(
-            [(n["service"], n["message"]) for n in notes]
-            == [("mobile_app_sam", "Your partner is in the mood 😏")],
-            "only Sam (undecided) is nudged",
-        )
-        check("title" not in notes[0], "notification has no title (NOTIF-11)")
-        im_in = notes[0]["data"]["actions"][0]
-        check(im_in["title"] == "I'm in", "nudge carries the I'm in button")
-
-        # The Companion App fires this event inside HA; via REST only admins may fire events.
-        await ha.request(
-            "POST", "/api/events/mobile_app_notification_action", admin, {"action": im_in["action"]}
-        )
-        await asyncio.sleep(1)
-        check(await ha.state(admin, RESULT) == "match", "I'm in leads to an immediate match")
-        notes = read_notifications(log)[1:]
-        check(
-            sorted(n["service"] for n in notes) == ["mobile_app_alex", "mobile_app_sam"],
+            sorted((n["service"], n["message"]) for n in notes)
+            == [("mobile_app_alex", "It's a match 🔥"), ("mobile_app_sam", "It's a match 🔥")],
             "both receive the match",
         )
-        actions = {n["service"]: n["data"]["actions"] for n in notes}
+        check("title" not in notes[0], "notification has no title (NOTIF-11)")
+        actions = {n["service"]: n["data"].get("actions", []) for n in notes}
         check(
             [a["title"] for a in actions["mobile_app_alex"]] == ["Accept", "Decline"],
             "match carries Accept / Decline",
         )
-        for service in ("mobile_app_alex", "mobile_app_sam"):
-            await ha.request(
-                "POST",
-                "/api/events/mobile_app_notification_action",
-                admin,
-                {"action": actions[service][0]["action"]},
-            )
-            await asyncio.sleep(1)
+        await ha.ws(sam, {"type": f"{DOMAIN}/own_action", "action": "accept"})
+        await asyncio.sleep(1)
+        check(await ha.state(admin, ACCEPTED) == "off", "one yes is not enough")
+        view_alex = await ha.own_view(alex)
+        assert view_alex is not None
+        check(view_alex["partner_accepted"], "Alex sees that Sam accepted (MATCH-16)")
+        # The Companion App fires this event inside HA; via REST only admins may fire events.
+        await ha.request(
+            "POST",
+            "/api/events/mobile_app_notification_action",
+            admin,
+            {"action": actions["mobile_app_alex"][0]["action"]},
+        )
+        await asyncio.sleep(1)
         check(await ha.state(admin, ACCEPTED) == "on", "match accepted by both")
-        messages = [n["message"] for n in read_notifications(log)[3:]]
+        messages = [n["message"] for n in read_notifications(log)[2:]]
         check(
             messages
-            == ["Accepted ✓ – waiting for your partner", "Match accepted 🎉", "Match accepted 🎉"],
-            "pending confirmation, then 'Match accepted' to both",
+            == ["You're in. Just one more yes to go …", "Match confirmed", "Match confirmed"],
+            "Sam's yes is confirmed, then 'Match confirmed' to both",
         )
 
         print("Statistics")  # noqa: T201

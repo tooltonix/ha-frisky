@@ -37,7 +37,7 @@ at least one `area:` label and one `status:` label.
   spec document, one line per issue:
 
   ```markdown
-  - #12 – Nudge sent during quiet hours (LIFE-14, SC-10) – open
+  - #12 – Match sent during quiet hours (LIFE-14, SC-10) – open
   ```
 
   Status values: `open`, `fixed in vX.Y.Z`, `wontfix`. Closed entries stay for traceability.

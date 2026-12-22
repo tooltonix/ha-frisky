@@ -4,18 +4,17 @@
 
 ## 1. Rule model
 
-A rule connects two moods `x` and `y` with a type `match` or `nudge`. Internally the rule set is a
-symmetric relation `R ⊆ M × M × {match, nudge}`.
+Two moods either match or they do not. There is nothing in between (ADR-0013). The rule set is a symmetric relation
+`R ⊆ M × M`.
 
-- **MATCH-1** The rule set MUST be derivable from the `matches_with` and `nudge_with` lists of all moods.
-- **MATCH-2** Rules MUST be symmetric. When the user adds `y` to `x.matches_with`, the integration MUST add `x` to `y.matches_with` (same for `nudge_with`). Removing works the same way.
-- **MATCH-3** A pair `(x, y)` MUST NOT be both `match` and `nudge`. If the user configures both, `match` takes precedence and the `nudge` entry MUST be removed on save.
-- **MATCH-4** Self-rules (`x` with `x`) are allowed.
-- **MATCH-17** *Fixed results.* Rules between two built-in moods (`not_tonight`, `maybe`, `yes_please`, `surprise_me`,
-  also after renaming) are fixed as in [02 – Moods, §3](02-moods.md#3-default-mood-set) and MUST NOT be configurable;
-  stored rules between them MUST be ignored. A built-in mood the user marked as blocking has no rules (`MATCH-6`).
-  The options flow MUST offer only custom moods as rule partners of a built-in mood and MUST omit the rule fields if
-  there are none. Pairs with a custom mood stay configurable.
+- **MATCH-1** The rule set MUST be derivable from the `matches_with` lists of all moods.
+- **MATCH-2** Rules MUST be symmetric. When the user adds `y` to `x.matches_with`, the integration MUST add `x` to
+  `y.matches_with`. Removing works the same way.
+- **MATCH-3** *(withdrawn)*
+- **MATCH-4** Every mood that is not blocking MUST match itself.
+- **MATCH-17** *Fixed moods.* Whether a built-in mood (`not_tonight`, `yes_please`, `surprise_me`, `just_cuddle`, also after
+  renaming) always means no is fixed: only `not_tonight` does. `just_cuddle` MUST match nothing but itself, whatever is
+  stored or listed elsewhere. What the other moods match with is the couple's choice (`CFG-9`).
 
 ## 2. Outcome evaluation
 
@@ -25,8 +24,7 @@ Input: the active mood of partner A (`a`, or `unset`) and of partner B (`b`, or 
 evaluate(a, b):
     if a is unset or b is unset:          return none
     if a.blocks_all or b.blocks_all:      return none
-    if (a, b, match) in R:                return match
-    if (a, b, nudge) in R:               return nudge
+    if a == b or (a, b) in R:             return match
     return none
 ```
 
@@ -40,13 +38,8 @@ evaluate(a, b):
 
 | From → To | Meaning | Notification (see [05](05-notifications.md)) |
 |-----------|---------|-----------------------------------------------|
-| none → nudge | New nudge episode | Nudge notification to the undecided partner, or to both if both are (`NOTIF-17`) |
 | none → match | New match episode | Match notification |
-| nudge → match | Upgrade within episode | Match notification |
-| match → nudge | Downgrade within episode | Match-ended notification |
 | match → none | Episode ends | Match-ended notification if a partner actively changed their mood (`NOTIF-6`); none on expiry or reset (`LIFE-19`); `match_declined` on decline (`MATCH-12`) |
-| nudge → none | Episode ends | None |
-| nudge → nudge | A partner became undecided | Nudge notification to that partner, if not sent in this episode (`NOTIF-4`) |
 | x → x (otherwise) | No change | None |
 
 ## 4. Responding to a match
@@ -71,7 +64,13 @@ date; one decline is enough to call it off.
   any notification and without changing state.
 - **MATCH-15** `match_accepted` and `match_declined` MUST NOT reveal which partner responded first or how.
   With two partners, the accepting partner can infer a decline; this is accepted (see `PRIV-9`).
-- **MATCH-16** A single acceptance MUST NOT be visible to the other partner (no entity state, no notification).
+- **MATCH-16** A single acceptance is shown to the other partner only in their own view (`SRV-4`), so they know that it is
+  their turn. It MUST NOT appear in an entity state and MUST NOT send them a notification.
+- **MATCH-18** *New mood, new match.* When a partner picks **another** mood during a match, or clears theirs, their own
+  view MUST show no match at once, and their answers to the old match MUST be ignored. The other partner's view does not
+  change before the evaluation (`LIFE-9`, `PRIV-11`), except for a mood both show (`CARD-10`). If the moods still match then, a **new** match begins: both
+  receive `match` again and answer anew. Going back to the mood the match began with, or changing only the duration,
+  keeps the match. The other partner can infer that somebody chose again, but not what; this is accepted.
 
 Response result transitions within a match episode:
 
@@ -84,13 +83,13 @@ Response result transitions within a match episode:
 
 ## 5. Worked example
 
-Partner A = `maybe`, partner B = `yes_please` with default rules → rule `(maybe, yes_please, nudge)` → outcome `nudge`.
-This result is fixed. If the user adds a custom mood `cuddle` with `matches_with: [maybe]`, then `cuddle` + `maybe` yields `match`,
-while `cuddle` + `yes_please` yields `none` until a rule is added.
+Partner A = `yes_please`, partner B = `surprise_me` with default rules → outcome `match`. If the user adds a custom mood
+`movie_night` that matches only `yes_please`, then `movie_night` + `yes_please` yields `match`, `movie_night` +
+`movie_night` as well, and `movie_night` + `surprise_me` yields `none`.
 
 ## 6. Open questions
 
-- **Q-MATCH-1** Should outcomes beyond `nudge`/`match` be possible later (e.g. `cuddle` as a separate outcome type with its own notification)? Current model allows adding types without breaking the evaluation order.
+- **Q-MATCH-1** *(resolved by ADR-0013)* Outcomes beyond `match`.
 
 ## Related issues
 

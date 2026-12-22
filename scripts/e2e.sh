@@ -4,6 +4,7 @@ set -euo pipefail
 
 HA_IMAGE="${HA_IMAGE:-ghcr.io/home-assistant/home-assistant:stable}"
 NAME="${NAME:-ha-frisky-e2e}"
+PORT="${PORT:-8123}" # on this computer; 8123 may be taken by another Home Assistant
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RUN="$ROOT/tests/e2e/.run"
 
@@ -22,11 +23,11 @@ clean_run
 mkdir -p "$RUN"
 cp -r "$ROOT/tests/e2e/config" "$RUN/config"
 
-docker run -d --name "$NAME" -p 8123:8123 \
+docker run -d --name "$NAME" -p "$PORT:8123" \
   -v "$RUN/config:/config" \
   -v "$ROOT/custom_components/frisky:/config/custom_components/frisky:ro" \
   ${DOCKER_EXTRA_ARGS:-} "$HA_IMAGE" >/dev/null
 trap 'docker rm -f "$NAME" >/dev/null 2>&1 || true' EXIT
 
-uv run python "$ROOT/tests/e2e/run_e2e.py" --url http://localhost:8123 --config "$RUN/config" \
+uv run python "$ROOT/tests/e2e/run_e2e.py" --url "http://localhost:$PORT" --config "$RUN/config" \
   --restart-cmd "docker restart $NAME"
