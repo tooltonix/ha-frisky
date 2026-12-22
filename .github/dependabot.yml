@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    # Transitive pins (e.g. Pillow) come from Home Assistant via the test plugin and cannot be bumped alone.
+    allow:
+      - dependency-type: direct

@@ -1,0 +1,39 @@
+name: 📐 Specification feedback
+description: Comment on a requirement, scenario, ADR or open question.
+title: "[Spec]: "
+labels: ["type: spec", "status: triage"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Moods (02)
+        - Matching (03)
+        - Lifecycle / timing (04)
+        - Notifications (05)
+        - Entities and services (06)
+        - Privacy and storage (07)
+        - Configuration flow (08)
+        - Localization (09)
+        - Statistics (10)
+        - Documentation
+        - CI / tooling
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: ids
+    attributes:
+      label: IDs
+      description: Requirement, scenario, ADR or open question IDs.
+      placeholder: "e.g. Q-NOTIF-1, LIFE-15, ADR-0003"
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback
+      description: What is unclear, contradictory or missing? What do you suggest?
+    validations:
+      required: true

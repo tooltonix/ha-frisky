@@ -1,0 +1,128 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<style>
+  :root { --primary-text-color: #212121; --secondary-text-color: #5f6368; --primary-color: #0288d1;
+    --secondary-background-color: #eef1f4; --divider-color: #d5d9dd; --card-background-color: #fff;
+    --disabled-color: #9aa0a6; --error-color: #c62828; --text-primary-color: #fff; }
+  :root.dark { --primary-text-color: #e8eaed; --secondary-text-color: #a6abb1; --primary-color: #4fc3f7;
+    --secondary-background-color: #2a2d31; --divider-color: #43474c; --card-background-color: #1c1e21;
+    --text-primary-color: #10222b; background: #101113; }
+  body { margin: 0; padding: 12px; font: 16px/1.4 Roboto, "Noto Sans", sans-serif; }
+</style>
+<script type="module">
+  // Stands in for Home Assistant: invented data, no server. Used by browser.test.mjs.
+  import "/custom_components/frisky/frontend/frisky-card.js";
+
+  customElements.define("ha-card", class extends HTMLElement {
+    connectedCallback() {
+      Object.assign(this.style, {
+        background: "var(--card-background-color)",
+        borderRadius: "16px",
+        boxShadow: "0 0 0 1px var(--divider-color)",
+      });
+    }
+  });
+
+  const query = new URLSearchParams(location.search);
+  const language = query.get("lang") ?? "en";
+  document.documentElement.classList.toggle("dark", query.has("dark"));
+  const strings = await (
+    await fetch(`/custom_components/frisky/translations/${language}.json`)
+  ).json();
+
+  const localize = (key, values = {}) => {
+    const text = strings.common[key.split(".").at(-1)];
+    if (text === undefined) throw new Error(`missing text ${key}`);
+    return text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  };
+
+  const names = {
+    en: ["Not tonight", "Maybe", "Yes please", "Surprise me"],
+    de: ["Heute nicht", "Vielleicht", "Gerne", "Überrasch mich"],
+  };
+  const emojis = ["🧊", "🤷", "🔥", "🎲"];
+  const minutes = (count) => new Date(Date.now() + count * 60000).toISOString();
+  window.baseView = {
+    partner: "partner_a",
+    name: "Alex",
+    mood: null,
+    outcome: "none",
+    outcome_since: null,
+    can_join: false,
+    can_respond: false,
+    response: "none",
+    match_accepted: false,
+    show_mood: false,
+    count_matches: false,
+    statistics: null,
+    moods: ["not_tonight", "maybe", "yes_please", "surprise_me"].map((mood_id, index) => ({
+      mood_id,
+      name: (names[language] ?? names.en)[index],
+      emoji: emojis[index],
+    })),
+    durations: [15, 30, 60, 120, 240],
+    default_duration: 15,
+    until_reset: null,
+  };
+  window.views = {
+    empty: {},
+    nudge: {
+      mood: { mood_id: "maybe", set_at: minutes(-10), expires_at: minutes(20) },
+      outcome: "nudge",
+      outcome_since: minutes(-3),
+      can_join: true,
+    },
+    match: {
+      mood: { mood_id: "yes_please", set_at: minutes(-30), expires_at: minutes(90) },
+      outcome: "match",
+      outcome_since: minutes(-5),
+      can_respond: true,
+      count_matches: true,
+      until_reset: minutes(600),
+      statistics: {
+        last_7_days: { matches: 1, accepted: 1 },
+        last_30_days: { matches: 5, accepted: 4 },
+      },
+    },
+  };
+
+  window.sent = [];
+  window.subscriptions = 0;
+  window.refuse = query.get("refuse");
+  window.connection = Object.assign(new EventTarget(), {
+    async subscribeMessage(callback) {
+      if (window.refuse) throw { code: window.refuse };
+      window.subscriptions += 1;
+      window.push = callback;
+      callback({ ...window.baseView, ...window.views[query.get("view") ?? "empty"] });
+      return async () => {};
+    },
+  });
+  const card = document.createElement("frisky-card");
+  card.setConfig({ type: "custom:frisky-card" });
+  card.addEventListener("card-visibility-changed", (event) => {
+    window.visible = event.detail.value;
+  });
+  card.addEventListener("hass-notification", (event) => {
+    window.toast = event.detail.message;
+  });
+  card.hass = {
+    connection: window.connection,
+    language,
+    localize,
+    config: { time_zone: "Europe/Berlin" },
+    locale: { language, time_format: "24", time_zone: "local" },
+    loadBackendTranslation: async () => localize,
+    callWS: async (message) => {
+      window.sent.push(message);
+      if (window.fail) throw { message: "Refused" };
+    },
+  };
+  document.body.append(card);
+  window.$ = (selector) => card.shadowRoot.querySelector(selector);
+  window.$$ = (selector) => [...card.shadowRoot.querySelectorAll(selector)];
+  window.card = card;
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  window.pageReady = true;
+</script>

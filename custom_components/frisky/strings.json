@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "partner_a": {
+        "title": "First partner",
+        "data": {
+          "name": "Display name",
+          "user_id": "Home Assistant user",
+          "notify_service": "Phone for notifications"
+        },
+        "data_description": {
+          "name": "How this partner appears in entity names.",
+          "user_id": "Only this user can change this person's mood and settings.",
+          "notify_service": "Pick this person's own phone, not a watch or tablet. Example: Blue phone (Sam)."
+        }
+      },
+      "partner_b": {
+        "title": "Second partner",
+        "data": {
+          "name": "Display name",
+          "user_id": "Home Assistant user",
+          "notify_service": "Phone for notifications"
+        },
+        "data_description": {
+          "name": "How this partner appears in entity names.",
+          "user_id": "Only this user can change this person's mood and settings.",
+          "notify_service": "Pick this person's own phone, not a watch or tablet. Example: Blue phone (Sam)."
+        }
+      }
+    },
+    "error": {
+      "same_user": "Both people need different users.",
+      "same_notify": "Both people need different phones."
+    },
+    "abort": {
+      "single_instance_allowed": "Frisky is already set up. It supports one couple per Home Assistant."
+    },
+    "create_entry": {
+      "default": "Keep the suggested device name below and leave the area empty: with an area, the device shows up in area views and in voice assistants."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frisky",
+        "description": "Every page is saved on its own as soon as you select “Save”.",
+        "menu_options": {
+          "moods": "Moods",
+          "quiet_hours": "Quiet hours",
+          "notifications": "Notifications",
+          "statistics": "Statistics",
+          "partners": "Names and phones",
+          "advanced": "Advanced"
+        }
+      },
+      "moods": {
+        "title": "Moods",
+        "description": "Pick a mood to edit, or + to add one.",
+        "data": {
+          "mood": "Mood"
+        },
+        "data_description": {
+          "mood": "Leave empty to go back to the menu."
+        }
+      },
+      "mood_edit": {
+        "title": "Mood",
+        "data": {
+          "name": "Name",
+          "emoji": "Emoji",
+          "blocks_all": "Always means no",
+          "delete": "Delete this mood"
+        },
+        "data_description": {
+          "name": "Shown in the mood list on the dashboard. Example: Cuddle.",
+          "emoji": "Optional, shown before the name. Example: 🤗",
+          "blocks_all": "With this mood there is never a match or a nudge, whatever the other person picks. Example: Not tonight.",
+          "delete": "Removes the mood from the list. If it is active right now, it ends without a message."
+        },
+        "submit": "Save"
+      },
+      "mood_rules": {
+        "title": "What fits with {mood}?",
+        "description": "The results between the four built-in moods are fixed. Here you only choose for your own moods.",
+        "data": {
+          "matches_with": "Match with",
+          "nudge_with": "Nudge with"
+        },
+        "data_description": {
+          "matches_with": "Both of you get a match notification. Example: Cuddle matches Yes please. If a mood is in both lists, the match counts.",
+          "nudge_with": "Whoever is undecided gets a gentle nudge with an “I'm in” button. Example: Cuddle and Maybe."
+        },
+        "submit": "Save"
+      },
+      "quiet_hours": {
+        "title": "Quiet hours",
+        "description": "Messages wait until the end of the quiet hours – and only arrive if they are still true.",
+        "menu_options": {
+          "quiet_hours_partner_a": "{partner_a}",
+          "quiet_hours_partner_b": "{partner_b}"
+        }
+      },
+      "quiet_hours_partner_a": {
+        "title": "Quiet hours – {partner}",
+        "description": "No messages during these times. Example: night from 22:00 to 07:00. A message from 23:00 then arrives at 07:00, but only if it is still true. Up to three windows.",
+        "data": {
+          "window_1_enabled": "Window 1 active",
+          "window_1_start": "Window 1: from",
+          "window_1_end": "Window 1: until",
+          "window_1_weekdays": "Window 1: on these days (start day)",
+          "window_2_enabled": "Window 2 active",
+          "window_2_start": "Window 2: from",
+          "window_2_end": "Window 2: until",
+          "window_2_weekdays": "Window 2: on these days (start day)",
+          "window_3_enabled": "Window 3 active",
+          "window_3_start": "Window 3: from",
+          "window_3_end": "Window 3: until",
+          "window_3_weekdays": "Window 3: on these days (start day)"
+        },
+        "data_description": {
+          "window_1_enabled": "Only windows that are switched on count.",
+          "window_1_start": "From this time on, messages wait. Example: 22:00.",
+          "window_1_end": "Waiting messages arrive at this time. It may be on the next day. Example: 07:00.",
+          "window_1_weekdays": "The day the window starts. Example: Friday 22:00 to 07:00 ends on Saturday morning."
+        },
+        "submit": "Save"
+      },
+      "quiet_hours_partner_b": {
+        "title": "Quiet hours – {partner}",
+        "description": "No messages during these times. Example: night from 22:00 to 07:00. A message from 23:00 then arrives at 07:00, but only if it is still true. Up to three windows.",
+        "data": {
+          "window_1_enabled": "Window 1 active",
+          "window_1_start": "Window 1: from",
+          "window_1_end": "Window 1: until",
+          "window_1_weekdays": "Window 1: on these days (start day)",
+          "window_2_enabled": "Window 2 active",
+          "window_2_start": "Window 2: from",
+          "window_2_end": "Window 2: until",
+          "window_2_weekdays": "Window 2: on these days (start day)",
+          "window_3_enabled": "Window 3 active",
+          "window_3_start": "Window 3: from",
+          "window_3_end": "Window 3: until",
+          "window_3_weekdays": "Window 3: on these days (start day)"
+        },
+        "data_description": {
+          "window_1_enabled": "Only windows that are switched on count.",
+          "window_1_start": "From this time on, messages wait. Example: 22:00.",
+          "window_1_end": "Waiting messages arrive at this time. It may be on the next day. Example: 07:00.",
+          "window_1_weekdays": "The day the window starts. Example: Friday 22:00 to 07:00 ends on Saturday morning."
+        },
+        "submit": "Save"
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Keep texts discreet: they can appear on a locked screen.",
+        "data": {
+          "nudge_notifications": "Send nudge notifications",
+          "partner_a_self_confirmation": "{partner_a}: confirm my mood to me",
+          "partner_b_self_confirmation": "{partner_b}: confirm my mood to me",
+          "dashboard_path": "Page to open",
+          "message_nudge": "Nudge (to whoever is undecided)",
+          "message_accept_pending": "Accepted, waiting for partner",
+          "message_match": "Match",
+          "message_match_accepted": "Match accepted",
+          "message_match_declined": "Match declined",
+          "message_match_ended": "Match over",
+          "message_expiry_reminder": "Expires soon",
+          "message_self_confirmation": "Confirmation to yourself ({time} = until)",
+          "message_summary_weekly": "Weekly summary ({count} = matches)",
+          "message_summary_monthly": "Monthly summary ({count} = matches)"
+        },
+        "data_description": {
+          "nudge_notifications": "If one of you says Maybe and the other Yes please, the undecided one gets a gentle nudge. Off: no message, you only see it on the dashboard.",
+          "partner_a_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
+          "partner_b_self_confirmation": "Sends you a short push that your mood is set and until when. Useful because your own mood is hidden on the dashboard.",
+          "dashboard_path": "The dashboard page that opens when you tap a notification, e.g. /dashboard-us/mood. Open the page with the card in your browser and copy the part of the address after the host name. Empty: Home Assistant opens as usual.",
+          "message_nudge": "Sent to whoever said Maybe.",
+          "message_accept_pending": "Sent to you after you accepted, while the other person has not answered yet.",
+          "message_match": "Sent to both of you when your moods match.",
+          "message_match_accepted": "Sent to both of you when both have accepted.",
+          "message_match_declined": "Sent to the other person when one of you declines. No reason is given.",
+          "message_match_ended": "Sent to both of you when a match is over because one of you changed their mood. It does not say who. If the match simply runs out, there is no message.",
+          "message_expiry_reminder": "Sent to you shortly before your mood ends, with an “Extend” button.",
+          "message_self_confirmation": "Only sent if the confirmation above is on. {time} becomes the end time, e.g. 21:30.",
+          "message_summary_weekly": "Only sent if the weekly summary is on under Statistics. {count} becomes the number of matches, e.g. 3.",
+          "message_summary_monthly": "Only sent if the monthly summary is on under Statistics. {count} becomes the number of matches, e.g. 6."
+        },
+        "submit": "Save"
+      },
+      "statistics": {
+        "title": "Statistics",
+        "description": "Matches are only counted while both of you switch on 'Count our matches'.",
+        "data": {
+          "statistics_retention_days": "Keep for (days)",
+          "statistics_summary": "Summary",
+          "summary_time": "Summary time",
+          "record_nudge": "Also count nudges"
+        },
+        "data_description": {
+          "statistics_retention_days": "Older matches are deleted by themselves. Example: 365 = one year.",
+          "statistics_summary": "A short message to both of you with the number of matches. Example: “This week: 3 matches”.",
+          "summary_time": "Weekly: Monday at this time. Monthly: on the 1st at this time. Example: 10:00.",
+          "record_nudge": "Off: only real matches are counted. On: nudges are counted as well, separately."
+        },
+        "submit": "Save"
+      },
+      "advanced": {
+        "title": "Advanced",
+        "description": "All of this works fine with the defaults.",
+        "data": {
+          "debounce_seconds": "Wait before sending a push (seconds)",
+          "match_hold_minutes": "Match time (minutes)",
+          "clear_after_match_minutes": "Clear moods after a match (minutes, 0 = off)",
+          "expiry_reminder_minutes": "Remind before expiry (minutes, 0 = off)",
+          "daily_reset_time": "Daily reset time (empty = off)",
+          "reciprocal_sharing": "Only show moods if both show theirs",
+          "partner_a_default_duration_minutes": "{partner_a}: mood lasts (minutes)",
+          "partner_b_default_duration_minutes": "{partner_b}: mood lasts (minutes)",
+          "duration_presets": "Duration choices on the dashboard (minutes, comma-separated)"
+        },
+        "data_description": {
+          "debounce_seconds": "Time to change your mind: if you change your mood again within this time, no push goes out. Example: 60 = one minute.",
+          "match_hold_minutes": "After a match (or acceptance), both moods stay active at least this long. Example: 120 = two hours.",
+          "clear_after_match_minutes": "Both moods end by themselves this long after the match. Example: 180 = three hours.",
+          "expiry_reminder_minutes": "You get a message this long before your mood ends, so you can extend it. Shorter moods get none. Example: 30, mood until 22:00, message at 21:30.",
+          "daily_reset_time": "Every day at this time both moods end without a message. Example: 04:00, so every day starts fresh.",
+          "reciprocal_sharing": "Example: only Alex shows their mood. Then Sam's mood stays hidden, and Alex's as well, until both show theirs.",
+          "partner_a_default_duration_minutes": "How long a new mood stays active before it ends by itself. A different duration can be picked on the dashboard. Example: 30 = half an hour.",
+          "partner_b_default_duration_minutes": "How long a new mood stays active before it ends by itself. A different duration can be picked on the dashboard. Example: 30 = half an hour.",
+          "duration_presets": "For example 15, 30, 60, 120, 240. Each between 15 and 1440."
+        },
+        "submit": "Save"
+      },
+      "partners": {
+        "title": "Names and phones",
+        "description": "The Home Assistant user stays the same. Entity names on dashboards and in automations keep their IDs.",
+        "data": {
+          "partner_a_name": "{partner_a}: name",
+          "partner_a_notify_service": "{partner_a}: phone for notifications",
+          "partner_b_name": "{partner_b}: name",
+          "partner_b_notify_service": "{partner_b}: phone for notifications"
+        },
+        "data_description": {
+          "partner_a_name": "How this partner appears in Home Assistant, e.g. Alex.",
+          "partner_a_notify_service": "Pick this person's own phone, not a watch or tablet. Example: after buying a new phone, choose it here.",
+          "partner_b_name": "How this partner appears in Home Assistant, e.g. Alex.",
+          "partner_b_notify_service": "Pick this person's own phone, not a watch or tablet. Example: after buying a new phone, choose it here."
+        },
+        "submit": "Save"
+      }
+    },
+    "error": {
+      "invalid_presets": "Enter minutes between 15 and 1440, separated by commas.",
+      "mood_count": "Keep between 2 and 12 moods.",
+      "invalid_path": "Enter a page of this Home Assistant that starts with /, e.g. /dashboard-us/mood.",
+      "same_notify": "Both people need different phones.",
+      "name_missing": "Enter a name."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
+      }
+    },
+    "summary": {
+      "options": {
+        "off": "Off",
+        "weekly": "Weekly",
+        "monthly": "Monthly"
+      }
+    },
+    "response": {
+      "options": {
+        "accept": "Accept",
+        "decline": "Decline"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mood": {
+        "name": "{partner} mood",
+        "state": {
+          "not_set": "Not set"
+        }
+      },
+      "mood_duration": {
+        "name": "{partner} mood duration",
+        "state": {
+          "until_reset": "Until reset time"
+        }
+      },
+      "show_mood": {
+        "name": "{partner} show mood",
+        "state": {
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      "count_matches": {
+        "name": "{partner} count matches",
+        "state": {
+          "off": "Off",
+          "on": "On"
+        }
+      }
+    },
+    "sensor": {
+      "result": {
+        "name": "Result",
+        "state": {
+          "none": "No match",
+          "nudge": "Nudge",
+          "match": "Match"
+        }
+      },
+      "mood_expires": {
+        "name": "{partner} mood expires"
+      }
+    },
+    "binary_sensor": {
+      "match": {
+        "name": "Match"
+      },
+      "match_accepted": {
+        "name": "Match accepted"
+      }
+    },
+    "button": {
+      "accept": {
+        "name": "{partner} accept match"
+      },
+      "decline": {
+        "name": "{partner} decline match"
+      }
+    }
+  },
+  "exceptions": {
+    "not_yours": {
+      "message": "You can only change your own mood and settings."
+    },
+    "not_a_partner": {
+      "message": "Only the two of you can do this."
+    },
+    "unknown_partner": {
+      "message": "Unknown partner."
+    },
+    "unknown_mood": {
+      "message": "Unknown mood."
+    },
+    "no_reset_time": {
+      "message": "No daily reset time is configured."
+    },
+    "not_loaded": {
+      "message": "Frisky is not loaded."
+    },
+    "entry_required": {
+      "message": "Several couples are set up; choose one."
+    },
+    "unknown_duration": {
+      "message": "Unknown duration."
+    }
+  },
+  "services": {
+    "set_mood": {
+      "name": "Set mood",
+      "description": "Sets a partner's mood.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Couple",
+          "description": "Only needed with several couples."
+        },
+        "partner": {
+          "name": "Partner",
+          "description": "Partner ID, name or user ID."
+        },
+        "mood": {
+          "name": "Mood",
+          "description": "Mood ID, e.g. yes_please."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Default: the partner's default duration."
+        },
+        "until_reset": {
+          "name": "Until reset time",
+          "description": "Keep the mood until the daily reset."
+        }
+      }
+    },
+    "clear_mood": {
+      "name": "Clear mood",
+      "description": "Clears a partner's mood.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Couple",
+          "description": "Only needed with several couples."
+        },
+        "partner": {
+          "name": "Partner",
+          "description": "Partner ID, name or user ID."
+        }
+      }
+    },
+    "extend_mood": {
+      "name": "Extend mood",
+      "description": "Adds time to a partner's mood.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Couple",
+          "description": "Only needed with several couples."
+        },
+        "partner": {
+          "name": "Partner",
+          "description": "Partner ID, name or user ID."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Default: the partner's default duration."
+        }
+      }
+    },
+    "respond_to_match": {
+      "name": "Respond to match",
+      "description": "Accept or decline the current match.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Couple",
+          "description": "Only needed with several couples."
+        },
+        "partner": {
+          "name": "Partner",
+          "description": "Partner ID, name or user ID."
+        },
+        "response": {
+          "name": "Response",
+          "description": "Accept or decline."
+        }
+      }
+    },
+    "get_statistics": {
+      "name": "Get statistics",
+      "description": "When and how often you matched (only with consent of both).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Couple",
+          "description": "Only needed with several couples."
+        },
+        "from": {
+          "name": "From",
+          "description": "Default: 30 days ago."
+        },
+        "to": {
+          "name": "To",
+          "description": "Default: today."
+        },
+        "include_entries": {
+          "name": "Include list of matches",
+          "description": "Also return every match with its time."
+        }
+      }
+    },
+    "clear_statistics": {
+      "name": "Delete statistics",
+      "description": "Deletes all recorded matches immediately.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Couple",
+          "description": "Only needed with several couples."
+        }
+      }
+    }
+  },
+  "common": {
+    "card_title": "My mood",
+    "card_no_mood": "No mood set",
+    "card_tap_to_choose": "Tap to choose",
+    "card_left": "{time} left",
+    "card_until": "until {time}",
+    "card_result_none": "No match",
+    "card_result_nudge": "Nudge 😏",
+    "card_result_match": "Match 🔥",
+    "card_result_waiting": "Accepted ✓ – waiting for your partner",
+    "card_result_accepted": "Match accepted 🎉",
+    "card_since": "since {time}",
+    "card_im_in": "I'm in",
+    "card_accept": "Accept",
+    "card_decline": "Decline",
+    "card_show_mood": "Show my mood",
+    "card_count_matches": "Count our matches",
+    "card_statistics": "Statistics",
+    "card_last_7_days": "Last 7 days",
+    "card_last_30_days": "Last 30 days",
+    "card_matches": "Matches: {count}, accepted: {accepted}",
+    "card_choose_mood": "Choose your mood",
+    "card_how_long": "How long?",
+    "card_done": "Done",
+    "card_cancel": "Cancel",
+    "card_clear": "Clear mood",
+    "card_close": "Close",
+    "card_help": "What does this mean?",
+    "card_loading": "Loading …",
+    "card_only_partners": "Only the two partners see their mood here. Everybody else does not see this card.",
+    "card_error": "That did not work. Please try again.",
+    "card_help_mood": "Mood: Only you see your mood here. Tap it to change it. Nothing is sent until you tap “Done”.",
+    "card_help_duration": "How long: Your mood ends by itself after this time. Example: 15 minutes, set at 9:00 pm, ends at 9:15 pm. The ring shows how much time is left.",
+    "card_help_result": "Result: “Match” means your moods fit together. “No match” means they do not, or one of you has not chosen anything. You are not told which. The result comes about one minute after the last change, so you can still change your mind.",
+    "card_help_nudge": "Nudge: One of you wants to and the other said Maybe, or you both said Maybe. Whoever said Maybe gets a nudge with the button “I'm in”. It turns the Maybe into a Yes, and you have a match. If you both said Maybe, you both have to tap it. If you do nothing, the other person gets no message.",
+    "card_help_show_mood": "Off means nobody else sees your mood. On means everybody who can use this Home Assistant may see it, even without a match.",
+    "card_help_count_matches": "Counts how often you matched, never your moods. It only works if both of you turn it on."
+  }
+}

@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "partner_a": {
+        "title": "Eerste persoon",
+        "data": {
+          "name": "Weergavenaam",
+          "user_id": "Home Assistant-gebruiker",
+          "notify_service": "Telefoon voor meldingen"
+        },
+        "data_description": {
+          "name": "Hoe deze persoon in entiteitsnamen verschijnt.",
+          "user_id": "Alleen deze gebruiker kan de stemming en instellingen van deze persoon wijzigen.",
+          "notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: Blauwe telefoon (Sam)."
+        }
+      },
+      "partner_b": {
+        "title": "Tweede persoon",
+        "data": {
+          "name": "Weergavenaam",
+          "user_id": "Home Assistant-gebruiker",
+          "notify_service": "Telefoon voor meldingen"
+        },
+        "data_description": {
+          "name": "Hoe deze persoon in entiteitsnamen verschijnt.",
+          "user_id": "Alleen deze gebruiker kan de stemming en instellingen van deze persoon wijzigen.",
+          "notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: Blauwe telefoon (Sam)."
+        }
+      }
+    },
+    "error": {
+      "same_user": "Er zijn twee verschillende gebruikers nodig.",
+      "same_notify": "Er zijn twee verschillende telefoons nodig."
+    },
+    "abort": {
+      "single_instance_allowed": "Frisky is al ingesteld. Er is één stel per Home Assistant."
+    },
+    "create_entry": {
+      "default": "Laat de voorgestelde apparaatnaam hieronder staan en kies geen ruimte: met een ruimte verschijnt het apparaat in ruimteoverzichten en bij spraakassistenten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frisky",
+        "description": "Elke pagina wordt apart opgeslagen zodra je „Opslaan” kiest.",
+        "menu_options": {
+          "moods": "Stemmingen",
+          "quiet_hours": "Stille uren",
+          "notifications": "Meldingen",
+          "statistics": "Statistieken",
+          "partners": "Namen en telefoons",
+          "advanced": "Geavanceerd"
+        }
+      },
+      "moods": {
+        "title": "Stemmingen",
+        "description": "Kies een stemming om te bewerken, of + om er een toe te voegen.",
+        "data": {
+          "mood": "Stemming"
+        },
+        "data_description": {
+          "mood": "Leeg laten om terug te gaan naar het menu."
+        }
+      },
+      "mood_edit": {
+        "title": "Stemming",
+        "data": {
+          "name": "Naam",
+          "emoji": "Emoji",
+          "blocks_all": "Betekent altijd nee",
+          "delete": "Deze stemming verwijderen"
+        },
+        "data_description": {
+          "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Knuffelen.",
+          "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🤗",
+          "blocks_all": "Met deze stemming is er nooit een match of duwtje, wat de andere persoon ook kiest. Voorbeeld: Vanavond niet.",
+          "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht."
+        },
+        "submit": "Opslaan"
+      },
+      "mood_rules": {
+        "title": "Wat past bij {mood}?",
+        "description": "De uitkomsten tussen de vier ingebouwde stemmingen liggen vast. Hier kies je alleen voor je eigen stemmingen.",
+        "data": {
+          "matches_with": "Match met",
+          "nudge_with": "Duwtje met"
+        },
+        "data_description": {
+          "matches_with": "Jullie krijgen allebei een matchmelding. Voorbeeld: Knuffelen past bij Ja, graag. Staat een stemming in beide lijsten, dan telt de match.",
+          "nudge_with": "Wie nog twijfelt, krijgt een duwtje met de knop „Ik doe mee”. Voorbeeld: Knuffelen en Misschien."
+        },
+        "submit": "Opslaan"
+      },
+      "quiet_hours": {
+        "title": "Stille uren",
+        "description": "Berichten wachten tot het einde van de stille uren – en komen alleen als ze nog kloppen.",
+        "menu_options": {
+          "quiet_hours_partner_a": "{partner_a}",
+          "quiet_hours_partner_b": "{partner_b}"
+        }
+      },
+      "quiet_hours_partner_a": {
+        "title": "Stille uren – {partner}",
+        "description": "Geen berichten in deze tijden. Voorbeeld: nacht van 22:00 tot 07:00. Een bericht van 23:00 komt dan om 07:00 aan, maar alleen als het nog klopt. Tot drie vensters.",
+        "data": {
+          "window_1_enabled": "Periode 1 actief",
+          "window_1_start": "Periode 1: van",
+          "window_1_end": "Periode 1: tot",
+          "window_1_weekdays": "Periode 1: op deze dagen (startdag)",
+          "window_2_enabled": "Periode 2 actief",
+          "window_2_start": "Periode 2: van",
+          "window_2_end": "Periode 2: tot",
+          "window_2_weekdays": "Periode 2: op deze dagen (startdag)",
+          "window_3_enabled": "Periode 3 actief",
+          "window_3_start": "Periode 3: van",
+          "window_3_end": "Periode 3: tot",
+          "window_3_weekdays": "Periode 3: op deze dagen (startdag)"
+        },
+        "data_description": {
+          "window_1_enabled": "Alleen ingeschakelde vensters tellen mee.",
+          "window_1_start": "Vanaf dit tijdstip wachten berichten. Voorbeeld: 22:00.",
+          "window_1_end": "Op dit tijdstip komen wachtende berichten aan. Dat mag de volgende dag zijn. Voorbeeld: 07:00.",
+          "window_1_weekdays": "De dag waarop het venster begint, telt. Voorbeeld: vrijdag 22:00 tot 07:00 eindigt zaterdagochtend."
+        },
+        "submit": "Opslaan"
+      },
+      "quiet_hours_partner_b": {
+        "title": "Stille uren – {partner}",
+        "description": "Geen berichten in deze tijden. Voorbeeld: nacht van 22:00 tot 07:00. Een bericht van 23:00 komt dan om 07:00 aan, maar alleen als het nog klopt. Tot drie vensters.",
+        "data": {
+          "window_1_enabled": "Periode 1 actief",
+          "window_1_start": "Periode 1: van",
+          "window_1_end": "Periode 1: tot",
+          "window_1_weekdays": "Periode 1: op deze dagen (startdag)",
+          "window_2_enabled": "Periode 2 actief",
+          "window_2_start": "Periode 2: van",
+          "window_2_end": "Periode 2: tot",
+          "window_2_weekdays": "Periode 2: op deze dagen (startdag)",
+          "window_3_enabled": "Periode 3 actief",
+          "window_3_start": "Periode 3: van",
+          "window_3_end": "Periode 3: tot",
+          "window_3_weekdays": "Periode 3: op deze dagen (startdag)"
+        },
+        "data_description": {
+          "window_1_enabled": "Alleen ingeschakelde vensters tellen mee.",
+          "window_1_start": "Vanaf dit tijdstip wachten berichten. Voorbeeld: 22:00.",
+          "window_1_end": "Op dit tijdstip komen wachtende berichten aan. Dat mag de volgende dag zijn. Voorbeeld: 07:00.",
+          "window_1_weekdays": "De dag waarop het venster begint, telt. Voorbeeld: vrijdag 22:00 tot 07:00 eindigt zaterdagochtend."
+        },
+        "submit": "Opslaan"
+      },
+      "notifications": {
+        "title": "Meldingen",
+        "description": "Houd teksten discreet: ze kunnen op het vergrendelscherm verschijnen.",
+        "data": {
+          "nudge_notifications": "Duwtjesmeldingen sturen",
+          "partner_a_self_confirmation": "{partner_a}: bevestig mijn stemming aan mij",
+          "partner_b_self_confirmation": "{partner_b}: bevestig mijn stemming aan mij",
+          "dashboard_path": "Pagina die opent",
+          "message_nudge": "Duwtje (aan wie nog twijfelt)",
+          "message_accept_pending": "Geaccepteerd, wacht op de ander",
+          "message_match": "Match",
+          "message_match_accepted": "Match geaccepteerd",
+          "message_match_declined": "Match afgewezen",
+          "message_match_ended": "Match voorbij",
+          "message_expiry_reminder": "Verloopt binnenkort",
+          "message_self_confirmation": "Bevestiging voor jezelf ({time} = tot)",
+          "message_summary_weekly": "Weekoverzicht ({count} = matches)",
+          "message_summary_monthly": "Maandoverzicht ({count} = matches)"
+        },
+        "data_description": {
+          "nudge_notifications": "Zegt een van jullie Misschien en de ander Ja, graag, dan krijgt wie twijfelt een duwtje. Uit: geen bericht, je ziet het alleen op het dashboard.",
+          "partner_a_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
+          "partner_b_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
+          "dashboard_path": "De dashboardpagina die opent als je op een melding tikt, bijv. /dashboard-us/stemming. Open de pagina met de kaart in je browser en kopieer het deel van het adres na de servernaam. Leeg: Home Assistant opent zoals gewoonlijk.",
+          "message_nudge": "Gaat naar wie Misschien zei.",
+          "message_accept_pending": "Gaat naar jou nadat je hebt geaccepteerd, zolang de andere persoon nog niet heeft gereageerd.",
+          "message_match": "Gaat naar jullie allebei als jullie stemmingen bij elkaar passen.",
+          "message_match_accepted": "Gaat naar jullie allebei als jullie allebei hebben geaccepteerd.",
+          "message_match_declined": "Gaat naar de andere persoon als een van jullie weigert. Er wordt geen reden genoemd.",
+          "message_match_ended": "Gaat naar jullie allebei als een match eindigt omdat een van jullie de stemming heeft veranderd. Er staat niet bij wie. Loopt de match gewoon af, dan komt er geen bericht.",
+          "message_expiry_reminder": "Gaat naar jou kort voordat je stemming eindigt, met de knop „Verlengen”.",
+          "message_self_confirmation": "Komt alleen als de bevestiging hierboven aan staat. {time} wordt het eindtijdstip, bijv. 21:30.",
+          "message_summary_weekly": "Komt alleen als de wekelijkse samenvatting onder Statistieken aan staat. {count} wordt het aantal matches, bijv. 3.",
+          "message_summary_monthly": "Komt alleen als de maandelijkse samenvatting onder Statistieken aan staat. {count} wordt het aantal matches, bijv. 6."
+        },
+        "submit": "Opslaan"
+      },
+      "statistics": {
+        "title": "Statistieken",
+        "description": "Matches worden alleen geteld als jullie allebei 'Matches tellen' aanzetten.",
+        "data": {
+          "statistics_retention_days": "Bewaren gedurende (dagen)",
+          "statistics_summary": "Overzicht",
+          "summary_time": "Tijd van het overzicht",
+          "record_nudge": "Ook duwtjes tellen"
+        },
+        "data_description": {
+          "statistics_retention_days": "Oudere matches worden vanzelf verwijderd. Voorbeeld: 365 = een jaar.",
+          "statistics_summary": "Een korte melding aan jullie allebei met het aantal matches. Voorbeeld: „Deze week: 3 matches”.",
+          "summary_time": "Wekelijks: op maandag op dit tijdstip. Maandelijks: op de 1e op dit tijdstip. Voorbeeld: 10:00.",
+          "record_nudge": "Uit: alleen echte matches worden geteld. Aan: duwtjes worden daarnaast ook apart geteld."
+        },
+        "submit": "Opslaan"
+      },
+      "advanced": {
+        "title": "Geavanceerd",
+        "description": "Dit werkt allemaal prima met de standaardwaarden.",
+        "data": {
+          "debounce_seconds": "Wachttijd voordat een push wordt verstuurd (seconden)",
+          "match_hold_minutes": "Matchtijd (minuten)",
+          "clear_after_match_minutes": "Stemmingen wissen na een match (minuten, 0 = uit)",
+          "expiry_reminder_minutes": "Herinneren voor het verlopen (minuten, 0 = uit)",
+          "daily_reset_time": "Dagelijkse resettijd (leeg = uit)",
+          "reciprocal_sharing": "Stemmingen alleen tonen als beiden die van zichzelf tonen",
+          "partner_a_default_duration_minutes": "{partner_a}: stemming duurt (minuten)",
+          "partner_b_default_duration_minutes": "{partner_b}: stemming duurt (minuten)",
+          "duration_presets": "Duurkeuzes op het dashboard (minuten, door komma's gescheiden)"
+        },
+        "data_description": {
+          "debounce_seconds": "Tijd om van gedachten te veranderen: als je binnen deze tijd je stemming opnieuw wijzigt, wordt er geen push verstuurd. Voorbeeld: 60 = één minuut.",
+          "match_hold_minutes": "Na een match (of acceptatie) blijven beide stemmingen minstens zo lang actief. Voorbeeld: 120 = twee uur.",
+          "clear_after_match_minutes": "Beide stemmingen eindigen vanzelf zo lang na de match. Voorbeeld: 180 = drie uur.",
+          "expiry_reminder_minutes": "Je krijgt zo lang voor het einde van je stemming een bericht, zodat je kunt verlengen. Kortere stemmingen krijgen er geen. Voorbeeld: 30, stemming tot 22:00, bericht om 21:30.",
+          "daily_reset_time": "Elke dag op dit tijdstip eindigen beide stemmingen zonder bericht. Voorbeeld: 04:00, dan begint elke dag opnieuw.",
+          "reciprocal_sharing": "Voorbeeld: alleen Alex toont de eigen stemming. Dan blijft die van Sam verborgen, en die van Alex ook, tot beiden de hunne tonen.",
+          "partner_a_default_duration_minutes": "Hoe lang een nieuwe stemming actief blijft voordat die zelf eindigt. Voorbeeld: 240 = 4 uur.",
+          "partner_b_default_duration_minutes": "Hoe lang een nieuwe stemming actief blijft voordat die zelf eindigt. Voorbeeld: 240 = 4 uur.",
+          "duration_presets": "Bijvoorbeeld 15, 30, 60, 120, 240. Elk tussen 15 en 1440."
+        },
+        "submit": "Opslaan"
+      },
+      "partners": {
+        "title": "Namen en telefoons",
+        "description": "De Home Assistant-gebruiker blijft hetzelfde. Entiteiten in dashboards en automatiseringen houden hun ID.",
+        "data": {
+          "partner_a_name": "{partner_a}: naam",
+          "partner_a_notify_service": "{partner_a}: telefoon voor meldingen",
+          "partner_b_name": "{partner_b}: naam",
+          "partner_b_notify_service": "{partner_b}: telefoon voor meldingen"
+        },
+        "data_description": {
+          "partner_a_name": "Zo heet deze persoon in Home Assistant, bijv. Alex.",
+          "partner_a_notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: kies hier de nieuwe telefoon na een aankoop.",
+          "partner_b_name": "Zo heet deze persoon in Home Assistant, bijv. Alex.",
+          "partner_b_notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: kies hier de nieuwe telefoon na een aankoop."
+        },
+        "submit": "Opslaan"
+      }
+    },
+    "error": {
+      "invalid_presets": "Voer minuten tussen 15 en 1440 in, gescheiden door komma's.",
+      "mood_count": "Het moeten er 2 tot 12 stemmingen zijn.",
+      "invalid_path": "Vul een pagina van deze Home Assistant in die met / begint, bijv. /dashboard-us/stemming.",
+      "same_notify": "Er zijn twee verschillende telefoons nodig.",
+      "name_missing": "Vul een naam in."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Maandag",
+        "1": "Dinsdag",
+        "2": "Woensdag",
+        "3": "Donderdag",
+        "4": "Vrijdag",
+        "5": "Zaterdag",
+        "6": "Zondag"
+      }
+    },
+    "summary": {
+      "options": {
+        "off": "Uit",
+        "weekly": "Wekelijks",
+        "monthly": "Maandelijks"
+      }
+    },
+    "response": {
+      "options": {
+        "accept": "Accepteren",
+        "decline": "Afwijzen"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mood": {
+        "name": "{partner} stemming",
+        "state": {
+          "not_set": "Niet ingesteld"
+        }
+      },
+      "mood_duration": {
+        "name": "{partner} duur van de stemming",
+        "state": {
+          "until_reset": "Tot de resettijd"
+        }
+      },
+      "show_mood": {
+        "name": "{partner} stemming tonen",
+        "state": {
+          "off": "Uit",
+          "on": "Aan"
+        }
+      },
+      "count_matches": {
+        "name": "{partner} matches tellen",
+        "state": {
+          "off": "Uit",
+          "on": "Aan"
+        }
+      }
+    },
+    "sensor": {
+      "result": {
+        "name": "Resultaat",
+        "state": {
+          "none": "Geen match",
+          "nudge": "Duwtje",
+          "match": "Match"
+        }
+      },
+      "mood_expires": {
+        "name": "{partner} stemming verloopt"
+      }
+    },
+    "binary_sensor": {
+      "match": {
+        "name": "Match"
+      },
+      "match_accepted": {
+        "name": "Match geaccepteerd"
+      }
+    },
+    "button": {
+      "accept": {
+        "name": "{partner} match accepteren"
+      },
+      "decline": {
+        "name": "{partner} match afwijzen"
+      }
+    }
+  },
+  "exceptions": {
+    "not_yours": {
+      "message": "Je kunt alleen je eigen stemming en instellingen wijzigen."
+    },
+    "not_a_partner": {
+      "message": "Alleen jullie tweeën kunnen dit."
+    },
+    "unknown_partner": {
+      "message": "Onbekende persoon."
+    },
+    "unknown_mood": {
+      "message": "Onbekende stemming."
+    },
+    "no_reset_time": {
+      "message": "Er is geen dagelijkse resettijd ingesteld."
+    },
+    "not_loaded": {
+      "message": "Frisky is niet geladen."
+    },
+    "entry_required": {
+      "message": "Er zijn meerdere stellen ingesteld; kies er een."
+    },
+    "unknown_duration": {
+      "message": "Onbekende duur."
+    }
+  },
+  "services": {
+    "set_mood": {
+      "name": "Stemming instellen",
+      "description": "Stelt de stemming van een persoon in.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Stel",
+          "description": "Alleen nodig bij meerdere stellen."
+        },
+        "partner": {
+          "name": "Persoon",
+          "description": "ID, naam of gebruikers-ID van de persoon."
+        },
+        "mood": {
+          "name": "Stemming",
+          "description": "Stemming-ID, bijv. yes_please."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Standaard: de standaardduur van de persoon."
+        },
+        "until_reset": {
+          "name": "Tot de resettijd",
+          "description": "Stemming houden tot de dagelijkse reset."
+        }
+      }
+    },
+    "clear_mood": {
+      "name": "Stemming wissen",
+      "description": "Wist de stemming van een persoon.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Stel",
+          "description": "Alleen nodig bij meerdere stellen."
+        },
+        "partner": {
+          "name": "Persoon",
+          "description": "ID, naam of gebruikers-ID van de persoon."
+        }
+      }
+    },
+    "extend_mood": {
+      "name": "Stemming verlengen",
+      "description": "Verlengt de stemming van een persoon.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Stel",
+          "description": "Alleen nodig bij meerdere stellen."
+        },
+        "partner": {
+          "name": "Persoon",
+          "description": "ID, naam of gebruikers-ID van de persoon."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Standaard: de standaardduur van de persoon."
+        }
+      }
+    },
+    "respond_to_match": {
+      "name": "Op match reageren",
+      "description": "De huidige match accepteren of afwijzen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Stel",
+          "description": "Alleen nodig bij meerdere stellen."
+        },
+        "partner": {
+          "name": "Persoon",
+          "description": "ID, naam of gebruikers-ID van de persoon."
+        },
+        "response": {
+          "name": "Antwoord",
+          "description": "Accepteren of afwijzen."
+        }
+      }
+    },
+    "get_statistics": {
+      "name": "Statistieken ophalen",
+      "description": "Wanneer en hoe vaak jullie een match hadden (alleen met toestemming van beiden).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Stel",
+          "description": "Alleen nodig bij meerdere stellen."
+        },
+        "from": {
+          "name": "Van",
+          "description": "Standaard: 30 dagen geleden."
+        },
+        "to": {
+          "name": "Tot",
+          "description": "Standaard: vandaag."
+        },
+        "include_entries": {
+          "name": "Lijst met matches toevoegen",
+          "description": "Ook elke match met tijdstip teruggeven."
+        }
+      }
+    },
+    "clear_statistics": {
+      "name": "Statistieken verwijderen",
+      "description": "Verwijdert direct alle vastgelegde matches.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Stel",
+          "description": "Alleen nodig bij meerdere stellen."
+        }
+      }
+    }
+  },
+  "common": {
+    "card_title": "Mijn stemming",
+    "card_no_mood": "Geen stemming gekozen",
+    "card_tap_to_choose": "Tik om te kiezen",
+    "card_left": "nog {time}",
+    "card_until": "tot {time}",
+    "card_result_none": "Geen match",
+    "card_result_nudge": "Duwtje 😏",
+    "card_result_match": "Match 🔥",
+    "card_result_waiting": "Geaccepteerd ✓ – wacht op je partner",
+    "card_result_accepted": "Match geaccepteerd 🎉",
+    "card_since": "sinds {time}",
+    "card_im_in": "Ik doe mee",
+    "card_accept": "Accepteren",
+    "card_decline": "Afwijzen",
+    "card_show_mood": "Mijn stemming tonen",
+    "card_count_matches": "Onze matches tellen",
+    "card_statistics": "Statistieken",
+    "card_last_7_days": "Laatste 7 dagen",
+    "card_last_30_days": "Laatste 30 dagen",
+    "card_matches": "Matches: {count}, geaccepteerd: {accepted}",
+    "card_choose_mood": "Kies je stemming",
+    "card_how_long": "Hoe lang?",
+    "card_done": "Klaar",
+    "card_cancel": "Annuleren",
+    "card_clear": "Stemming wissen",
+    "card_close": "Sluiten",
+    "card_help": "Wat betekent dit?",
+    "card_loading": "Laden …",
+    "card_only_partners": "Alleen jullie twee zien hier je stemming. Niemand anders ziet deze kaart.",
+    "card_error": "Dat is niet gelukt. Probeer het opnieuw.",
+    "card_help_mood": "Stemming: alleen jij ziet je stemming hier. Tik erop om die te wijzigen. Er wordt niets verstuurd tot je op ‘Klaar’ tikt.",
+    "card_help_duration": "Hoe lang: daarna stopt je stemming vanzelf. Voorbeeld: 15 minuten, gekozen om 21:00, eindigt om 21:15. De ring laat zien hoeveel tijd er over is.",
+    "card_help_result": "Resultaat: ‘Match’ betekent dat jullie stemmingen bij elkaar passen. ‘Geen match’ betekent van niet, of dat een van jullie niets heeft gekozen. Er wordt niet verteld welke van de twee. Het resultaat komt ongeveer een minuut na de laatste wijziging, dus je kunt je nog bedenken.",
+    "card_help_nudge": "Duwtje: de een wil wel en de ander zei Misschien, of jullie zeiden allebei Misschien. Wie Misschien zei, krijgt een duwtje met de knop ‘Ik doe mee’. Die maakt van Misschien een Ja, en dan is het een match. Zeiden jullie allebei Misschien, dan moeten jullie allebei tikken. Doe je niets, dan krijgt de ander geen bericht.",
+    "card_help_show_mood": "Uit betekent dat niemand anders je stemming ziet. Aan betekent dat iedereen die deze Home Assistant gebruikt die kan zien, ook zonder match.",
+    "card_help_count_matches": "Telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Het werkt alleen als jullie het allebei aanzetten."
+  }
+}

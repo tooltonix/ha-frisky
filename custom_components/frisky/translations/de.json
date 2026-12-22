@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "partner_a": {
+        "title": "Erste Person",
+        "data": {
+          "name": "Anzeigename",
+          "user_id": "Home-Assistant-Benutzer",
+          "notify_service": "Handy für Benachrichtigungen"
+        },
+        "data_description": {
+          "name": "So erscheint diese Person in Entitätsnamen.",
+          "user_id": "Nur dieser Benutzer kann Stimmung und Einstellungen dieser Person ändern.",
+          "notify_service": "Das eigene Handy dieser Person wählen, keine Uhr und kein Tablet. Beispiel: Blaues Handy (Sam)."
+        }
+      },
+      "partner_b": {
+        "title": "Zweite Person",
+        "data": {
+          "name": "Anzeigename",
+          "user_id": "Home-Assistant-Benutzer",
+          "notify_service": "Handy für Benachrichtigungen"
+        },
+        "data_description": {
+          "name": "So erscheint diese Person in Entitätsnamen.",
+          "user_id": "Nur dieser Benutzer kann Stimmung und Einstellungen dieser Person ändern.",
+          "notify_service": "Das eigene Handy dieser Person wählen, keine Uhr und kein Tablet. Beispiel: Blaues Handy (Sam)."
+        }
+      }
+    },
+    "error": {
+      "same_user": "Ihr braucht zwei verschiedene Benutzer.",
+      "same_notify": "Ihr braucht zwei verschiedene Handys."
+    },
+    "abort": {
+      "single_instance_allowed": "Frisky ist schon eingerichtet. Es gibt ein Paar je Home Assistant."
+    },
+    "create_entry": {
+      "default": "Bitte den vorgeschlagenen Gerätenamen unten so lassen und keinen Bereich wählen: Mit einem Bereich erscheint das Gerät in Bereichsansichten und bei Sprachassistenten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frisky",
+        "description": "Jede Seite wird für sich gespeichert, sobald du auf „Speichern“ tippst.",
+        "menu_options": {
+          "moods": "Stimmungen",
+          "quiet_hours": "Ruhezeiten",
+          "notifications": "Benachrichtigungen",
+          "statistics": "Statistik",
+          "partners": "Namen und Handys",
+          "advanced": "Erweitert"
+        }
+      },
+      "moods": {
+        "title": "Stimmungen",
+        "description": "Wähle eine Stimmung zum Bearbeiten oder + für eine neue.",
+        "data": {
+          "mood": "Stimmung"
+        },
+        "data_description": {
+          "mood": "Leer lassen, um zum Menü zurückzukehren."
+        }
+      },
+      "mood_edit": {
+        "title": "Stimmung",
+        "data": {
+          "name": "Name",
+          "emoji": "Emoji",
+          "blocks_all": "Heißt immer nein",
+          "delete": "Diese Stimmung löschen"
+        },
+        "data_description": {
+          "name": "Steht so in der Stimmungsliste im Dashboard. Beispiel: Kuscheln.",
+          "emoji": "Muss nicht sein, steht vor dem Namen. Beispiel: 🤗",
+          "blocks_all": "Mit dieser Stimmung gibt es nie ein Match oder einen Anstupser, egal was die andere Person wählt. Beispiel: Heute nicht.",
+          "delete": "Entfernt die Stimmung aus der Liste. Ist sie gerade aktiv, endet sie ohne Nachricht."
+        },
+        "submit": "Speichern"
+      },
+      "mood_rules": {
+        "title": "Was passt zu {mood}?",
+        "description": "Was zwischen den vier mitgelieferten Stimmungen passiert, ist fest. Hier wählst du nur für eigene Stimmungen.",
+        "data": {
+          "matches_with": "Match mit",
+          "nudge_with": "Anstupser mit"
+        },
+        "data_description": {
+          "matches_with": "Ihr bekommt beide eine Match-Nachricht. Beispiel: Kuscheln passt zu Gerne. Steht eine Stimmung in beiden Listen, zählt das Match.",
+          "nudge_with": "Wer unentschlossen ist, bekommt einen Anstupser mit dem Knopf „Bin dabei“. Beispiel: Kuscheln und Vielleicht."
+        },
+        "submit": "Speichern"
+      },
+      "quiet_hours": {
+        "title": "Ruhezeiten",
+        "description": "Nachrichten warten bis zum Ende der Ruhezeit – und kommen nur, wenn sie dann noch stimmen.",
+        "menu_options": {
+          "quiet_hours_partner_a": "{partner_a}",
+          "quiet_hours_partner_b": "{partner_b}"
+        }
+      },
+      "quiet_hours_partner_a": {
+        "title": "Ruhezeiten – {partner}",
+        "description": "In diesen Zeiten kommt keine Nachricht. Beispiel: Nacht von 22:00 bis 07:00. Eine Nachricht von 23:00 kommt dann um 07:00, aber nur, wenn sie noch stimmt. Bis zu drei Fenster.",
+        "data": {
+          "window_1_enabled": "Fenster 1 aktiv",
+          "window_1_start": "Fenster 1: von",
+          "window_1_end": "Fenster 1: bis",
+          "window_1_weekdays": "Fenster 1: an diesen Tagen (Starttag)",
+          "window_2_enabled": "Fenster 2 aktiv",
+          "window_2_start": "Fenster 2: von",
+          "window_2_end": "Fenster 2: bis",
+          "window_2_weekdays": "Fenster 2: an diesen Tagen (Starttag)",
+          "window_3_enabled": "Fenster 3 aktiv",
+          "window_3_start": "Fenster 3: von",
+          "window_3_end": "Fenster 3: bis",
+          "window_3_weekdays": "Fenster 3: an diesen Tagen (Starttag)"
+        },
+        "data_description": {
+          "window_1_enabled": "Nur eingeschaltete Fenster zählen.",
+          "window_1_start": "Ab dieser Uhrzeit warten Nachrichten. Beispiel: 22:00.",
+          "window_1_end": "Zu dieser Uhrzeit kommen wartende Nachrichten an. Sie darf am nächsten Tag liegen. Beispiel: 07:00.",
+          "window_1_weekdays": "Es zählt der Tag, an dem das Fenster beginnt. Beispiel: Freitag 22:00 bis 07:00 endet am Samstagmorgen."
+        },
+        "submit": "Speichern"
+      },
+      "quiet_hours_partner_b": {
+        "title": "Ruhezeiten – {partner}",
+        "description": "In diesen Zeiten kommt keine Nachricht. Beispiel: Nacht von 22:00 bis 07:00. Eine Nachricht von 23:00 kommt dann um 07:00, aber nur, wenn sie noch stimmt. Bis zu drei Fenster.",
+        "data": {
+          "window_1_enabled": "Fenster 1 aktiv",
+          "window_1_start": "Fenster 1: von",
+          "window_1_end": "Fenster 1: bis",
+          "window_1_weekdays": "Fenster 1: an diesen Tagen (Starttag)",
+          "window_2_enabled": "Fenster 2 aktiv",
+          "window_2_start": "Fenster 2: von",
+          "window_2_end": "Fenster 2: bis",
+          "window_2_weekdays": "Fenster 2: an diesen Tagen (Starttag)",
+          "window_3_enabled": "Fenster 3 aktiv",
+          "window_3_start": "Fenster 3: von",
+          "window_3_end": "Fenster 3: bis",
+          "window_3_weekdays": "Fenster 3: an diesen Tagen (Starttag)"
+        },
+        "data_description": {
+          "window_1_enabled": "Nur eingeschaltete Fenster zählen.",
+          "window_1_start": "Ab dieser Uhrzeit warten Nachrichten. Beispiel: 22:00.",
+          "window_1_end": "Zu dieser Uhrzeit kommen wartende Nachrichten an. Sie darf am nächsten Tag liegen. Beispiel: 07:00.",
+          "window_1_weekdays": "Es zählt der Tag, an dem das Fenster beginnt. Beispiel: Freitag 22:00 bis 07:00 endet am Samstagmorgen."
+        },
+        "submit": "Speichern"
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "description": "Texte diskret halten: Sie können auf dem Sperrbildschirm erscheinen.",
+        "data": {
+          "nudge_notifications": "Anstupser-Benachrichtigungen senden",
+          "partner_a_self_confirmation": "{partner_a}: mir bestätigen, dass meine Stimmung aktiv ist",
+          "partner_b_self_confirmation": "{partner_b}: mir bestätigen, dass meine Stimmung aktiv ist",
+          "dashboard_path": "Seite beim Antippen",
+          "message_nudge": "Anstupser (an die unentschlossene Person)",
+          "message_accept_pending": "Angenommen, wartet auf die andere Person",
+          "message_match": "Match",
+          "message_match_accepted": "Match angenommen",
+          "message_match_declined": "Match abgelehnt",
+          "message_match_ended": "Match vorbei",
+          "message_expiry_reminder": "Läuft bald ab",
+          "message_self_confirmation": "Bestätigung an dich selbst ({time} = bis)",
+          "message_summary_weekly": "Wochenrückblick ({count} = Matches)",
+          "message_summary_monthly": "Monatsrückblick ({count} = Matches)"
+        },
+        "data_description": {
+          "nudge_notifications": "Sagt eine Person Vielleicht und die andere Gerne, bekommt die unentschlossene einen Anstupser. Aus: keine Nachricht, ihr seht es nur im Dashboard.",
+          "partner_a_self_confirmation": "Du bekommst eine kurze Push-Nachricht: Deine Stimmung ist gesetzt, und bis wann. Hilfreich, weil deine eigene Stimmung im Dashboard versteckt ist.",
+          "partner_b_self_confirmation": "Du bekommst eine kurze Push-Nachricht: Deine Stimmung ist gesetzt, und bis wann. Hilfreich, weil deine eigene Stimmung im Dashboard versteckt ist.",
+          "dashboard_path": "Diese Dashboard-Seite öffnet sich, wenn du eine Nachricht antippst, z. B. /dashboard-us/stimmung. Öffne die Seite mit der Karte im Browser und kopiere den Teil der Adresse nach dem Rechnernamen. Leer: Home Assistant öffnet sich wie gewohnt.",
+          "message_nudge": "Geht an die Person mit Vielleicht.",
+          "message_accept_pending": "Geht an dich, wenn du angenommen hast und die andere Person noch nicht geantwortet hat.",
+          "message_match": "Geht an euch beide, wenn eure Stimmungen zusammenpassen.",
+          "message_match_accepted": "Geht an euch beide, wenn beide angenommen haben.",
+          "message_match_declined": "Geht an die andere Person, wenn jemand von euch ablehnt. Ein Grund steht nicht dabei.",
+          "message_match_ended": "Geht an euch beide, wenn ein Match endet, weil jemand die Stimmung geändert hat. Wer es war, steht nicht dabei. Läuft das Match einfach ab, kommt keine Nachricht.",
+          "message_expiry_reminder": "Geht an dich, kurz bevor deine Stimmung endet, mit dem Knopf „Verlängern“.",
+          "message_self_confirmation": "Kommt nur, wenn die Bestätigung oben an ist. Aus {time} wird die Uhrzeit, z. B. 21:30.",
+          "message_summary_weekly": "Kommt nur, wenn unter Statistik der Rückblick auf Wöchentlich steht. Aus {count} wird die Zahl der Matches, z. B. 3.",
+          "message_summary_monthly": "Kommt nur, wenn unter Statistik der Rückblick auf Monatlich steht. Aus {count} wird die Zahl der Matches, z. B. 6."
+        },
+        "submit": "Speichern"
+      },
+      "statistics": {
+        "title": "Statistik",
+        "description": "Matches werden nur gezählt, solange ihr beide 'Unsere Matches zählen' eingeschaltet habt.",
+        "data": {
+          "statistics_retention_days": "Aufbewahren (Tage)",
+          "statistics_summary": "Rückblick",
+          "summary_time": "Uhrzeit des Rückblicks",
+          "record_nudge": "Auch Anstupser zählen"
+        },
+        "data_description": {
+          "statistics_retention_days": "Ältere Matches werden von selbst gelöscht. Beispiel: 365 = ein Jahr.",
+          "statistics_summary": "Eine kurze Nachricht an euch beide mit der Zahl der Matches. Beispiel: „Diese Woche: 3 Matches“.",
+          "summary_time": "Wöchentlich: montags um diese Uhrzeit. Monatlich: am 1. um diese Uhrzeit. Beispiel: 10:00.",
+          "record_nudge": "Aus: Nur echte Matches werden gezählt. An: Anstupser werden zusätzlich gezählt, getrennt davon."
+        },
+        "submit": "Speichern"
+      },
+      "advanced": {
+        "title": "Erweitert",
+        "description": "Das funktioniert alles auch mit den Standardwerten.",
+        "data": {
+          "debounce_seconds": "Kurz warten, bevor ein Push rausgeht (Sekunden)",
+          "match_hold_minutes": "Match-Zeit (Minuten)",
+          "clear_after_match_minutes": "Stimmungen nach einem Match löschen (Minuten, 0 = aus)",
+          "expiry_reminder_minutes": "Vor Ablauf erinnern (Minuten, 0 = aus)",
+          "daily_reset_time": "Tägliche Reset-Zeit (leer = aus)",
+          "reciprocal_sharing": "Stimmungen nur zeigen, wenn beide ihre zeigen",
+          "partner_a_default_duration_minutes": "{partner_a}: Stimmung gilt (Minuten)",
+          "partner_b_default_duration_minutes": "{partner_b}: Stimmung gilt (Minuten)",
+          "duration_presets": "Dauer-Auswahl im Dashboard (Minuten, mit Komma getrennt)"
+        },
+        "data_description": {
+          "debounce_seconds": "Zeit zum Umentscheiden: Änderst du deine Stimmung in dieser Zeit noch einmal, geht kein Push raus. Beispiel: 60 = eine Minute.",
+          "match_hold_minutes": "Nach einem Match (oder Annehmen) bleiben beide Stimmungen mindestens so lange aktiv. Beispiel: 120 = zwei Stunden.",
+          "clear_after_match_minutes": "So lange nach dem Match enden beide Stimmungen von selbst. Beispiel: 180 = drei Stunden.",
+          "expiry_reminder_minutes": "So lange vor dem Ende deiner Stimmung kommt eine Nachricht, damit du verlängern kannst. Bei kürzeren Stimmungen kommt keine. Beispiel: 30, Stimmung bis 22:00, Nachricht um 21:30.",
+          "daily_reset_time": "Jeden Tag um diese Uhrzeit enden beide Stimmungen ohne Nachricht. Beispiel: 04:00, dann beginnt jeder Tag neu.",
+          "reciprocal_sharing": "Beispiel: Nur Alex zeigt die eigene Stimmung. Dann bleiben beide verborgen, bis auch Sam sie zeigt.",
+          "partner_a_default_duration_minutes": "So lange bleibt eine neue Stimmung aktiv, dann erlischt sie von selbst. Im Dashboard lässt sich eine andere Dauer wählen. Beispiel: 30 = eine halbe Stunde.",
+          "partner_b_default_duration_minutes": "So lange bleibt eine neue Stimmung aktiv, dann erlischt sie von selbst. Im Dashboard lässt sich eine andere Dauer wählen. Beispiel: 30 = eine halbe Stunde.",
+          "duration_presets": "Zum Beispiel 15, 30, 60, 120, 240. Jeweils zwischen 15 und 1440."
+        },
+        "submit": "Speichern"
+      },
+      "partners": {
+        "title": "Namen und Handys",
+        "description": "Der Home-Assistant-Benutzer bleibt gleich. Entitäten in Dashboards und Automationen behalten ihre IDs.",
+        "data": {
+          "partner_a_name": "{partner_a}: Name",
+          "partner_a_notify_service": "{partner_a}: Handy für Nachrichten",
+          "partner_b_name": "{partner_b}: Name",
+          "partner_b_notify_service": "{partner_b}: Handy für Nachrichten"
+        },
+        "data_description": {
+          "partner_a_name": "So heißt diese Person in Home Assistant, z. B. Alex.",
+          "partner_a_notify_service": "Wähle das eigene Handy dieser Person, keine Uhr und kein Tablet. Beispiel: Nach dem Kauf eines neuen Handys hier das neue auswählen.",
+          "partner_b_name": "So heißt diese Person in Home Assistant, z. B. Alex.",
+          "partner_b_notify_service": "Wähle das eigene Handy dieser Person, keine Uhr und kein Tablet. Beispiel: Nach dem Kauf eines neuen Handys hier das neue auswählen."
+        },
+        "submit": "Speichern"
+      }
+    },
+    "error": {
+      "invalid_presets": "Minuten zwischen 15 und 1440 eingeben, mit Komma getrennt.",
+      "mood_count": "Es müssen 2 bis 12 Stimmungen sein.",
+      "invalid_path": "Gib eine Seite dieses Home Assistant ein, die mit / beginnt, z. B. /dashboard-us/stimmung.",
+      "same_notify": "Ihr braucht zwei verschiedene Handys.",
+      "name_missing": "Gib einen Namen ein."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Montag",
+        "1": "Dienstag",
+        "2": "Mittwoch",
+        "3": "Donnerstag",
+        "4": "Freitag",
+        "5": "Samstag",
+        "6": "Sonntag"
+      }
+    },
+    "summary": {
+      "options": {
+        "off": "Aus",
+        "weekly": "Wöchentlich",
+        "monthly": "Monatlich"
+      }
+    },
+    "response": {
+      "options": {
+        "accept": "Annehmen",
+        "decline": "Ablehnen"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mood": {
+        "name": "{partner} Stimmung",
+        "state": {
+          "not_set": "Nicht gesetzt"
+        }
+      },
+      "mood_duration": {
+        "name": "{partner} Dauer der Stimmung",
+        "state": {
+          "until_reset": "Bis Reset-Zeit"
+        }
+      },
+      "show_mood": {
+        "name": "{partner} Stimmung zeigen",
+        "state": {
+          "off": "Aus",
+          "on": "An"
+        }
+      },
+      "count_matches": {
+        "name": "{partner} Matches zählen",
+        "state": {
+          "off": "Aus",
+          "on": "An"
+        }
+      }
+    },
+    "sensor": {
+      "result": {
+        "name": "Ergebnis",
+        "state": {
+          "none": "Kein Match",
+          "nudge": "Anstupser",
+          "match": "Match"
+        }
+      },
+      "mood_expires": {
+        "name": "{partner} Stimmung läuft ab"
+      }
+    },
+    "binary_sensor": {
+      "match": {
+        "name": "Match"
+      },
+      "match_accepted": {
+        "name": "Match angenommen"
+      }
+    },
+    "button": {
+      "accept": {
+        "name": "{partner} Match annehmen"
+      },
+      "decline": {
+        "name": "{partner} Match ablehnen"
+      }
+    }
+  },
+  "exceptions": {
+    "not_yours": {
+      "message": "Du kannst nur deine eigene Stimmung und Einstellungen ändern."
+    },
+    "not_a_partner": {
+      "message": "Das könnt nur ihr beide."
+    },
+    "unknown_partner": {
+      "message": "Unbekannte Person."
+    },
+    "unknown_mood": {
+      "message": "Unbekannte Stimmung."
+    },
+    "no_reset_time": {
+      "message": "Es ist keine tägliche Reset-Zeit eingestellt."
+    },
+    "not_loaded": {
+      "message": "Frisky ist nicht geladen."
+    },
+    "entry_required": {
+      "message": "Es sind mehrere Paare eingerichtet; wähle eines."
+    },
+    "unknown_duration": {
+      "message": "Unbekannte Dauer."
+    }
+  },
+  "services": {
+    "set_mood": {
+      "name": "Stimmung setzen",
+      "description": "Setzt die Stimmung einer Person.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Paar",
+          "description": "Nur bei mehreren Paaren nötig."
+        },
+        "partner": {
+          "name": "Person",
+          "description": "ID, Name oder Benutzer-ID der Person."
+        },
+        "mood": {
+          "name": "Stimmung",
+          "description": "Stimmungs-ID, z. B. yes_please."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Standard: die Standard-Dauer der Person."
+        },
+        "until_reset": {
+          "name": "Bis Reset-Zeit",
+          "description": "Stimmung bis zum täglichen Reset behalten."
+        }
+      }
+    },
+    "clear_mood": {
+      "name": "Stimmung löschen",
+      "description": "Löscht die Stimmung einer Person.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Paar",
+          "description": "Nur bei mehreren Paaren nötig."
+        },
+        "partner": {
+          "name": "Person",
+          "description": "ID, Name oder Benutzer-ID der Person."
+        }
+      }
+    },
+    "extend_mood": {
+      "name": "Stimmung verlängern",
+      "description": "Verlängert die Stimmung einer Person.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Paar",
+          "description": "Nur bei mehreren Paaren nötig."
+        },
+        "partner": {
+          "name": "Person",
+          "description": "ID, Name oder Benutzer-ID der Person."
+        },
+        "duration": {
+          "name": "Dauer",
+          "description": "Standard: die Standard-Dauer der Person."
+        }
+      }
+    },
+    "respond_to_match": {
+      "name": "Auf Match antworten",
+      "description": "Aktuellen Match annehmen oder ablehnen.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Paar",
+          "description": "Nur bei mehreren Paaren nötig."
+        },
+        "partner": {
+          "name": "Person",
+          "description": "ID, Name oder Benutzer-ID der Person."
+        },
+        "response": {
+          "name": "Antwort",
+          "description": "Annehmen oder ablehnen."
+        }
+      }
+    },
+    "get_statistics": {
+      "name": "Statistik abrufen",
+      "description": "Wann und wie oft ihr einen Match hattet (nur mit Zustimmung beider).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Paar",
+          "description": "Nur bei mehreren Paaren nötig."
+        },
+        "from": {
+          "name": "Von",
+          "description": "Standard: vor 30 Tagen."
+        },
+        "to": {
+          "name": "Bis",
+          "description": "Standard: heute."
+        },
+        "include_entries": {
+          "name": "Liste der Matches einschließen",
+          "description": "Auch jeden Match mit Uhrzeit zurückgeben."
+        }
+      }
+    },
+    "clear_statistics": {
+      "name": "Statistik löschen",
+      "description": "Löscht sofort alle aufgezeichneten Matches.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Paar",
+          "description": "Nur bei mehreren Paaren nötig."
+        }
+      }
+    }
+  },
+  "common": {
+    "card_title": "Meine Stimmung",
+    "card_no_mood": "Keine Stimmung gesetzt",
+    "card_tap_to_choose": "Zum Auswählen antippen",
+    "card_left": "noch {time}",
+    "card_until": "bis {time}",
+    "card_result_none": "Kein Match",
+    "card_result_nudge": "Anstupser 😏",
+    "card_result_match": "Match 🔥",
+    "card_result_waiting": "Angenommen ✓ – wartet auf deinen Schatz",
+    "card_result_accepted": "Match angenommen 🎉",
+    "card_since": "seit {time}",
+    "card_im_in": "Bin dabei",
+    "card_accept": "Annehmen",
+    "card_decline": "Ablehnen",
+    "card_show_mood": "Stimmung zeigen",
+    "card_count_matches": "Matches zählen",
+    "card_statistics": "Statistik",
+    "card_last_7_days": "Letzte 7 Tage",
+    "card_last_30_days": "Letzte 30 Tage",
+    "card_matches": "Matches: {count}, angenommen: {accepted}",
+    "card_choose_mood": "Stimmung wählen",
+    "card_how_long": "Wie lange?",
+    "card_done": "Fertig",
+    "card_cancel": "Abbrechen",
+    "card_clear": "Stimmung löschen",
+    "card_close": "Schließen",
+    "card_help": "Was bedeutet das?",
+    "card_loading": "Lädt …",
+    "card_only_partners": "Nur ihr beide seht hier eure Stimmung. Für alle anderen ist diese Karte unsichtbar.",
+    "card_error": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "card_help_mood": "Stimmung: Deine Stimmung siehst hier nur du. Zum Ändern antippen. Gesendet wird erst mit „Fertig“.",
+    "card_help_duration": "Wie lange: Danach erlischt deine Stimmung von selbst. Beispiel: 15 Minuten, um 21:00 Uhr gewählt, endet um 21:15 Uhr. Der Ring zeigt, wie viel Zeit noch bleibt.",
+    "card_help_result": "Ergebnis: „Match“ heißt, eure Stimmungen passen zusammen. „Kein Match“ heißt, sie passen nicht, oder einer von euch hat nichts gewählt. Was davon zutrifft, wird nicht verraten. Das Ergebnis kommt etwa eine Minute nach der letzten Änderung. So kannst du dich noch umentscheiden.",
+    "card_help_nudge": "Anstupser: Eine Person will, die andere sagt Vielleicht, oder ihr sagt beide Vielleicht. Wer Vielleicht gesagt hat, bekommt dann einen Anstupser mit dem Knopf „Bin dabei“. Er macht aus dem Vielleicht ein Ja, und ihr habt ein Match. Habt ihr beide Vielleicht gesagt, müsst ihr auch beide tippen. Tust du nichts, bekommt die andere Person keine Nachricht.",
+    "card_help_show_mood": "Bei „Aus“ sieht niemand sonst deine Stimmung. Bei „An“ können sie alle sehen, die dieses Home Assistant nutzen, auch ohne Match.",
+    "card_help_count_matches": "Zählt, wie oft ihr ein Match hattet, nie eure Stimmungen. Das klappt nur, wenn ihr es beide einschaltet."
+  }
+}

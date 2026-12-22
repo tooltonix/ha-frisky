@@ -1,0 +1,12 @@
+# Local development instance with the integration mounted read-only.
+# Usage: docker compose -f docker-compose.dev.yml up
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    ports:
+      - "8123:8123"
+    volumes:
+      - ./config:/config
+      - ./custom_components/frisky:/config/custom_components/frisky:ro
+    environment:
+      - TZ=Europe/Berlin

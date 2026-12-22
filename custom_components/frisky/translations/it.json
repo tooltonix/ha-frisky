@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "partner_a": {
+        "title": "Prima persona",
+        "data": {
+          "name": "Nome visualizzato",
+          "user_id": "Utente Home Assistant",
+          "notify_service": "Telefono per le notifiche"
+        },
+        "data_description": {
+          "name": "Come appare questa persona nei nomi delle entità.",
+          "user_id": "Solo questo utente può modificare umore e impostazioni di questa persona.",
+          "notify_service": "Scegli il telefono personale di questa persona, non un orologio o un tablet. Esempio: Telefono blu (Sam)."
+        }
+      },
+      "partner_b": {
+        "title": "Seconda persona",
+        "data": {
+          "name": "Nome visualizzato",
+          "user_id": "Utente Home Assistant",
+          "notify_service": "Telefono per le notifiche"
+        },
+        "data_description": {
+          "name": "Come appare questa persona nei nomi delle entità.",
+          "user_id": "Solo questo utente può modificare umore e impostazioni di questa persona.",
+          "notify_service": "Scegli il telefono personale di questa persona, non un orologio o un tablet. Esempio: Telefono blu (Sam)."
+        }
+      }
+    },
+    "error": {
+      "same_user": "Servono due utenti diversi.",
+      "same_notify": "Servono due telefoni diversi."
+    },
+    "abort": {
+      "single_instance_allowed": "Frisky è già configurato. Supporta una coppia per Home Assistant."
+    },
+    "create_entry": {
+      "default": "Lascia il nome del dispositivo proposto qui sotto e non scegliere alcuna area: con un'area, il dispositivo compare nelle viste per area e negli assistenti vocali."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frisky",
+        "description": "Ogni pagina viene salvata da sola appena scegli «Salva».",
+        "menu_options": {
+          "moods": "Umori",
+          "quiet_hours": "Ore di silenzio",
+          "notifications": "Notifiche",
+          "statistics": "Statistiche",
+          "partners": "Nomi e telefoni",
+          "advanced": "Avanzate"
+        }
+      },
+      "moods": {
+        "title": "Umori",
+        "description": "Scegli un umore da modificare, o + per aggiungerne uno.",
+        "data": {
+          "mood": "Umore"
+        },
+        "data_description": {
+          "mood": "Lascia vuoto per tornare al menu."
+        }
+      },
+      "mood_edit": {
+        "title": "Umore",
+        "data": {
+          "name": "Nome",
+          "emoji": "Emoji",
+          "blocks_all": "Significa sempre no",
+          "delete": "Elimina questo umore"
+        },
+        "data_description": {
+          "name": "Appare nell'elenco degli umori nella dashboard. Esempio: Coccole.",
+          "emoji": "Facoltativo, appare prima del nome. Esempio: 🤗",
+          "blocks_all": "Con questo umore non c'è mai match né spintarella, qualunque cosa scelga l'altra persona. Esempio: Stasera no.",
+          "delete": "Rimuove l'umore dall'elenco. Se è attivo in questo momento, finisce senza messaggio."
+        },
+        "submit": "Salva"
+      },
+      "mood_rules": {
+        "title": "Cosa va bene con {mood}?",
+        "description": "I risultati tra i quattro umori predefiniti sono fissi. Qui scegli solo per i tuoi umori personalizzati.",
+        "data": {
+          "matches_with": "Match con",
+          "nudge_with": "Spintarella con"
+        },
+        "data_description": {
+          "matches_with": "Riceverete entrambi una notifica di match. Esempio: Coccole va con Sì, grazie. Se un umore è in entrambe le liste, conta il match.",
+          "nudge_with": "La persona indecisa riceve una spintarella con il pulsante «Ci sto». Esempio: Coccole e Forse."
+        },
+        "submit": "Salva"
+      },
+      "quiet_hours": {
+        "title": "Ore di silenzio",
+        "description": "I messaggi attendono la fine delle ore di silenzio e arrivano solo se sono ancora validi.",
+        "menu_options": {
+          "quiet_hours_partner_a": "{partner_a}",
+          "quiet_hours_partner_b": "{partner_b}"
+        }
+      },
+      "quiet_hours_partner_a": {
+        "title": "Ore di silenzio – {partner}",
+        "description": "Nessun messaggio in questi orari. Esempio: notte dalle 22:00 alle 07:00. Un messaggio delle 23:00 arriva così alle 07:00, ma solo se è ancora valido. Fino a tre fasce.",
+        "data": {
+          "window_1_enabled": "Fascia 1 attiva",
+          "window_1_start": "Fascia 1: da",
+          "window_1_end": "Fascia 1: a",
+          "window_1_weekdays": "Fascia 1: in questi giorni (giorno di inizio)",
+          "window_2_enabled": "Fascia 2 attiva",
+          "window_2_start": "Fascia 2: da",
+          "window_2_end": "Fascia 2: a",
+          "window_2_weekdays": "Fascia 2: in questi giorni (giorno di inizio)",
+          "window_3_enabled": "Fascia 3 attiva",
+          "window_3_start": "Fascia 3: da",
+          "window_3_end": "Fascia 3: a",
+          "window_3_weekdays": "Fascia 3: in questi giorni (giorno di inizio)"
+        },
+        "data_description": {
+          "window_1_enabled": "Contano solo le fasce attivate.",
+          "window_1_start": "Da quest'ora in poi i messaggi aspettano. Esempio: 22:00.",
+          "window_1_end": "A quest'ora arrivano i messaggi in attesa. Può essere il giorno dopo. Esempio: 07:00.",
+          "window_1_weekdays": "Conta il giorno in cui inizia la fascia. Esempio: venerdì dalle 22:00 alle 07:00 finisce sabato mattina."
+        },
+        "submit": "Salva"
+      },
+      "quiet_hours_partner_b": {
+        "title": "Ore di silenzio – {partner}",
+        "description": "Nessun messaggio in questi orari. Esempio: notte dalle 22:00 alle 07:00. Un messaggio delle 23:00 arriva così alle 07:00, ma solo se è ancora valido. Fino a tre fasce.",
+        "data": {
+          "window_1_enabled": "Fascia 1 attiva",
+          "window_1_start": "Fascia 1: da",
+          "window_1_end": "Fascia 1: a",
+          "window_1_weekdays": "Fascia 1: in questi giorni (giorno di inizio)",
+          "window_2_enabled": "Fascia 2 attiva",
+          "window_2_start": "Fascia 2: da",
+          "window_2_end": "Fascia 2: a",
+          "window_2_weekdays": "Fascia 2: in questi giorni (giorno di inizio)",
+          "window_3_enabled": "Fascia 3 attiva",
+          "window_3_start": "Fascia 3: da",
+          "window_3_end": "Fascia 3: a",
+          "window_3_weekdays": "Fascia 3: in questi giorni (giorno di inizio)"
+        },
+        "data_description": {
+          "window_1_enabled": "Contano solo le fasce attivate.",
+          "window_1_start": "Da quest'ora in poi i messaggi aspettano. Esempio: 22:00.",
+          "window_1_end": "A quest'ora arrivano i messaggi in attesa. Può essere il giorno dopo. Esempio: 07:00.",
+          "window_1_weekdays": "Conta il giorno in cui inizia la fascia. Esempio: venerdì dalle 22:00 alle 07:00 finisce sabato mattina."
+        },
+        "submit": "Salva"
+      },
+      "notifications": {
+        "title": "Notifiche",
+        "description": "Mantieni testi discreti: possono apparire sulla schermata di blocco.",
+        "data": {
+          "nudge_notifications": "Invia notifiche di spintarella",
+          "partner_a_self_confirmation": "{partner_a}: confermami il mio stato d'animo",
+          "partner_b_self_confirmation": "{partner_b}: confermami il mio stato d'animo",
+          "dashboard_path": "Pagina da aprire",
+          "message_nudge": "Spintarella (alla persona indecisa)",
+          "message_accept_pending": "Accettato, in attesa dell'altra persona",
+          "message_match": "Match",
+          "message_match_accepted": "Match accettato",
+          "message_match_declined": "Match rifiutato",
+          "message_match_ended": "Match finito",
+          "message_expiry_reminder": "Scade a breve",
+          "message_self_confirmation": "Conferma per te ({time} = fino a)",
+          "message_summary_weekly": "Riepilogo settimanale ({count} = match)",
+          "message_summary_monthly": "Riepilogo mensile ({count} = match)"
+        },
+        "data_description": {
+          "nudge_notifications": "Se una persona dice Forse e l'altra Sì, grazie, la persona indecisa riceve una spintarella. Disattivato: nessun messaggio, lo vedete solo nella dashboard.",
+          "partner_a_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
+          "partner_b_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
+          "dashboard_path": "La pagina della plancia che si apre quando tocchi una notifica, ad es. /dashboard-us/umore. Apri nel browser la pagina con la scheda e copia la parte dell'indirizzo dopo il nome del server. Vuoto: Home Assistant si apre come al solito.",
+          "message_nudge": "Va a chi ha detto Forse.",
+          "message_accept_pending": "Arriva a te dopo che hai accettato, finché l'altra persona non ha ancora risposto.",
+          "message_match": "Arriva a entrambi quando i vostri umori coincidono.",
+          "message_match_accepted": "Arriva a entrambi quando avete accettato entrambi.",
+          "message_match_declined": "Arriva all'altra persona in caso di rifiuto. Non viene indicato il motivo.",
+          "message_match_ended": "Arriva a entrambi quando un match finisce perché una persona ha cambiato umore. Non dice chi. Se il match scade semplicemente, non arriva alcun messaggio.",
+          "message_expiry_reminder": "Arriva a te poco prima che il tuo umore finisca, con il pulsante «Prolunga».",
+          "message_self_confirmation": "Viene inviato solo se la conferma qui sopra è attiva. {time} diventa l'orario di fine, ad es. 21:30.",
+          "message_summary_weekly": "Viene inviato solo se il riepilogo settimanale è attivo in Statistiche. {count} diventa il numero di match, ad es. 3.",
+          "message_summary_monthly": "Viene inviato solo se il riepilogo mensile è attivo in Statistiche. {count} diventa il numero di match, ad es. 6."
+        },
+        "submit": "Salva"
+      },
+      "statistics": {
+        "title": "Statistiche",
+        "description": "I match vengono contati solo se entrambi attivate «Conta i match».",
+        "data": {
+          "statistics_retention_days": "Conserva per (giorni)",
+          "statistics_summary": "Riepilogo",
+          "summary_time": "Ora del riepilogo",
+          "record_nudge": "Conta anche le spintarelle"
+        },
+        "data_description": {
+          "statistics_retention_days": "I match più vecchi vengono cancellati da soli. Esempio: 365 = un anno.",
+          "statistics_summary": "Un breve messaggio a entrambi con il numero di match. Esempio: «Questa settimana: 3 match».",
+          "summary_time": "Settimanale: il lunedì a quest'ora. Mensile: il giorno 1 a quest'ora. Esempio: 10:00.",
+          "record_nudge": "Disattivato: si contano solo i match veri. Attivato: le spintarelle vengono contate anche, separatamente."
+        },
+        "submit": "Salva"
+      },
+      "advanced": {
+        "title": "Avanzate",
+        "description": "Tutto questo funziona bene con i valori predefiniti.",
+        "data": {
+          "debounce_seconds": "Attesa prima di inviare una notifica (secondi)",
+          "match_hold_minutes": "Tempo del match (minuti)",
+          "clear_after_match_minutes": "Cancella gli umori dopo un match (minuti, 0 = disattivato)",
+          "expiry_reminder_minutes": "Ricorda prima della scadenza (minuti, 0 = disattivato)",
+          "daily_reset_time": "Ora di reset giornaliero (vuoto = disattivato)",
+          "reciprocal_sharing": "Mostra gli umori solo se entrambi mostrano il proprio",
+          "partner_a_default_duration_minutes": "{partner_a}: lo stato d'animo dura (minuti)",
+          "partner_b_default_duration_minutes": "{partner_b}: lo stato d'animo dura (minuti)",
+          "duration_presets": "Scelte di durata nella dashboard (minuti, separati da virgole)"
+        },
+        "data_description": {
+          "debounce_seconds": "Tempo per ripensarci: se cambi di nuovo stato d'animo entro questo tempo, non viene inviata alcuna notifica. Esempio: 60 = un minuto.",
+          "match_hold_minutes": "Dopo un match (o un'accettazione), entrambi gli umori restano attivi almeno per questo tempo. Esempio: 120 = due ore.",
+          "clear_after_match_minutes": "Entrambi gli umori finiscono da soli dopo questo tempo dal match. Esempio: 180 = tre ore.",
+          "expiry_reminder_minutes": "Ricevi un messaggio questo tempo prima che il tuo umore finisca, così puoi prolungarlo. Gli umori più brevi non ne ricevono. Esempio: 30, umore fino alle 22:00, messaggio alle 21:30.",
+          "daily_reset_time": "Ogni giorno a quest'ora entrambi gli umori finiscono senza messaggio. Esempio: 04:00, così ogni giorno ricomincia da zero.",
+          "reciprocal_sharing": "Esempio: solo Alex mostra il proprio umore. Allora quello di Sam resta nascosto, e anche quello di Alex, finché entrambi non mostrano il proprio.",
+          "partner_a_default_duration_minutes": "Quanto a lungo un nuovo stato d'animo resta attivo prima di terminare da solo. Esempio: 240 = 4 ore.",
+          "partner_b_default_duration_minutes": "Quanto a lungo un nuovo stato d'animo resta attivo prima di terminare da solo. Esempio: 240 = 4 ore.",
+          "duration_presets": "Ad esempio 15, 30, 60, 120, 240. Ognuno tra 15 e 1440."
+        },
+        "submit": "Salva"
+      },
+      "partners": {
+        "title": "Nomi e telefoni",
+        "description": "L'utente di Home Assistant resta lo stesso. Le entità in plance e automazioni mantengono i loro ID.",
+        "data": {
+          "partner_a_name": "{partner_a}: nome",
+          "partner_a_notify_service": "{partner_a}: telefono per le notifiche",
+          "partner_b_name": "{partner_b}: nome",
+          "partner_b_notify_service": "{partner_b}: telefono per le notifiche"
+        },
+        "data_description": {
+          "partner_a_name": "Come appare questa persona in Home Assistant, ad es. Alex.",
+          "partner_a_notify_service": "Scegli il telefono di questa persona, non un orologio o un tablet. Esempio: dopo aver comprato un nuovo telefono, sceglilo qui.",
+          "partner_b_name": "Come appare questa persona in Home Assistant, ad es. Alex.",
+          "partner_b_notify_service": "Scegli il telefono di questa persona, non un orologio o un tablet. Esempio: dopo aver comprato un nuovo telefono, sceglilo qui."
+        },
+        "submit": "Salva"
+      }
+    },
+    "error": {
+      "invalid_presets": "Inserisci minuti tra 15 e 1440, separati da virgole.",
+      "mood_count": "Devono essere da 2 a 12 umori.",
+      "invalid_path": "Inserisci una pagina di questo Home Assistant che inizia con /, ad es. /dashboard-us/umore.",
+      "same_notify": "Servono due telefoni diversi.",
+      "name_missing": "Inserisci un nome."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Lunedì",
+        "1": "Martedì",
+        "2": "Mercoledì",
+        "3": "Giovedì",
+        "4": "Venerdì",
+        "5": "Sabato",
+        "6": "Domenica"
+      }
+    },
+    "summary": {
+      "options": {
+        "off": "Disattivato",
+        "weekly": "Settimanale",
+        "monthly": "Mensile"
+      }
+    },
+    "response": {
+      "options": {
+        "accept": "Accetta",
+        "decline": "Rifiuta"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mood": {
+        "name": "{partner} umore",
+        "state": {
+          "not_set": "Non impostato"
+        }
+      },
+      "mood_duration": {
+        "name": "{partner} durata dell'umore",
+        "state": {
+          "until_reset": "Fino all'ora di reset"
+        }
+      },
+      "show_mood": {
+        "name": "{partner} mostra umore",
+        "state": {
+          "off": "Disattivato",
+          "on": "Attivato"
+        }
+      },
+      "count_matches": {
+        "name": "{partner} conta i match",
+        "state": {
+          "off": "Disattivato",
+          "on": "Attivato"
+        }
+      }
+    },
+    "sensor": {
+      "result": {
+        "name": "Risultato",
+        "state": {
+          "none": "Nessun match",
+          "nudge": "Spintarella",
+          "match": "Match"
+        }
+      },
+      "mood_expires": {
+        "name": "{partner} l'umore scade"
+      }
+    },
+    "binary_sensor": {
+      "match": {
+        "name": "Match"
+      },
+      "match_accepted": {
+        "name": "Match accettato"
+      }
+    },
+    "button": {
+      "accept": {
+        "name": "{partner} accetta match"
+      },
+      "decline": {
+        "name": "{partner} rifiuta match"
+      }
+    }
+  },
+  "exceptions": {
+    "not_yours": {
+      "message": "Puoi modificare solo il tuo umore e le tue impostazioni."
+    },
+    "not_a_partner": {
+      "message": "Solo voi due potete farlo."
+    },
+    "unknown_partner": {
+      "message": "Persona sconosciuta."
+    },
+    "unknown_mood": {
+      "message": "Umore sconosciuto."
+    },
+    "no_reset_time": {
+      "message": "Nessuna ora di reset giornaliero configurata."
+    },
+    "not_loaded": {
+      "message": "Frisky non è caricato."
+    },
+    "entry_required": {
+      "message": "Sono configurate più coppie; scegline una."
+    },
+    "unknown_duration": {
+      "message": "Durata sconosciuta."
+    }
+  },
+  "services": {
+    "set_mood": {
+      "name": "Imposta umore",
+      "description": "Imposta l'umore di una persona.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Coppia",
+          "description": "Serve solo con più coppie."
+        },
+        "partner": {
+          "name": "Persona",
+          "description": "ID, nome o ID utente della persona."
+        },
+        "mood": {
+          "name": "Umore",
+          "description": "ID dell'umore, ad es. yes_please."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Predefinito: la durata predefinita della persona."
+        },
+        "until_reset": {
+          "name": "Fino all'ora di reset",
+          "description": "Mantieni l'umore fino al reset giornaliero."
+        }
+      }
+    },
+    "clear_mood": {
+      "name": "Cancella umore",
+      "description": "Cancella l'umore di una persona.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Coppia",
+          "description": "Serve solo con più coppie."
+        },
+        "partner": {
+          "name": "Persona",
+          "description": "ID, nome o ID utente della persona."
+        }
+      }
+    },
+    "extend_mood": {
+      "name": "Prolunga umore",
+      "description": "Aggiunge tempo all'umore di una persona.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Coppia",
+          "description": "Serve solo con più coppie."
+        },
+        "partner": {
+          "name": "Persona",
+          "description": "ID, nome o ID utente della persona."
+        },
+        "duration": {
+          "name": "Durata",
+          "description": "Predefinito: la durata predefinita della persona."
+        }
+      }
+    },
+    "respond_to_match": {
+      "name": "Rispondi al match",
+      "description": "Accetta o rifiuta il match attuale.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Coppia",
+          "description": "Serve solo con più coppie."
+        },
+        "partner": {
+          "name": "Persona",
+          "description": "ID, nome o ID utente della persona."
+        },
+        "response": {
+          "name": "Risposta",
+          "description": "Accetta o rifiuta."
+        }
+      }
+    },
+    "get_statistics": {
+      "name": "Ottieni statistiche",
+      "description": "Quando e quanto spesso avete avuto un match (solo con il consenso di entrambi).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Coppia",
+          "description": "Serve solo con più coppie."
+        },
+        "from": {
+          "name": "Da",
+          "description": "Predefinito: 30 giorni fa."
+        },
+        "to": {
+          "name": "A",
+          "description": "Predefinito: oggi."
+        },
+        "include_entries": {
+          "name": "Includi elenco dei match",
+          "description": "Restituisci anche ogni match con il suo orario."
+        }
+      }
+    },
+    "clear_statistics": {
+      "name": "Elimina statistiche",
+      "description": "Elimina subito tutti i match registrati.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Coppia",
+          "description": "Serve solo con più coppie."
+        }
+      }
+    }
+  },
+  "common": {
+    "card_title": "Il mio umore",
+    "card_no_mood": "Nessun umore scelto",
+    "card_tap_to_choose": "Tocca per scegliere",
+    "card_left": "ancora {time}",
+    "card_until": "fino a: {time}",
+    "card_result_none": "Nessun match",
+    "card_result_nudge": "Spintarella 😏",
+    "card_result_match": "Match 🔥",
+    "card_result_waiting": "Accettato ✓ – in attesa della tua dolce metà",
+    "card_result_accepted": "Match accettato 🎉",
+    "card_since": "da: {time}",
+    "card_im_in": "Ci sto",
+    "card_accept": "Accetta",
+    "card_decline": "Rifiuta",
+    "card_show_mood": "Mostra il mio umore",
+    "card_count_matches": "Conta i nostri match",
+    "card_statistics": "Statistiche",
+    "card_last_7_days": "Ultimi 7 giorni",
+    "card_last_30_days": "Ultimi 30 giorni",
+    "card_matches": "Match: {count}, accettati: {accepted}",
+    "card_choose_mood": "Scegli il tuo umore",
+    "card_how_long": "Per quanto tempo?",
+    "card_done": "Fatto",
+    "card_cancel": "Annulla",
+    "card_clear": "Cancella umore",
+    "card_close": "Chiudi",
+    "card_help": "Che cosa significa?",
+    "card_loading": "Caricamento …",
+    "card_only_partners": "Solo voi due vedete qui il vostro umore. Nessun altro vede questa scheda.",
+    "card_error": "Non ha funzionato. Riprova.",
+    "card_help_mood": "Umore: qui lo vedi solo tu. Toccalo per cambiarlo. Non viene inviato nulla finché non tocchi «Fatto».",
+    "card_help_duration": "Per quanto tempo: poi il tuo umore finisce da solo. Esempio: 15 minuti, scelto alle 21:00, finisce alle 21:15. L'anello mostra quanto tempo resta.",
+    "card_help_result": "Risultato: «Match» significa che i vostri umori vanno d'accordo. «Nessun match» significa di no, oppure che uno dei due non ha scelto nulla. Non viene detto quale dei due casi. Il risultato arriva circa un minuto dopo l'ultima modifica, quindi puoi ancora cambiare idea.",
+    "card_help_nudge": "Spintarella: una persona vuole e l'altra ha detto Forse, oppure avete detto Forse entrambi. Chi ha detto Forse riceve una spintarella con il pulsante «Ci sto». Trasforma il Forse in un Sì ed è un match. Se avete detto Forse entrambi, dovete toccarlo entrambi. Se non fai nulla, l'altra persona non riceve alcun messaggio.",
+    "card_help_show_mood": "Se è disattivato, nessun altro lo vede. Se è attivato, può vederlo chiunque usi questo Home Assistant, anche senza match.",
+    "card_help_count_matches": "Conta quante volte avete avuto un match, mai i vostri umori. Funziona solo se lo attivate entrambi."
+  }
+}

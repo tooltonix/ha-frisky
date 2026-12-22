@@ -1,0 +1,29 @@
+name: 🌍 Translation
+description: Review existing seed texts or propose a new language.
+title: "[i18n]: "
+labels: ["type: translation", "area: localization", "status: triage"]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language code
+      placeholder: "e.g. es, pt-BR"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Native review of existing seed texts
+        - New language
+        - Correction
+    validations:
+      required: true
+  - type: textarea
+    id: texts
+    attributes:
+      label: Texts
+      description: Proposed texts for mood names and notifications (see docs/specification/09-localization.md).
+    validations:
+      required: true

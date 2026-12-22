@@ -1,0 +1,44 @@
+# Minimal Home Assistant configuration for end-to-end tests.
+homeassistant:
+  name: E2E
+  time_zone: Europe/Berlin
+  country: DE
+  unit_system: metric
+
+http:
+api:
+websocket_api:
+onboarding:
+config:
+e2e_notify:
+
+# Recorder and logbook exactly as recommended in the README (PRIV-7), so the end-to-end test can check what reaches
+# the database.
+recorder:
+  commit_interval: 0
+  exclude:
+    entity_globs:
+      - select.frisky_*
+      - sensor.frisky_*
+      - binary_sensor.frisky_*
+      - switch.frisky_*
+      - button.frisky_*
+    event_types:
+      - frisky_outcome_changed
+      - frisky_match_accepted
+      - call_service                    # holds the mood you pick on the dashboard
+      - mobile_app_notification_action  # holds who tapped Accept / Decline / I'm in
+
+logbook:
+  exclude:
+    entity_globs:
+      - select.frisky_*
+      - sensor.frisky_*
+      - binary_sensor.frisky_*
+      - switch.frisky_*
+      - button.frisky_*
+
+logger:
+  default: warning
+  logs:
+    custom_components.frisky: debug

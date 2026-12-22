@@ -1,0 +1,84 @@
+name: 🐛 Bug report
+description: Something does not behave as specified.
+title: "[Bug]: "
+labels: ["type: bug", "status: triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Do not include** tokens, real names, user IDs, notify targets, hostnames, IP addresses or real mood data.
+        Use placeholders like `Partner A` and `<user_id_partner_a>`. Privacy leaks go to private security reporting instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Moods (02)
+        - Matching (03)
+        - Lifecycle / timing (04)
+        - Notifications (05)
+        - Entities and services (06)
+        - Privacy and storage (07)
+        - Configuration flow (08)
+        - Localization (09)
+        - Statistics (10)
+        - Documentation
+        - CI / tooling
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: requirement
+    attributes:
+      label: Related requirement or scenario IDs
+      placeholder: "e.g. NOTIF-6, SC-10"
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Partner A sets "Yes please"
+        2. Partner B sets "Maybe"
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: frisky_version
+    attributes:
+      label: Frisky version
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version and installation type
+      placeholder: "e.g. 2026.12.1, Container"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Debug logs (redacted)
+      description: Frisky never logs moods. Still, check for names, IDs and hosts before pasting.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed all personal data and secrets from this report.
+          required: true
+        - label: I searched existing issues.
+          required: true

@@ -1,0 +1,96 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 3 * * 1" # weekly: catches new Home Assistant releases
+  workflow_dispatch:
+  workflow_call: # used by release.yml
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+      - run: uv sync --locked --group dev
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run mypy custom_components scripts
+
+  tests:
+    name: Tests (Home Assistant ${{ matrix.name }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest supported release (hacs.json "homeassistant"). Python as shipped with it.
+          - name: "2025.4 (minimum)"
+            python: "3.13"
+            phcc: "0.13.232"
+          # Last release on Python 3.13 and before probatio replaced voluptuous.
+          - name: "2026.2"
+            python: "3.13"
+            phcc: "0.13.313"
+          # Pinned current release, same as the lock file.
+          - name: "2026.10"
+            python: "3.14"
+            phcc: "0.13.375"
+          # Newest release available for tests; changes without a commit.
+          - name: "latest"
+            python: "3.14"
+            phcc: "latest"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+          activate-environment: true
+          # The venv ships Home Assistant's own (older) uv, which breaks the post-job cache prune.
+          prune-cache: false
+      - name: Install Home Assistant test environment
+        run: scripts/install-test-env.sh "${{ matrix.phcc }}"
+      - name: Pytest
+        run: python -m pytest --cov --cov-branch --cov-report=term-missing --cov-fail-under=95
+
+  card:
+    name: Dashboard card (browser)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Node (22 or newer) and Chrome come with the runner; the tests need no packages.
+      - run: node --version && node --test tests/card/*.test.mjs
+        env:
+          CHROME: /usr/bin/google-chrome
+
+  e2e:
+    name: End-to-end (Home Assistant stable container)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+      - run: uv sync --locked --group dev
+      - run: ./scripts/e2e.sh
+        env:
+          HA_IMAGE: ghcr.io/home-assistant/home-assistant:stable
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

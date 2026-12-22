@@ -1,0 +1,24 @@
+# Label definitions. Source of truth for repository labels (sync manually or via a label-sync action).
+- {name: "type: bug", color: "d73a4a", description: "Behaviour differs from the specification"}
+- {name: "type: feature", color: "a2eeef", description: "New feature or improvement"}
+- {name: "type: spec", color: "5319e7", description: "Specification, scenarios, ADRs, open questions"}
+- {name: "type: translation", color: "0e8a16", description: "Seed texts or UI translations"}
+- {name: "type: docs", color: "0075ca", description: "Documentation outside the specification"}
+- {name: "type: chore", color: "cfd3d7", description: "Tooling, CI, dependencies"}
+- {name: "area: moods", color: "fbca04", description: "02-moods.md"}
+- {name: "area: matching", color: "fbca04", description: "03-matching.md"}
+- {name: "area: lifecycle", color: "fbca04", description: "04-lifecycle.md"}
+- {name: "area: notifications", color: "fbca04", description: "05-notifications.md"}
+- {name: "area: entities", color: "fbca04", description: "06-entities-and-services.md"}
+- {name: "area: privacy", color: "b60205", description: "07-privacy-and-storage.md"}
+- {name: "area: config-flow", color: "fbca04", description: "08-configuration-flow.md"}
+- {name: "area: localization", color: "fbca04", description: "09-localization.md"}
+- {name: "area: statistics", color: "fbca04", description: "10-statistics.md"}
+- {name: "area: ci", color: "fbca04", description: "CI, tooling, release"}
+- {name: "status: triage", color: "ededed", description: "Needs initial review"}
+- {name: "status: accepted", color: "0e8a16", description: "Agreed, ready to be worked on"}
+- {name: "status: blocked", color: "000000", description: "Waiting for something else"}
+- {name: "status: wontfix", color: "ffffff", description: "Will not be done; reason in the issue"}
+- {name: "priority: high", color: "b60205", description: "Fix or decide soon"}
+- {name: "good first issue", color: "7057ff", description: "Suitable for newcomers"}
+- {name: "milestone: v0.1", color: "c5def5", description: "Planned for the MVP"}

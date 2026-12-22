@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "partner_a": {
+        "title": "Pierwsza osoba",
+        "data": {
+          "name": "Nazwa wyświetlana",
+          "user_id": "Użytkownik Home Assistant",
+          "notify_service": "Telefon do powiadomień"
+        },
+        "data_description": {
+          "name": "Jak ta osoba pojawia się w nazwach encji.",
+          "user_id": "Tylko ten użytkownik może zmieniać nastrój i ustawienia tej osoby.",
+          "notify_service": "Wybierz własny telefon tej osoby, a nie zegarek ani tablet. Przykład: Niebieski telefon (Sam)."
+        }
+      },
+      "partner_b": {
+        "title": "Druga osoba",
+        "data": {
+          "name": "Nazwa wyświetlana",
+          "user_id": "Użytkownik Home Assistant",
+          "notify_service": "Telefon do powiadomień"
+        },
+        "data_description": {
+          "name": "Jak ta osoba pojawia się w nazwach encji.",
+          "user_id": "Tylko ten użytkownik może zmieniać nastrój i ustawienia tej osoby.",
+          "notify_service": "Wybierz własny telefon tej osoby, a nie zegarek ani tablet. Przykład: Niebieski telefon (Sam)."
+        }
+      }
+    },
+    "error": {
+      "same_user": "Potrzebni są dwaj różni użytkownicy.",
+      "same_notify": "Potrzebne są dwa różne telefony."
+    },
+    "abort": {
+      "single_instance_allowed": "Frisky jest już skonfigurowany. Obsługuje jedną parę na Home Assistant."
+    },
+    "create_entry": {
+      "default": "Zostaw poniżej proponowaną nazwę urządzenia i nie wybieraj obszaru: z obszarem urządzenie pojawia się w widokach obszarów i w asystentach głosowych."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frisky",
+        "description": "Każda strona zapisuje się osobno, gdy wybierzesz „Zapisz”.",
+        "menu_options": {
+          "moods": "Nastroje",
+          "quiet_hours": "Godziny ciszy",
+          "notifications": "Powiadomienia",
+          "statistics": "Statystyki",
+          "partners": "Imiona i telefony",
+          "advanced": "Zaawansowane"
+        }
+      },
+      "moods": {
+        "title": "Nastroje",
+        "description": "Wybierz nastrój do edycji lub +, aby dodać nowy.",
+        "data": {
+          "mood": "Nastrój"
+        },
+        "data_description": {
+          "mood": "Zostaw puste, aby wrócić do menu."
+        }
+      },
+      "mood_edit": {
+        "title": "Nastrój",
+        "data": {
+          "name": "Nazwa",
+          "emoji": "Emoji",
+          "blocks_all": "Zawsze oznacza nie",
+          "delete": "Usuń ten nastrój"
+        },
+        "data_description": {
+          "name": "Pojawi się na liście nastrojów na pulpicie. Przykład: Przytulanie.",
+          "emoji": "Opcjonalnie, pojawia się przed nazwą. Przykład: 🤗",
+          "blocks_all": "Przy tym nastroju nigdy nie ma dopasowania ani zachęty, bez względu na to, co wybierze druga osoba. Przykład: Nie dziś.",
+          "delete": "Usuwa nastrój z listy. Jeśli jest teraz aktywny, kończy się bez wiadomości."
+        },
+        "submit": "Zapisz"
+      },
+      "mood_rules": {
+        "title": "Co pasuje do {mood}?",
+        "description": "Wyniki między czterema wbudowanymi nastrojami są stałe. Tutaj wybierasz tylko dla własnych nastrojów.",
+        "data": {
+          "matches_with": "Dopasowanie z",
+          "nudge_with": "Zachęta z"
+        },
+        "data_description": {
+          "matches_with": "Obie osoby dostają powiadomienie o dopasowaniu. Przykład: Przytulanie pasuje do Tak, chętnie. Jeśli nastrój jest na obu listach, liczy się dopasowanie.",
+          "nudge_with": "Osoba, która się nie zdecydowała, dostaje zachętę z przyciskiem „Wchodzę w to”. Przykład: Przytulanie i Może."
+        },
+        "submit": "Zapisz"
+      },
+      "quiet_hours": {
+        "title": "Godziny ciszy",
+        "description": "Wiadomości czekają do końca godzin ciszy – i przychodzą tylko, jeśli nadal są aktualne.",
+        "menu_options": {
+          "quiet_hours_partner_a": "{partner_a}",
+          "quiet_hours_partner_b": "{partner_b}"
+        }
+      },
+      "quiet_hours_partner_a": {
+        "title": "Godziny ciszy – {partner}",
+        "description": "W tych godzinach nie przychodzą wiadomości. Przykład: noc od 22:00 do 07:00. Wiadomość z 23:00 przyjdzie wtedy o 07:00, ale tylko jeśli nadal jest aktualna. Do trzech przedziałów.",
+        "data": {
+          "window_1_enabled": "Przedział 1 aktywny",
+          "window_1_start": "Przedział 1: od",
+          "window_1_end": "Przedział 1: do",
+          "window_1_weekdays": "Przedział 1: w te dni (dzień rozpoczęcia)",
+          "window_2_enabled": "Przedział 2 aktywny",
+          "window_2_start": "Przedział 2: od",
+          "window_2_end": "Przedział 2: do",
+          "window_2_weekdays": "Przedział 2: w te dni (dzień rozpoczęcia)",
+          "window_3_enabled": "Przedział 3 aktywny",
+          "window_3_start": "Przedział 3: od",
+          "window_3_end": "Przedział 3: do",
+          "window_3_weekdays": "Przedział 3: w te dni (dzień rozpoczęcia)"
+        },
+        "data_description": {
+          "window_1_enabled": "Liczą się tylko włączone przedziały.",
+          "window_1_start": "Od tej godziny wiadomości czekają. Przykład: 22:00.",
+          "window_1_end": "O tej godzinie przychodzą czekające wiadomości. Może to być następnego dnia. Przykład: 07:00.",
+          "window_1_weekdays": "Liczy się dzień, w którym przedział się zaczyna. Przykład: piątek od 22:00 do 07:00 kończy się w sobotę rano."
+        },
+        "submit": "Zapisz"
+      },
+      "quiet_hours_partner_b": {
+        "title": "Godziny ciszy – {partner}",
+        "description": "W tych godzinach nie przychodzą wiadomości. Przykład: noc od 22:00 do 07:00. Wiadomość z 23:00 przyjdzie wtedy o 07:00, ale tylko jeśli nadal jest aktualna. Do trzech przedziałów.",
+        "data": {
+          "window_1_enabled": "Przedział 1 aktywny",
+          "window_1_start": "Przedział 1: od",
+          "window_1_end": "Przedział 1: do",
+          "window_1_weekdays": "Przedział 1: w te dni (dzień rozpoczęcia)",
+          "window_2_enabled": "Przedział 2 aktywny",
+          "window_2_start": "Przedział 2: od",
+          "window_2_end": "Przedział 2: do",
+          "window_2_weekdays": "Przedział 2: w te dni (dzień rozpoczęcia)",
+          "window_3_enabled": "Przedział 3 aktywny",
+          "window_3_start": "Przedział 3: od",
+          "window_3_end": "Przedział 3: do",
+          "window_3_weekdays": "Przedział 3: w te dni (dzień rozpoczęcia)"
+        },
+        "data_description": {
+          "window_1_enabled": "Liczą się tylko włączone przedziały.",
+          "window_1_start": "Od tej godziny wiadomości czekają. Przykład: 22:00.",
+          "window_1_end": "O tej godzinie przychodzą czekające wiadomości. Może to być następnego dnia. Przykład: 07:00.",
+          "window_1_weekdays": "Liczy się dzień, w którym przedział się zaczyna. Przykład: piątek od 22:00 do 07:00 kończy się w sobotę rano."
+        },
+        "submit": "Zapisz"
+      },
+      "notifications": {
+        "title": "Powiadomienia",
+        "description": "Pisz dyskretnie: teksty mogą pojawić się na ekranie blokady.",
+        "data": {
+          "nudge_notifications": "Wysyłaj powiadomienia o zachęcie",
+          "partner_a_self_confirmation": "{partner_a}: potwierdź mi mój nastrój",
+          "partner_b_self_confirmation": "{partner_b}: potwierdź mi mój nastrój",
+          "dashboard_path": "Otwierana strona",
+          "message_nudge": "Zachęta (do osoby niezdecydowanej)",
+          "message_accept_pending": "Przyjęte, czekamy na drugą osobę",
+          "message_match": "Dopasowanie",
+          "message_match_accepted": "Dopasowanie przyjęte",
+          "message_match_declined": "Dopasowanie odrzucone",
+          "message_match_ended": "Dopasowanie zakończone",
+          "message_expiry_reminder": "Wkrótce wygasa",
+          "message_self_confirmation": "Potwierdzenie dla siebie ({time} = do)",
+          "message_summary_weekly": "Podsumowanie tygodnia ({count} = dopasowania)",
+          "message_summary_monthly": "Podsumowanie miesiąca ({count} = dopasowania)"
+        },
+        "data_description": {
+          "nudge_notifications": "Jeśli jedna osoba wybierze Może, a druga Tak, chętnie, osoba niezdecydowana dostaje zachętę. Wyłączone: brak wiadomości, widać to tylko na pulpicie.",
+          "partner_a_self_confirmation": "Wysyła krótkie powiadomienie, że twój nastrój jest ustawiony i do kiedy. Przydatne, bo twój własny nastrój jest na pulpicie ukryty.",
+          "partner_b_self_confirmation": "Wysyła krótkie powiadomienie, że twój nastrój jest ustawiony i do kiedy. Przydatne, bo twój własny nastrój jest na pulpicie ukryty.",
+          "dashboard_path": "Strona pulpitu, która otwiera się po dotknięciu powiadomienia, np. /dashboard-us/nastroj. Otwórz w przeglądarce stronę z kartą i skopiuj część adresu po nazwie serwera. Puste: Home Assistant otwiera się jak zwykle.",
+          "message_nudge": "Wysyłana do osoby, która wybrała Może.",
+          "message_accept_pending": "Wysyłana do Ciebie po akceptacji, dopóki druga osoba jeszcze nie odpowiedziała.",
+          "message_match": "Wysyłana do obu osób, gdy nastroje się zgadzają.",
+          "message_match_accepted": "Wysyłana do obu osób, gdy obie zaakceptowały.",
+          "message_match_declined": "Wysyłana do drugiej osoby, gdy ktoś odrzuca. Powód nie jest podany.",
+          "message_match_ended": "Wysyłana do obu osób, gdy dopasowanie się kończy, bo ktoś zmienił nastrój. Nie podaje, kto. Jeśli dopasowanie po prostu wygasa, wiadomość nie przychodzi.",
+          "message_expiry_reminder": "Wysyłana do Ciebie krótko przed końcem nastroju, z przyciskiem „Przedłuż”.",
+          "message_self_confirmation": "Wysyłana tylko wtedy, gdy powyższe potwierdzenie jest włączone. {time} zamienia się w godzinę końca, np. 21:30.",
+          "message_summary_weekly": "Wysyłana tylko wtedy, gdy w Statystykach włączono tygodniowe podsumowanie. {count} zamienia się w liczbę dopasowań, np. 3.",
+          "message_summary_monthly": "Wysyłana tylko wtedy, gdy w Statystykach włączono miesięczne podsumowanie. {count} zamienia się w liczbę dopasowań, np. 6."
+        },
+        "submit": "Zapisz"
+      },
+      "statistics": {
+        "title": "Statystyki",
+        "description": "Dopasowania są liczone tylko wtedy, gdy oboje włączycie „Licz dopasowania”.",
+        "data": {
+          "statistics_retention_days": "Przechowuj przez (dni)",
+          "statistics_summary": "Podsumowanie",
+          "summary_time": "Godzina podsumowania",
+          "record_nudge": "Licz też zachęty"
+        },
+        "data_description": {
+          "statistics_retention_days": "Starsze dopasowania usuwają się same. Przykład: 365 = rok.",
+          "statistics_summary": "Krótka wiadomość do obu osób z liczbą dopasowań. Przykład: „W tym tygodniu: 3 dopasowania”.",
+          "summary_time": "Co tydzień: w poniedziałki o tej godzinie. Co miesiąc: 1. dnia o tej godzinie. Przykład: 10:00.",
+          "record_nudge": "Wyłączone: liczą się tylko prawdziwe dopasowania. Włączone: zachęty są liczone dodatkowo, osobno."
+        },
+        "submit": "Zapisz"
+      },
+      "advanced": {
+        "title": "Zaawansowane",
+        "description": "Wszystko to działa dobrze z wartościami domyślnymi.",
+        "data": {
+          "debounce_seconds": "Czas oczekiwania przed wysłaniem powiadomienia (sekundy)",
+          "match_hold_minutes": "Czas dopasowania (minuty)",
+          "clear_after_match_minutes": "Wyczyść nastroje po dopasowaniu (minuty, 0 = wył.)",
+          "expiry_reminder_minutes": "Przypomnij przed wygaśnięciem (minuty, 0 = wył.)",
+          "daily_reset_time": "Codzienny reset (puste = wył.)",
+          "reciprocal_sharing": "Pokazuj nastroje tylko, gdy oboje pokazują swoje",
+          "partner_a_default_duration_minutes": "{partner_a}: nastrój trwa (minuty)",
+          "partner_b_default_duration_minutes": "{partner_b}: nastrój trwa (minuty)",
+          "duration_presets": "Wybór czasu na pulpicie (minuty, oddzielone przecinkami)"
+        },
+        "data_description": {
+          "debounce_seconds": "Czas na zmianę zdania: jeśli w tym czasie znowu zmienisz nastrój, powiadomienie nie zostanie wysłane. Przykład: 60 = jedna minuta.",
+          "match_hold_minutes": "Po dopasowaniu (lub akceptacji) oba nastroje pozostają aktywne co najmniej tyle czasu. Przykład: 120 = dwie godziny.",
+          "clear_after_match_minutes": "Oba nastroje kończą się same tyle czasu po dopasowaniu. Przykład: 180 = trzy godziny.",
+          "expiry_reminder_minutes": "Wiadomość przychodzi tyle wcześniej, zanim nastrój się skończy, aby można go było przedłużyć. Krótsze nastroje jej nie dostają. Przykład: 30, nastrój do 22:00, wiadomość o 21:30.",
+          "daily_reset_time": "Każdego dnia o tej godzinie oba nastroje kończą się bez wiadomości. Przykład: 04:00, dzięki czemu każdy dzień zaczyna się od nowa.",
+          "reciprocal_sharing": "Przykład: tylko Alex pokazuje swój nastrój. Wtedy oba nastroje pozostają ukryte, dopóki Sam też nie pokaże swojego.",
+          "partner_a_default_duration_minutes": "Jak długo nowy nastrój pozostaje aktywny, zanim sam się zakończy. Przykład: 240 = 4 godziny.",
+          "partner_b_default_duration_minutes": "Jak długo nowy nastrój pozostaje aktywny, zanim sam się zakończy. Przykład: 240 = 4 godziny.",
+          "duration_presets": "Na przykład 15, 30, 60, 120, 240. Każda wartość od 15 do 1440."
+        },
+        "submit": "Zapisz"
+      },
+      "partners": {
+        "title": "Imiona i telefony",
+        "description": "Użytkownik Home Assistant pozostaje ten sam. Encje na pulpitach i w automatyzacjach zachowują swoje identyfikatory.",
+        "data": {
+          "partner_a_name": "{partner_a}: imię",
+          "partner_a_notify_service": "{partner_a}: telefon do powiadomień",
+          "partner_b_name": "{partner_b}: imię",
+          "partner_b_notify_service": "{partner_b}: telefon do powiadomień"
+        },
+        "data_description": {
+          "partner_a_name": "Tak ta osoba nazywa się w Home Assistant, np. Alex.",
+          "partner_a_notify_service": "Wybierz własny telefon tej osoby, nie zegarek ani tablet. Przykład: po zakupie nowego telefonu wybierz go tutaj.",
+          "partner_b_name": "Tak ta osoba nazywa się w Home Assistant, np. Alex.",
+          "partner_b_notify_service": "Wybierz własny telefon tej osoby, nie zegarek ani tablet. Przykład: po zakupie nowego telefonu wybierz go tutaj."
+        },
+        "submit": "Zapisz"
+      }
+    },
+    "error": {
+      "invalid_presets": "Podaj minuty od 15 do 1440, oddzielone przecinkami.",
+      "mood_count": "Musi być od 2 do 12 nastrojów.",
+      "invalid_path": "Podaj stronę tego Home Assistant zaczynającą się od /, np. /dashboard-us/nastroj.",
+      "same_notify": "Potrzebne są dwa różne telefony.",
+      "name_missing": "Podaj imię."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Poniedziałek",
+        "1": "Wtorek",
+        "2": "Środa",
+        "3": "Czwartek",
+        "4": "Piątek",
+        "5": "Sobota",
+        "6": "Niedziela"
+      }
+    },
+    "summary": {
+      "options": {
+        "off": "Wyłączone",
+        "weekly": "Co tydzień",
+        "monthly": "Co miesiąc"
+      }
+    },
+    "response": {
+      "options": {
+        "accept": "Przyjmij",
+        "decline": "Odrzuć"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mood": {
+        "name": "{partner} nastrój",
+        "state": {
+          "not_set": "Nie ustawiono"
+        }
+      },
+      "mood_duration": {
+        "name": "{partner} czas nastroju",
+        "state": {
+          "until_reset": "Do resetu"
+        }
+      },
+      "show_mood": {
+        "name": "{partner} pokaż nastrój",
+        "state": {
+          "off": "Wyłączone",
+          "on": "Włączone"
+        }
+      },
+      "count_matches": {
+        "name": "{partner} licz dopasowania",
+        "state": {
+          "off": "Wyłączone",
+          "on": "Włączone"
+        }
+      }
+    },
+    "sensor": {
+      "result": {
+        "name": "Wynik",
+        "state": {
+          "none": "Brak dopasowania",
+          "nudge": "Zachęta",
+          "match": "Dopasowanie"
+        }
+      },
+      "mood_expires": {
+        "name": "{partner} nastrój wygasa"
+      }
+    },
+    "binary_sensor": {
+      "match": {
+        "name": "Dopasowanie"
+      },
+      "match_accepted": {
+        "name": "Dopasowanie przyjęte"
+      }
+    },
+    "button": {
+      "accept": {
+        "name": "{partner} przyjmij dopasowanie"
+      },
+      "decline": {
+        "name": "{partner} odrzuć dopasowanie"
+      }
+    }
+  },
+  "exceptions": {
+    "not_yours": {
+      "message": "Możesz zmieniać tylko własny nastrój i ustawienia."
+    },
+    "not_a_partner": {
+      "message": "Tylko wy dwoje możecie to zrobić."
+    },
+    "unknown_partner": {
+      "message": "Nieznana osoba."
+    },
+    "unknown_mood": {
+      "message": "Nieznany nastrój."
+    },
+    "no_reset_time": {
+      "message": "Nie ustawiono codziennego resetu."
+    },
+    "not_loaded": {
+      "message": "Frisky nie jest załadowany."
+    },
+    "entry_required": {
+      "message": "Skonfigurowano kilka par; wybierz jedną."
+    },
+    "unknown_duration": {
+      "message": "Nieznany czas trwania."
+    }
+  },
+  "services": {
+    "set_mood": {
+      "name": "Ustaw nastrój",
+      "description": "Ustawia nastrój osoby.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Para",
+          "description": "Potrzebne tylko przy kilku parach."
+        },
+        "partner": {
+          "name": "Osoba",
+          "description": "ID, nazwa lub ID użytkownika osoby."
+        },
+        "mood": {
+          "name": "Nastrój",
+          "description": "ID nastroju, np. yes_please."
+        },
+        "duration": {
+          "name": "Czas trwania",
+          "description": "Domyślnie: domyślny czas osoby."
+        },
+        "until_reset": {
+          "name": "Do resetu",
+          "description": "Zachowaj nastrój do codziennego resetu."
+        }
+      }
+    },
+    "clear_mood": {
+      "name": "Wyczyść nastrój",
+      "description": "Czyści nastrój osoby.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Para",
+          "description": "Potrzebne tylko przy kilku parach."
+        },
+        "partner": {
+          "name": "Osoba",
+          "description": "ID, nazwa lub ID użytkownika osoby."
+        }
+      }
+    },
+    "extend_mood": {
+      "name": "Przedłuż nastrój",
+      "description": "Dodaje czas do nastroju osoby.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Para",
+          "description": "Potrzebne tylko przy kilku parach."
+        },
+        "partner": {
+          "name": "Osoba",
+          "description": "ID, nazwa lub ID użytkownika osoby."
+        },
+        "duration": {
+          "name": "Czas trwania",
+          "description": "Domyślnie: domyślny czas osoby."
+        }
+      }
+    },
+    "respond_to_match": {
+      "name": "Odpowiedz na dopasowanie",
+      "description": "Przyjmij lub odrzuć bieżące dopasowanie.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Para",
+          "description": "Potrzebne tylko przy kilku parach."
+        },
+        "partner": {
+          "name": "Osoba",
+          "description": "ID, nazwa lub ID użytkownika osoby."
+        },
+        "response": {
+          "name": "Odpowiedź",
+          "description": "Przyjmij lub odrzuć."
+        }
+      }
+    },
+    "get_statistics": {
+      "name": "Pobierz statystyki",
+      "description": "Kiedy i jak często mieliście dopasowanie (tylko za zgodą obojga).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Para",
+          "description": "Potrzebne tylko przy kilku parach."
+        },
+        "from": {
+          "name": "Od",
+          "description": "Domyślnie: 30 dni temu."
+        },
+        "to": {
+          "name": "Do",
+          "description": "Domyślnie: dzisiaj."
+        },
+        "include_entries": {
+          "name": "Dołącz listę dopasowań",
+          "description": "Zwróć też każde dopasowanie z godziną."
+        }
+      }
+    },
+    "clear_statistics": {
+      "name": "Usuń statystyki",
+      "description": "Natychmiast usuwa wszystkie zapisane dopasowania.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Para",
+          "description": "Potrzebne tylko przy kilku parach."
+        }
+      }
+    }
+  },
+  "common": {
+    "card_title": "Mój nastrój",
+    "card_no_mood": "Nie wybrano nastroju",
+    "card_tap_to_choose": "Dotknij, aby wybrać",
+    "card_left": "jeszcze {time}",
+    "card_until": "do {time}",
+    "card_result_none": "Brak dopasowania",
+    "card_result_nudge": "Zachęta 😏",
+    "card_result_match": "Dopasowanie 🔥",
+    "card_result_waiting": "Przyjęte ✓ – czekamy na drugą połówkę",
+    "card_result_accepted": "Dopasowanie przyjęte 🎉",
+    "card_since": "od {time}",
+    "card_im_in": "Wchodzę w to",
+    "card_accept": "Przyjmij",
+    "card_decline": "Odrzuć",
+    "card_show_mood": "Pokazuj mój nastrój",
+    "card_count_matches": "Licz nasze dopasowania",
+    "card_statistics": "Statystyki",
+    "card_last_7_days": "Ostatnie 7 dni",
+    "card_last_30_days": "Ostatnie 30 dni",
+    "card_matches": "Dopasowania: {count}, przyjęte: {accepted}",
+    "card_choose_mood": "Wybierz nastrój",
+    "card_how_long": "Na jak długo?",
+    "card_done": "Gotowe",
+    "card_cancel": "Anuluj",
+    "card_clear": "Usuń nastrój",
+    "card_close": "Zamknij",
+    "card_help": "Co to znaczy?",
+    "card_loading": "Wczytywanie …",
+    "card_only_partners": "Tylko wy dwoje widzicie tu swój nastrój. Nikt inny nie widzi tej karty.",
+    "card_error": "Nie udało się. Spróbuj ponownie.",
+    "card_help_mood": "Nastrój: nikt poza tobą go tu nie widzi. Dotknij, aby go zmienić. Nic nie zostanie wysłane, dopóki nie dotkniesz „Gotowe”.",
+    "card_help_duration": "Na jak długo: potem nastrój wygasa sam. Przykład: 15 minut, wybrany o 21:00, kończy się o 21:15. Pierścień pokazuje, ile czasu zostało.",
+    "card_help_result": "Wynik: „Dopasowanie” oznacza, że wasze nastroje do siebie pasują. „Brak dopasowania” oznacza, że nie pasują albo ktoś z was nic nie wybrał. Nie mówimy, co jest powodem. Wynik pojawia się około minuty po ostatniej zmianie, więc możesz jeszcze zmienić zdanie.",
+    "card_help_nudge": "Zachęta: jedna osoba chce, a druga odpowiedziała Może, albo oboje odpowiedzieliście Może. Kto odpowiedział Może, dostaje zachętę z przyciskiem „Wchodzę w to”. Zmienia on Może w Tak i jest dopasowanie. Jeśli oboje odpowiedzieliście Może, oboje musicie go nacisnąć. Jeśli nic nie zrobisz, druga osoba nie dostanie wiadomości.",
+    "card_help_show_mood": "Gdy wyłączone, nikt inny go nie widzi. Gdy włączone, może go zobaczyć każdy, kto korzysta z tego Home Assistant, nawet bez dopasowania.",
+    "card_help_count_matches": "Liczy, ile razy było dopasowanie, nigdy wasze nastroje. Działa tylko wtedy, gdy włączycie to oboje."
+  }
+}

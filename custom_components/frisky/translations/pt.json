@@ -1,0 +1,519 @@
+{
+  "config": {
+    "step": {
+      "partner_a": {
+        "title": "Primeira pessoa",
+        "data": {
+          "name": "Nome a mostrar",
+          "user_id": "Utilizador do Home Assistant",
+          "notify_service": "Telemóvel para notificações"
+        },
+        "data_description": {
+          "name": "Como esta pessoa aparece nos nomes das entidades.",
+          "user_id": "Só este utilizador pode alterar o estado e as definições desta pessoa.",
+          "notify_service": "Escolhe o telemóvel pessoal desta pessoa, não um relógio nem um tablet. Exemplo: Telemóvel azul (Sam)."
+        }
+      },
+      "partner_b": {
+        "title": "Segunda pessoa",
+        "data": {
+          "name": "Nome a mostrar",
+          "user_id": "Utilizador do Home Assistant",
+          "notify_service": "Telemóvel para notificações"
+        },
+        "data_description": {
+          "name": "Como esta pessoa aparece nos nomes das entidades.",
+          "user_id": "Só este utilizador pode alterar o estado e as definições desta pessoa.",
+          "notify_service": "Escolhe o telemóvel pessoal desta pessoa, não um relógio nem um tablet. Exemplo: Telemóvel azul (Sam)."
+        }
+      }
+    },
+    "error": {
+      "same_user": "São precisos dois utilizadores diferentes.",
+      "same_notify": "São precisos dois telemóveis diferentes."
+    },
+    "abort": {
+      "single_instance_allowed": "O Frisky já está configurado. Suporta um casal por Home Assistant."
+    },
+    "create_entry": {
+      "default": "Mantenha o nome de dispositivo sugerido abaixo e não escolha nenhuma área: com uma área, o dispositivo aparece nas vistas por área e nos assistentes de voz."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Frisky",
+        "description": "Cada página é guardada em separado assim que escolheres “Guardar”.",
+        "menu_options": {
+          "moods": "Estados",
+          "quiet_hours": "Horas de silêncio",
+          "notifications": "Notificações",
+          "statistics": "Estatísticas",
+          "partners": "Nomes e telemóveis",
+          "advanced": "Avançado"
+        }
+      },
+      "moods": {
+        "title": "Estados",
+        "description": "Escolhe um estado para editar, ou + para adicionar.",
+        "data": {
+          "mood": "Estado"
+        },
+        "data_description": {
+          "mood": "Deixa vazio para voltar ao menu."
+        }
+      },
+      "mood_edit": {
+        "title": "Estado",
+        "data": {
+          "name": "Nome",
+          "emoji": "Emoji",
+          "blocks_all": "Significa sempre não",
+          "delete": "Apagar este estado"
+        },
+        "data_description": {
+          "name": "Aparece na lista de estados do painel. Exemplo: Miminhos.",
+          "emoji": "Opcional, aparece antes do nome. Exemplo: 🤗",
+          "blocks_all": "Com este estado nunca há sintonia nem empurrãozinho, seja o que for que a outra pessoa escolha. Exemplo: Hoje não.",
+          "delete": "Remove o estado da lista. Se estiver ativo neste momento, termina sem mensagem."
+        },
+        "submit": "Guardar"
+      },
+      "mood_rules": {
+        "title": "O que combina com {mood}?",
+        "description": "Os resultados entre os quatro estados incluídos são fixos. Aqui escolhes apenas para os teus estados próprios.",
+        "data": {
+          "matches_with": "Sintonia com",
+          "nudge_with": "Empurrãozinho com"
+        },
+        "data_description": {
+          "matches_with": "Ambos recebem uma notificação de sintonia. Exemplo: Miminhos combina com Sim, por favor. Se um estado estiver nas duas listas, conta a sintonia.",
+          "nudge_with": "A pessoa indecisa recebe um empurrãozinho com o botão “Alinho”. Exemplo: Miminhos e Talvez."
+        },
+        "submit": "Guardar"
+      },
+      "quiet_hours": {
+        "title": "Horas de silêncio",
+        "description": "As mensagens esperam pelo fim das horas de silêncio – e só chegam se ainda forem verdade.",
+        "menu_options": {
+          "quiet_hours_partner_a": "{partner_a}",
+          "quiet_hours_partner_b": "{partner_b}"
+        }
+      },
+      "quiet_hours_partner_a": {
+        "title": "Horas de silêncio – {partner}",
+        "description": "Sem mensagens nestas horas. Exemplo: noite das 22:00 às 07:00. Uma mensagem das 23:00 chega então às 07:00, mas só se ainda for válida. Até três intervalos.",
+        "data": {
+          "window_1_enabled": "Período 1 ativo",
+          "window_1_start": "Período 1: de",
+          "window_1_end": "Período 1: até",
+          "window_1_weekdays": "Período 1: nestes dias (dia de início)",
+          "window_2_enabled": "Período 2 ativo",
+          "window_2_start": "Período 2: de",
+          "window_2_end": "Período 2: até",
+          "window_2_weekdays": "Período 2: nestes dias (dia de início)",
+          "window_3_enabled": "Período 3 ativo",
+          "window_3_start": "Período 3: de",
+          "window_3_end": "Período 3: até",
+          "window_3_weekdays": "Período 3: nestes dias (dia de início)"
+        },
+        "data_description": {
+          "window_1_enabled": "Só contam os intervalos ativados.",
+          "window_1_start": "A partir desta hora, as mensagens ficam à espera. Exemplo: 22:00.",
+          "window_1_end": "A esta hora chegam as mensagens em espera. Pode ser no dia seguinte. Exemplo: 07:00.",
+          "window_1_weekdays": "Conta o dia em que o intervalo começa. Exemplo: sexta-feira das 22:00 às 07:00 termina no sábado de manhã."
+        },
+        "submit": "Guardar"
+      },
+      "quiet_hours_partner_b": {
+        "title": "Horas de silêncio – {partner}",
+        "description": "Sem mensagens nestas horas. Exemplo: noite das 22:00 às 07:00. Uma mensagem das 23:00 chega então às 07:00, mas só se ainda for válida. Até três intervalos.",
+        "data": {
+          "window_1_enabled": "Período 1 ativo",
+          "window_1_start": "Período 1: de",
+          "window_1_end": "Período 1: até",
+          "window_1_weekdays": "Período 1: nestes dias (dia de início)",
+          "window_2_enabled": "Período 2 ativo",
+          "window_2_start": "Período 2: de",
+          "window_2_end": "Período 2: até",
+          "window_2_weekdays": "Período 2: nestes dias (dia de início)",
+          "window_3_enabled": "Período 3 ativo",
+          "window_3_start": "Período 3: de",
+          "window_3_end": "Período 3: até",
+          "window_3_weekdays": "Período 3: nestes dias (dia de início)"
+        },
+        "data_description": {
+          "window_1_enabled": "Só contam os intervalos ativados.",
+          "window_1_start": "A partir desta hora, as mensagens ficam à espera. Exemplo: 22:00.",
+          "window_1_end": "A esta hora chegam as mensagens em espera. Pode ser no dia seguinte. Exemplo: 07:00.",
+          "window_1_weekdays": "Conta o dia em que o intervalo começa. Exemplo: sexta-feira das 22:00 às 07:00 termina no sábado de manhã."
+        },
+        "submit": "Guardar"
+      },
+      "notifications": {
+        "title": "Notificações",
+        "description": "Mantém os textos discretos: podem aparecer no ecrã bloqueado.",
+        "data": {
+          "nudge_notifications": "Enviar notificações de empurrãozinho",
+          "partner_a_self_confirmation": "{partner_a}: confirmar meu humor para mim",
+          "partner_b_self_confirmation": "{partner_b}: confirmar meu humor para mim",
+          "dashboard_path": "Página a abrir",
+          "message_nudge": "Empurrãozinho (à pessoa indecisa)",
+          "message_accept_pending": "Aceite, à espera da outra pessoa",
+          "message_match": "Sintonia",
+          "message_match_accepted": "Sintonia aceite",
+          "message_match_declined": "Sintonia recusada",
+          "message_match_ended": "Sintonia terminada",
+          "message_expiry_reminder": "Expira em breve",
+          "message_self_confirmation": "Confirmação para ti ({time} = até)",
+          "message_summary_weekly": "Resumo semanal ({count} = sintonias)",
+          "message_summary_monthly": "Resumo mensal ({count} = sintonias)"
+        },
+        "data_description": {
+          "nudge_notifications": "Se uma pessoa disser Talvez e a outra Sim, por favor, a pessoa indecisa recebe um empurrãozinho. Desligado: sem mensagem; só o veem no painel.",
+          "partner_a_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
+          "partner_b_self_confirmation": "Envia a você um aviso curto informando que seu humor está definido e até quando. Útil, porque seu próprio humor fica oculto no painel.",
+          "dashboard_path": "A página do painel que abre quando tocas numa notificação, p. ex. /dashboard-us/animo. Abre no navegador a página com o cartão e copia a parte do endereço depois do nome do servidor. Vazio: o Home Assistant abre como habitualmente.",
+          "message_nudge": "Enviada a quem disse Talvez.",
+          "message_accept_pending": "Enviada a ti depois de aceitares, enquanto a outra pessoa ainda não respondeu.",
+          "message_match": "Enviada a ambos quando os vossos estados coincidem.",
+          "message_match_accepted": "Enviada a ambos quando os dois aceitaram.",
+          "message_match_declined": "Enviada à outra pessoa quando alguém recusa. Não é indicado o motivo.",
+          "message_match_ended": "Enviada a ambos quando uma sintonia termina porque alguém mudou de estado. Não diz quem. Se a sintonia simplesmente expirar, não há mensagem.",
+          "message_expiry_reminder": "Enviada a ti pouco antes de o teu estado terminar, com o botão “Prolongar”.",
+          "message_self_confirmation": "Só é enviada se a confirmação acima estiver ativa. {time} passa a ser a hora de fim, p. ex. 21:30.",
+          "message_summary_weekly": "Só é enviada se o resumo semanal estiver ativo em Estatísticas. {count} passa a ser o número de sintonias, p. ex. 3.",
+          "message_summary_monthly": "Só é enviada se o resumo mensal estiver ativo em Estatísticas. {count} passa a ser o número de sintonias, p. ex. 6."
+        },
+        "submit": "Guardar"
+      },
+      "statistics": {
+        "title": "Estatísticas",
+        "description": "As sintonias só são contadas enquanto ambos ativarem «Contar sintonias».",
+        "data": {
+          "statistics_retention_days": "Guardar durante (dias)",
+          "statistics_summary": "Resumo",
+          "summary_time": "Hora do resumo",
+          "record_nudge": "Contar também os empurrõezinhos"
+        },
+        "data_description": {
+          "statistics_retention_days": "As sintonias mais antigas são apagadas automaticamente. Exemplo: 365 = um ano.",
+          "statistics_summary": "Uma mensagem curta para ambos com o número de sintonias. Exemplo: “Esta semana: 3 sintonias”.",
+          "summary_time": "Semanal: à segunda-feira a esta hora. Mensal: no dia 1 a esta hora. Exemplo: 10:00.",
+          "record_nudge": "Desligado: só se contam as sintonias reais. Ligado: os empurrõezinhos também são contados, à parte."
+        },
+        "submit": "Guardar"
+      },
+      "advanced": {
+        "title": "Avançado",
+        "description": "Tudo isto funciona bem com os valores predefinidos.",
+        "data": {
+          "debounce_seconds": "Espera antes de enviar um aviso (segundos)",
+          "match_hold_minutes": "Tempo de sintonia (minutos)",
+          "clear_after_match_minutes": "Apagar estados após uma sintonia (minutos, 0 = desligado)",
+          "expiry_reminder_minutes": "Lembrar antes de expirar (minutos, 0 = desligado)",
+          "daily_reset_time": "Hora de reinício diário (vazio = desligado)",
+          "reciprocal_sharing": "Mostrar estados só se ambos mostrarem o seu",
+          "partner_a_default_duration_minutes": "{partner_a}: o humor dura (minutos)",
+          "partner_b_default_duration_minutes": "{partner_b}: o humor dura (minutos)",
+          "duration_presets": "Opções de duração no painel (minutos, separados por vírgulas)"
+        },
+        "data_description": {
+          "debounce_seconds": "Tempo para mudar de ideia: se você mudar o humor de novo dentro desse tempo, nenhum aviso é enviado. Exemplo: 60 = um minuto.",
+          "match_hold_minutes": "Depois de uma sintonia (ou aceitação), ambos os estados continuam ativos pelo menos este tempo. Exemplo: 120 = duas horas.",
+          "clear_after_match_minutes": "Ambos os estados terminam sozinhos este tempo depois da sintonia. Exemplo: 180 = três horas.",
+          "expiry_reminder_minutes": "Recebes uma mensagem este tempo antes de o teu estado terminar, para poderes prolongá-lo. Os estados mais curtos não recebem nenhuma. Exemplo: 30, estado até às 22:00, mensagem às 21:30.",
+          "daily_reset_time": "Todos os dias a esta hora, ambos os estados terminam sem mensagem. Exemplo: 04:00, para que cada dia comece de novo.",
+          "reciprocal_sharing": "Exemplo: só Alex mostra o seu estado. Então ambos ficam ocultos, até Sam também mostrar o seu.",
+          "partner_a_default_duration_minutes": "Por quanto tempo um novo humor fica ativo antes de terminar sozinho. Exemplo: 240 = 4 horas.",
+          "partner_b_default_duration_minutes": "Por quanto tempo um novo humor fica ativo antes de terminar sozinho. Exemplo: 240 = 4 horas.",
+          "duration_presets": "Por exemplo 15, 30, 60, 120, 240. Cada um entre 15 e 1440."
+        },
+        "submit": "Guardar"
+      },
+      "partners": {
+        "title": "Nomes e telemóveis",
+        "description": "O utilizador do Home Assistant mantém-se. As entidades em painéis e automações mantêm os seus ID.",
+        "data": {
+          "partner_a_name": "{partner_a}: nome",
+          "partner_a_notify_service": "{partner_a}: telemóvel para notificações",
+          "partner_b_name": "{partner_b}: nome",
+          "partner_b_notify_service": "{partner_b}: telemóvel para notificações"
+        },
+        "data_description": {
+          "partner_a_name": "Como esta pessoa aparece no Home Assistant, p. ex. Alex.",
+          "partner_a_notify_service": "Escolhe o telemóvel desta pessoa, não um relógio nem um tablet. Exemplo: depois de comprares um telemóvel novo, escolhe-o aqui.",
+          "partner_b_name": "Como esta pessoa aparece no Home Assistant, p. ex. Alex.",
+          "partner_b_notify_service": "Escolhe o telemóvel desta pessoa, não um relógio nem um tablet. Exemplo: depois de comprares um telemóvel novo, escolhe-o aqui."
+        },
+        "submit": "Guardar"
+      }
+    },
+    "error": {
+      "invalid_presets": "Introduz minutos entre 15 e 1440, separados por vírgulas.",
+      "mood_count": "Tem de haver entre 2 e 12 estados.",
+      "invalid_path": "Indica uma página deste Home Assistant que comece por /, p. ex. /dashboard-us/animo.",
+      "same_notify": "São precisos dois telemóveis diferentes.",
+      "name_missing": "Indica um nome."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Segunda-feira",
+        "1": "Terça-feira",
+        "2": "Quarta-feira",
+        "3": "Quinta-feira",
+        "4": "Sexta-feira",
+        "5": "Sábado",
+        "6": "Domingo"
+      }
+    },
+    "summary": {
+      "options": {
+        "off": "Desligado",
+        "weekly": "Semanal",
+        "monthly": "Mensal"
+      }
+    },
+    "response": {
+      "options": {
+        "accept": "Aceitar",
+        "decline": "Recusar"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "mood": {
+        "name": "{partner} estado",
+        "state": {
+          "not_set": "Não definido"
+        }
+      },
+      "mood_duration": {
+        "name": "{partner} duração do estado",
+        "state": {
+          "until_reset": "Até à hora de reinício"
+        }
+      },
+      "show_mood": {
+        "name": "{partner} mostrar estado",
+        "state": {
+          "off": "Desligado",
+          "on": "Ligado"
+        }
+      },
+      "count_matches": {
+        "name": "{partner} contar sintonias",
+        "state": {
+          "off": "Desligado",
+          "on": "Ligado"
+        }
+      }
+    },
+    "sensor": {
+      "result": {
+        "name": "Resultado",
+        "state": {
+          "none": "Sem sintonia",
+          "nudge": "Empurrãozinho",
+          "match": "Sintonia"
+        }
+      },
+      "mood_expires": {
+        "name": "{partner} o estado expira"
+      }
+    },
+    "binary_sensor": {
+      "match": {
+        "name": "Sintonia"
+      },
+      "match_accepted": {
+        "name": "Sintonia aceite"
+      }
+    },
+    "button": {
+      "accept": {
+        "name": "{partner} aceitar sintonia"
+      },
+      "decline": {
+        "name": "{partner} recusar sintonia"
+      }
+    }
+  },
+  "exceptions": {
+    "not_yours": {
+      "message": "Só podes alterar o teu próprio estado e definições."
+    },
+    "not_a_partner": {
+      "message": "Só vocês os dois podem fazer isto."
+    },
+    "unknown_partner": {
+      "message": "Pessoa desconhecida."
+    },
+    "unknown_mood": {
+      "message": "Estado desconhecido."
+    },
+    "no_reset_time": {
+      "message": "Não há hora de reinício diário configurada."
+    },
+    "not_loaded": {
+      "message": "O Frisky não está carregado."
+    },
+    "entry_required": {
+      "message": "Há vários casais configurados; escolhe um."
+    },
+    "unknown_duration": {
+      "message": "Duração desconhecida."
+    }
+  },
+  "services": {
+    "set_mood": {
+      "name": "Definir estado",
+      "description": "Define o estado de uma pessoa.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casal",
+          "description": "Só é necessário com vários casais."
+        },
+        "partner": {
+          "name": "Pessoa",
+          "description": "ID, nome ou ID de utilizador da pessoa."
+        },
+        "mood": {
+          "name": "Estado",
+          "description": "ID do estado, p. ex. yes_please."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Predefinição: a duração predefinida da pessoa."
+        },
+        "until_reset": {
+          "name": "Até à hora de reinício",
+          "description": "Manter o estado até ao reinício diário."
+        }
+      }
+    },
+    "clear_mood": {
+      "name": "Apagar estado",
+      "description": "Apaga o estado de uma pessoa.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casal",
+          "description": "Só é necessário com vários casais."
+        },
+        "partner": {
+          "name": "Pessoa",
+          "description": "ID, nome ou ID de utilizador da pessoa."
+        }
+      }
+    },
+    "extend_mood": {
+      "name": "Prolongar estado",
+      "description": "Acrescenta tempo ao estado de uma pessoa.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casal",
+          "description": "Só é necessário com vários casais."
+        },
+        "partner": {
+          "name": "Pessoa",
+          "description": "ID, nome ou ID de utilizador da pessoa."
+        },
+        "duration": {
+          "name": "Duração",
+          "description": "Predefinição: a duração predefinida da pessoa."
+        }
+      }
+    },
+    "respond_to_match": {
+      "name": "Responder à sintonia",
+      "description": "Aceitar ou recusar a sintonia atual.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casal",
+          "description": "Só é necessário com vários casais."
+        },
+        "partner": {
+          "name": "Pessoa",
+          "description": "ID, nome ou ID de utilizador da pessoa."
+        },
+        "response": {
+          "name": "Resposta",
+          "description": "Aceitar ou recusar."
+        }
+      }
+    },
+    "get_statistics": {
+      "name": "Obter estatísticas",
+      "description": "Quando e com que frequência tiveram sintonia (só com o consentimento de ambos).",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casal",
+          "description": "Só é necessário com vários casais."
+        },
+        "from": {
+          "name": "De",
+          "description": "Predefinição: há 30 dias."
+        },
+        "to": {
+          "name": "Até",
+          "description": "Predefinição: hoje."
+        },
+        "include_entries": {
+          "name": "Incluir lista de sintonias",
+          "description": "Devolver também cada sintonia com a sua hora."
+        }
+      }
+    },
+    "clear_statistics": {
+      "name": "Apagar estatísticas",
+      "description": "Apaga imediatamente todas as sintonias registadas.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Casal",
+          "description": "Só é necessário com vários casais."
+        }
+      }
+    }
+  },
+  "common": {
+    "card_title": "O meu estado de espírito",
+    "card_no_mood": "Nenhum estado de espírito escolhido",
+    "card_tap_to_choose": "Toca para escolher",
+    "card_left": "faltam {time}",
+    "card_until": "até: {time}",
+    "card_result_none": "Sem sintonia",
+    "card_result_nudge": "Empurrãozinho 😏",
+    "card_result_match": "Sintonia 🔥",
+    "card_result_waiting": "Aceite ✓ – à espera do teu par",
+    "card_result_accepted": "Sintonia aceite 🎉",
+    "card_since": "desde: {time}",
+    "card_im_in": "Alinho",
+    "card_accept": "Aceitar",
+    "card_decline": "Recusar",
+    "card_show_mood": "Mostrar o meu estado de espírito",
+    "card_count_matches": "Contar as nossas sintonias",
+    "card_statistics": "Estatísticas",
+    "card_last_7_days": "Últimos 7 dias",
+    "card_last_30_days": "Últimos 30 dias",
+    "card_matches": "Sintonias: {count}, aceites: {accepted}",
+    "card_choose_mood": "Escolhe o teu estado de espírito",
+    "card_how_long": "Quanto tempo?",
+    "card_done": "Concluído",
+    "card_cancel": "Cancelar",
+    "card_clear": "Apagar estado de espírito",
+    "card_close": "Fechar",
+    "card_help": "O que significa isto?",
+    "card_loading": "A carregar …",
+    "card_only_partners": "Só vocês os dois veem aqui o vosso estado de espírito. Mais ninguém vê este cartão.",
+    "card_error": "Não funcionou. Tenta novamente.",
+    "card_help_mood": "Estado de espírito: aqui só tu o vês. Toca nele para o mudar. Nada é enviado até tocares em «Concluído».",
+    "card_help_duration": "Quanto tempo: depois disso, o teu estado de espírito termina sozinho. Exemplo: 15 minutos, escolhido às 21:00, termina às 21:15. O anel mostra quanto tempo falta.",
+    "card_help_result": "Resultado: «Sintonia» significa que os vossos estados de espírito combinam. «Sem sintonia» significa que não combinam ou que falta escolher um deles. Não é dito qual dos casos. O resultado chega cerca de um minuto depois da última alteração, por isso ainda podes mudar de ideias.",
+    "card_help_nudge": "Empurrãozinho: uma pessoa quer e a outra disse Talvez, ou ambas disseram Talvez. Quem disse Talvez recebe um empurrãozinho com o botão «Alinho». Transforma o Talvez num Sim, e há sintonia. Se ambas disseram Talvez, ambas têm de tocar. Se não fizeres nada, a outra pessoa não recebe nenhuma mensagem.",
+    "card_help_show_mood": "Desligado, mais ninguém o vê. Ligado, pode vê-lo qualquer pessoa que use este Home Assistant, mesmo sem sintonia.",
+    "card_help_count_matches": "Conta quantas vezes houve sintonia, nunca os vossos estados de espírito. Só funciona se os dois ligarem esta opção."
+  }
+}

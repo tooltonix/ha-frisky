@@ -1,0 +1,85 @@
+set_mood:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: frisky
+    partner:
+      required: true
+      example: "partner_a"
+      selector:
+        text:
+    mood:
+      required: true
+      example: "yes_please"
+      selector:
+        text:
+    duration:
+      selector:
+        duration:
+    until_reset:
+      selector:
+        boolean:
+clear_mood:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: frisky
+    partner:
+      required: true
+      selector:
+        text:
+extend_mood:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: frisky
+    partner:
+      required: true
+      selector:
+        text:
+    duration:
+      selector:
+        duration:
+respond_to_match:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: frisky
+    partner:
+      required: true
+      selector:
+        text:
+    response:
+      required: true
+      selector:
+        select:
+          options:
+            - "accept"
+            - "decline"
+          translation_key: response
+get_statistics:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: frisky
+    from:
+      selector:
+        date:
+    to:
+      selector:
+        date:
+    include_entries:
+      default: true
+      selector:
+        boolean:
+clear_statistics:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: frisky

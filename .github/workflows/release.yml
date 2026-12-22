@@ -1,0 +1,55 @@
+name: Release
+
+# CS-24: a pushed tag vX.Y.Z becomes a GitHub release once the version checks,
+# tests and validation pass. A tag with a suffix (vX.Y.Z-beta.1) becomes a pre-release.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Version check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag, manifest.json and CHANGELOG agree
+        run: python3 scripts/release.py "$GITHUB_REF_NAME"
+
+  tests:
+    needs: check
+    uses: ./.github/workflows/tests.yml
+    secrets: inherit
+
+  validate:
+    needs: check
+    uses: ./.github/workflows/validate.yml
+
+  release:
+    name: Publish GitHub release
+    needs: [tests, validate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Release notes from CHANGELOG
+        run: python3 scripts/release.py "$GITHUB_REF_NAME" --notes "$RUNNER_TEMP/notes.md"
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "${prerelease[@]}"

@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Home Assistant dev instance
+/config/
+.storage/
+
+# Secrets – never commit
+secrets.yaml
+.env
+.env.*
+*.pem
+*.key
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Coverage / build artifacts
+coverage.xml
+*.egg-info/
+
+# End-to-end test runs
+tests/e2e/.run/

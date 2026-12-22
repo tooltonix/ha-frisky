@@ -1,0 +1,51 @@
+name: ✨ Feature request
+description: Suggest a new feature or an improvement.
+title: "[Feature]: "
+labels: ["type: feature", "status: triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Please keep examples family-safe and use placeholders instead of personal data.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Moods (02)
+        - Matching (03)
+        - Lifecycle / timing (04)
+        - Notifications (05)
+        - Entities and services (06)
+        - Privacy and storage (07)
+        - Configuration flow (08)
+        - Localization (09)
+        - Statistics (10)
+        - Documentation
+        - CI / tooling
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What do you want to achieve, and why is it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy impact
+      description: Could this reveal a mood or other private data? How is that prevented?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
