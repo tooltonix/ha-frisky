@@ -120,12 +120,16 @@ async def test_sc_60_unknown_user_is_rejected(hass: HomeAssistant, entry: MockCo
 
 
 @pytest.mark.parametrize("name", list(ACTIONS_ON_A))
-async def test_sc_60_non_partner_admin_may_act(
+async def test_sc_60_not_even_an_admin_may_act(
     hass: HomeAssistant, entry: MockConfigEntry, admin: User, name: str
 ) -> None:
-    # SRV-1: calls by non-partner admins are allowed (no validation error from ownership).
+    # SRV-1: an admin who is not one of the two is rejected as well, also on the device page.
     await _service("set_mood", {"partner": "Alex", "mood": "surprise_me"})(hass, Context())
-    await ACTIONS_ON_A[name](hass, Context(user_id=admin.id))
+    before = _snapshot(hass, entry)
+    with pytest.raises(ServiceValidationError) as err:
+        await ACTIONS_ON_A[name](hass, Context(user_id=admin.id))
+    assert err.value.translation_key == "not_a_partner"
+    assert _snapshot(hass, entry) == before
 
 
 async def test_sc_60_automation_may_act(hass: HomeAssistant, entry: MockConfigEntry) -> None:
@@ -154,7 +158,7 @@ async def test_sc_60_notification_action_from_other_user_is_ignored(
     users: dict[str, User],
     admin: User,
 ) -> None:
-    # SC-60, NOTIF-18: a button press only counts from the partner, an admin or without user.
+    # SC-60, NOTIF-18: a button press only counts from the partner or without a user.
     coordinator = entry.runtime_data
     await _service("set_mood", {"partner": "Alex", "mood": "surprise_me", "duration": "00:30:00"})(
         hass, Context()
@@ -162,14 +166,16 @@ async def test_sc_60_notification_action_from_other_user_is_ignored(
     expires = coordinator.data.moods[PARTNER_A].expires_at
     extend = {"action": action_id(entry.entry_id, PARTNER_A, Action.EXTEND)}
 
-    for user in (users["guest"], users["b"]):
+    for user in (users["guest"], users["b"], admin):
         hass.bus.async_fire(
             "mobile_app_notification_action", extend, context=Context(user_id=user.id)
         )
         await hass.async_block_till_done()
         assert coordinator.data.moods[PARTNER_A].expires_at == expires
 
-    hass.bus.async_fire("mobile_app_notification_action", extend, context=Context(user_id=admin.id))
+    hass.bus.async_fire(
+        "mobile_app_notification_action", extend, context=Context(user_id=users["a"].id)
+    )
     await hass.async_block_till_done()
     assert coordinator.data.moods[PARTNER_A].expires_at > expires
 

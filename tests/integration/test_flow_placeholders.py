@@ -11,11 +11,14 @@ import re
 from typing import Any
 
 from homeassistant import config_entries
+from homeassistant.auth.models import User
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.frisky.const import DOMAIN
+
+from .conftest import NotifyRecorder
 
 BASE = Path(__file__).parents[2] / "custom_components" / "frisky"
 LANGUAGES = ["en", "de", "es", "fr", "it", "nl", "pt", "pl"]
@@ -65,17 +68,35 @@ async def test_options_steps_supply_their_placeholders(
                 )
                 _assert_supplied("options", sub_result)
                 hass.config_entries.options.async_abort(inner["flow_id"])
-        if step == "moods":
-            edit = await hass.config_entries.options.async_configure(
-                flow["flow_id"], {"mood": "__add__"}
-            )
-            _assert_supplied("options", edit)
+        for choice in ("add-mood", "yes_please") if step == "moods" else ():
+            picked = await hass.config_entries.options.async_init(entry.entry_id)
+            for data in ({"next_step_id": "moods"}, {"mood": choice}):
+                page = await hass.config_entries.options.async_configure(picked["flow_id"], data)
+            _assert_supplied("options", page)
+            if choice == "yes_please":
+                page = await hass.config_entries.options.async_configure(
+                    picked["flow_id"], {"next_step_id": "mood_delete"}
+                )
+                _assert_supplied("options", page)
+                assert page["description_placeholders"]["mood"] == "🔥 Yes please"
+            hass.config_entries.options.async_abort(picked["flow_id"])
         hass.config_entries.options.async_abort(flow["flow_id"])
         flow = await hass.config_entries.options.async_init(entry.entry_id)
 
 
-async def test_config_steps_supply_their_placeholders(hass: HomeAssistant) -> None:
+async def test_config_steps_supply_their_placeholders(
+    hass: HomeAssistant, users: dict[str, User], notify: NotifyRecorder
+) -> None:
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
     _assert_supplied("config", result)
+    for data in (
+        {"name": "Alex", "user_id": users["a"].id},
+        {"notify_service": "notify.mobile_app_alex"},
+        {"name": "Sam", "user_id": users["b"].id},
+        {"notify_service": "notify.mobile_app_sam"},
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], data)
+        _assert_supplied("config", result)
+    assert result["step_id"] == "summary"

@@ -52,7 +52,7 @@ from .core.models import (
 )
 from .core.rules import RuleSet
 from .core.statistics import MatchLog, next_summary_at, summarize, summary_due
-from .core.visibility import own_view, visible_mood
+from .core.visibility import own_view, shows_mood, visible_mood
 from .notifier import Notifier
 from .options import couple_settings, moods_from_options, parse_time, partner_settings
 
@@ -285,6 +285,14 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         """Return the other partner's ID."""
         return self.engine.other(partner_id)
 
+    def shows_mood(self, partner_id: str) -> bool:
+        """Whether everybody may see this partner's mood (PRIV-1)."""
+        return shows_mood(
+            self.engine.partners[partner_id],
+            self.engine.partners[self.other(partner_id)],
+            reciprocal=self.engine.settings.reciprocal_sharing,
+        )
+
     def visible_mood(self, partner_id: str) -> str:
         """Masked mood state (PRIV-1)."""
         mood = self.data.moods.get(partner_id)
@@ -395,11 +403,9 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
             "partner": partner_id,
             "name": self.partners[partner_id].name,
             **view,
-            # Only where the card shows it: the other one accepted first
-            "partner_name": self.partners[self.engine.other(partner_id)].name
-            if view["partner_accepted"]
-            else None,
+            "partner_name": self.partners[self.other(partner_id)].name,
             "partner_mood": self._shared_mood(self.other(partner_id)),
+            "show_mood_needs_both": self.engine.settings.reciprocal_sharing,
             "show_mood": self.switches[partner_id][SWITCH_SHARE],
             "count_matches": self.switches[partner_id][SWITCH_STATISTICS],
             "statistics": self._statistics_overview() if self.statistics_consent else None,
@@ -413,9 +419,7 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
 
     def _shared_mood(self, partner_id: str) -> dict[str, Any] | None:
         """A partner's mood for the other one's card, or None while it is hidden (PRIV-1)."""
-        owner = self.engine.partners[partner_id]
-        other = self.engine.partners[self.other(partner_id)]
-        if not owner.share or (self.engine.settings.reciprocal_sharing and not other.share):
+        if not self.shows_mood(partner_id):
             return None
         active = self.data.moods.get(partner_id)
         mood = self.rules.get(active.mood_id) if active else None
@@ -447,23 +451,17 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         """Return the partner ID of an HA user, if the user is a partner."""
         return next((p.partner_id for p in self.partners.values() if p.user_id == user_id), None)
 
-    async def async_check_owner(self, user_id: str | None, partner_id: str) -> None:
+    def check_owner(self, user_id: str | None, partner_id: str) -> None:
         """Who may change a partner's data (SRV-1, ENT-7, SC-60).
 
-        A partner may only change their own data. Calls without a user (automations, scripts) and
-        calls by non-partner admins are allowed. Everybody else, e.g. children in the household or
-        a partner of another couple, is rejected.
+        A person may only change their own data, administrators included. Calls without a user
+        (automations) are allowed, because nobody can tell who is behind them.
         """
         caller = self.partner_for_user(user_id)
-        if caller is not None:
-            if caller != partner_id:
-                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_yours")
+        if user_id is None or caller == partner_id:
             return
-        if user_id is None:
-            return
-        user = await self.hass.auth.async_get_user(user_id)
-        if user is None or not user.is_admin:
-            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_a_partner")
+        key = "not_a_partner" if caller is None else "not_yours"
+        raise ServiceValidationError(translation_domain=DOMAIN, translation_key=key)
 
     def check_statistics_access(self, user_id: str | None) -> None:
         """Statistics are for the partners and automations only (STAT-12)."""
@@ -487,8 +485,9 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         *,
         duration: timedelta | None = None,
         until_reset: bool = False,
+        keep_end: bool = False,
     ) -> None:
-        """Set a mood."""
+        """Set a mood; with ``keep_end`` a running one keeps its end (LIFE-21)."""
         if self.rules.get(mood_id) is None:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="unknown_mood")
         until = None
@@ -498,11 +497,19 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
                     translation_domain=DOMAIN, translation_key="no_reset_time"
                 )
             until = self.data.next_reset_at
-        self._remember_duration(partner_id, duration, until_reset=until_reset)
+        keep_end = keep_end and self.data.moods.get(partner_id) is not None
+        if not keep_end:
+            self._remember_duration(partner_id, duration, until_reset=until_reset)
         now = dt_util.utcnow()
         await self._apply(
             self.engine.set_mood(
-                self.data, partner_id, mood_id, now, duration=duration, until=until
+                self.data,
+                partner_id,
+                mood_id,
+                now,
+                duration=duration,
+                until=until,
+                keep_end=keep_end,
             )
         )
 
@@ -518,11 +525,16 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         """Accept or decline the current match."""
         await self._apply(self.engine.respond(self.data, partner_id, response, dt_util.utcnow()))
 
+    async def async_withdraw(self, partner_id: str) -> None:
+        """Take back an acceptance (MATCH-19)."""
+        await self._apply(self.engine.withdraw(self.data, partner_id))
+
     async def async_handle_action(self, partner_id: str, action: Action) -> None:
         """Handle a tapped notification button."""
         handlers: Mapping[Action, Callable[[], Any]] = {
             Action.ACCEPT: lambda: self.async_respond(partner_id, Response.ACCEPTED),
             Action.DECLINE: lambda: self.async_respond(partner_id, Response.DECLINED),
+            Action.WITHDRAW: lambda: self.async_withdraw(partner_id),
             Action.EXTEND: lambda: self.async_extend(partner_id),
         }
         await handlers[action]()

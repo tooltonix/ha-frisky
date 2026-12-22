@@ -10,16 +10,19 @@ signed in, so both partners can use the same dashboard.
 - **CARD-2** The card MUST take its data only from `subscribe_own`. For everybody who is not a partner it MUST be
   invisible and take up no space. While a dashboard is being edited it shows a short note instead, so that it can be
   found and moved.
-- **CARD-3** The card shows the own mood, shared or not, with the time it ends as text and the time left as a ring, which runs out clockwise and evenly. Tapping it opens a
-  dialog with the moods as large buttons, the duration, *Done*, *Cancel* and, with a mood set, *Clear mood*. The
-  viewer's default duration (`LIFE-2`) MUST be preselected every time. Nothing MUST be sent before *Done* or
-  *Clear mood*. No swipe gestures.
-- **CARD-4** The result stands in an area like the mood, with a symbol in a circle. It is either *No match yet* or a match. The
-  circle is grey, half filled once one of the two accepted, full once both did. While the viewer can answer, *Accept* and
-  *Decline* are below it (`can_respond`). Below a match, the time it began or of the last answer and, on a line of its
-  own, who accepted: the viewer, the partner by name, or both (`MATCH-16`). *No match yet* MUST NOT say why. An info
-  button in the area explains the circle.
-- **CARD-5** *Show my mood* and *Count our matches* are below the result, set off by space, without a heading.
+- **CARD-3** The card shows the own mood, shared or not, with the time it ends as text, whether a match extended it (`LIFE-18`), and
+  the time left as a ring, which runs out clockwise and evenly. Tapping it opens a dialog with the moods as large buttons, the
+  duration, *Done* and, with a mood set, *End mood*. Without a mood, the viewer's default duration (`LIFE-2`) MUST be preselected.
+  With one, the dialog MUST say until when it runs and preselect no duration; without a new choice the end stays (`LIFE-21`).
+  Nothing MUST be sent before *Done* or *End mood*; closing with the X sends nothing. No swipe gestures.
+- **CARD-4** The result stands in an area like the mood. It is either *No match yet*, with a question mark in a circle, or a
+  match, with a circle for each of the two: the first letter of the name, and a check mark once this person has accepted. Below a match:
+  when it began (`MATCH-20`), how long it lasts (`LIFE-20`) and, on a line of its own, *Waiting for* the partner by name, that the
+  partner accepted, or that both did (`MATCH-16`). While the viewer can answer, *Accept*, clearly the main button, and *Decline* are
+  below it (`can_respond`); after an acceptance a small *Take back* (`MATCH-19`). *No match yet* MUST NOT say why. An info
+  button in the area explains the circles, the end and taking back.
+- **CARD-5** *Visible to everyone* and *Count our matches* are below the result, set off by space, without a heading. Below the
+  first one, the card MUST always say that every user of this Home Assistant sees the mood then, even without a match.
   Each has its own info button that explains only this setting. Statistics (`STAT-19`) open
   in a dialog from a button with three bars at the top right. While not both partners count matches, the dialog says
   how to turn it on.
@@ -30,11 +33,14 @@ signed in, so both partners can use the same dashboard.
 - **CARD-8** The card MUST recover by itself after a restart of Home Assistant or a lost connection. A rejected command
   MUST show the reason, and the card MUST go back to what is really set.
 - **CARD-9** Everything MUST be usable at a width of 320 px without scrolling sideways, by keyboard, and in light and dark
-  themes (theme variables only).
-- **CARD-10** While both show their mood (`PRIV-10`), a button with a person at the top right of the own mood opens the other
+  themes (theme variables only). Text on the main colour MUST be black or white, whichever reads better. A button that cannot be
+  used yet MUST look clearly different.
+- **CARD-10** While both show their mood (`PRIV-10`), a row *Mood: name* below the own mood opens the other
   partner's mood in a dialog: name, symbol, time left as a ring, and when it ends, or that none is set. Otherwise the
-  button MUST NOT be there, and an open dialog MUST close. Nothing says who switched it off.
+  row MUST NOT be there, and an open dialog MUST close. Nothing says who switched it off.
 - **CARD-11** Dialogs open at the top of the screen, with the title on the left and an X on the right.
+- **CARD-12** Ending the mood or picking another one while the card shows a match MUST first ask: *This also ends your match.* Without a
+  match, nothing is asked.
 
 ## Related issues
 

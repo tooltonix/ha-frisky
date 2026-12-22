@@ -5,6 +5,34 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.1.2] – 2026-12-22
+
+### Added
+
+- *Take back* an acceptance while the other one has not answered (MATCH-19).
+- The card says how long a match lasts and when it extended your mood (LIFE-18, LIFE-20).
+- A question before you end a match by ending or changing your mood (CARD-12).
+- A summary at the end of the setup, where both people can still be corrected (CFG-16).
+- Deleting a mood is a step of its own and asks first (CFG-18).
+
+### Changed
+
+- Only the two of you can act, not even an administrator (SRV-1, ADR-0014). Automations still can.
+- The setup no longer preselects a user or phone by chance, does not offer what is taken, and leaves out watches and
+  `notify.notify` (CFG-10, CFG-15).
+- A running mood keeps its end when you change it without picking a duration (LIFE-21).
+- *since* on the card is always the start of the match (MATCH-20).
+- Clearer card: two circles with initials for your answers, *Waiting for* with the name, *Mood: name* as a row of its own instead of
+  the small person, *End mood* instead of *Clear mood*, *Visible to everyone* instead of *Show my mood* with the explanation right
+  below, statistics as rows, easier to tell buttons (CARD-3, CARD-4, CARD-5, CARD-9, CARD-10).
+- Notifications in the options are two pages, and the texts use `{matches}` instead of plural code. Your own texts keep working
+  (CFG-19, NOTIF-24).
+
+### Fixed
+
+- Entities gave away whether and when somebody had set a mood or answered, although it was hidden (PRIV-5, PRIV-13).
+  Automations that use the state `not_set` of a hidden mood need a change: it is *unknown* now.
+
 ## [0.1.1] – 2026-12-22
 
 ### Added
@@ -47,6 +75,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Only the two partners can change anything; moods stay hidden unless their owner shares them (PRIV-*).
 - Supports Home Assistant 2025.4 and newer (ADR-0008).
 
-[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/tooltonix/ha-frisky/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/tooltonix/ha-frisky/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/tooltonix/ha-frisky/releases/tag/v0.1.0

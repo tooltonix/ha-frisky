@@ -4,7 +4,15 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.frisky.core.messages import format_message, plural_category
+from custom_components.frisky.core.defaults import default_messages, match_count
+from custom_components.frisky.core.messages import format_message, is_valid, plural_category
+from custom_components.frisky.core.models import NotificationType
+
+
+def _summary(template: str, count: str, language: str) -> str:
+    """Fill a summary the way the notifier does."""
+    matches = format_message(match_count(language), {"count": count}, language)
+    return format_message(template, {"count": count, "matches": matches}, language)
 
 
 @pytest.mark.parametrize(
@@ -71,12 +79,10 @@ def test_non_numeric_value_uses_other() -> None:
 
 @pytest.mark.parametrize("language", ["en", "de", "es", "fr", "it", "nl", "pt", "pl"])
 def test_seed_summaries_handle_singular_and_plural(language: str) -> None:
-    from custom_components.frisky.core.defaults import default_messages  # noqa: PLC0415
-    from custom_components.frisky.core.models import NotificationType  # noqa: PLC0415
-
     template = default_messages(language)[NotificationType.SUMMARY_MONTHLY]
-    one = format_message(template, {"count": "1"}, language)
-    many = format_message(template, {"count": "5"}, language)
+    assert "plural" not in template  # NOTIF-24: nobody has to edit that
+    one = _summary(template, "1", language)
+    many = _summary(template, "5", language)
     assert "{" not in one
     assert "{" not in many
     assert " 1 " in one
@@ -84,18 +90,31 @@ def test_seed_summaries_handle_singular_and_plural(language: str) -> None:
 
 
 def test_german_singular() -> None:
-    from custom_components.frisky.core.defaults import default_messages  # noqa: PLC0415
-    from custom_components.frisky.core.models import NotificationType  # noqa: PLC0415
-
     template = default_messages("de")[NotificationType.SUMMARY_MONTHLY]
-    assert format_message(template, {"count": "1"}, "de") == "Diesen Monat: 1 Match 🔥"
-    assert format_message(template, {"count": "2"}, "de") == "Diesen Monat: 2 Matches 🔥"
+    assert _summary(template, "1", "de") == "Diesen Monat: 1 Match 🔥"
+    assert _summary(template, "2", "de") == "Diesen Monat: 2 Matches 🔥"
 
 
 @pytest.mark.parametrize("language", ["en", "de", "es", "fr", "it", "nl", "pt", "pl"])
 def test_seed_texts_are_gender_neutral(language: str) -> None:
-    from custom_components.frisky.core.defaults import default_messages  # noqa: PLC0415
-
     gendered = ("Partnerin", "deinen Partner", "ton partenaire", "il tuo partner", "Twój partner")
     text = " ".join(default_messages(language).values())
     assert not any(word.lower() in text.lower() for word in gendered)
+
+
+@pytest.mark.parametrize(
+    ("text", "valid"),
+    [
+        ("No placeholder", True),
+        ("{matches} so far, {count}", True),
+        ("{count, plural, one {# match} other {# matches}}", True),  # texts of 0.1.1
+        ("{count, plural, one {# match}}", False),
+        ("{size, plural, other {#}}", False),
+        ("{match}", False),
+        ("{count", False),
+        ("count}", False),
+        ("{}", False),
+    ],
+)
+def test_sc_96_broken_placeholders_are_found(text: str, *, valid: bool) -> None:
+    assert is_valid(text, ("matches", "count")) is valid

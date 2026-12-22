@@ -65,9 +65,9 @@ def _coordinator(hass: HomeAssistant, call: ServiceCall) -> FriskyCoordinator:
     return coordinator
 
 
-async def _partner(coordinator: FriskyCoordinator, call: ServiceCall) -> str:
+def _partner(coordinator: FriskyCoordinator, call: ServiceCall) -> str:
     partner_id = coordinator.resolve_partner(call.data[ATTR_PARTNER])
-    await coordinator.async_check_owner(call.context.user_id, partner_id)  # SRV-1, SC-60
+    coordinator.check_owner(call.context.user_id, partner_id)  # SRV-1, SC-60
     return partner_id
 
 
@@ -77,7 +77,7 @@ def async_setup_services(hass: HomeAssistant) -> None:
     async def set_mood(call: ServiceCall) -> None:
         coordinator = _coordinator(hass, call)
         await coordinator.async_set_mood(
-            await _partner(coordinator, call),
+            _partner(coordinator, call),
             call.data[ATTR_MOOD],
             duration=call.data.get(ATTR_DURATION),
             until_reset=call.data.get(ATTR_UNTIL_RESET, False),
@@ -85,18 +85,16 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def clear_mood(call: ServiceCall) -> None:
         coordinator = _coordinator(hass, call)
-        await coordinator.async_clear_mood(await _partner(coordinator, call))
+        await coordinator.async_clear_mood(_partner(coordinator, call))
 
     async def extend_mood(call: ServiceCall) -> None:
         coordinator = _coordinator(hass, call)
-        await coordinator.async_extend(
-            await _partner(coordinator, call), call.data.get(ATTR_DURATION)
-        )
+        await coordinator.async_extend(_partner(coordinator, call), call.data.get(ATTR_DURATION))
 
     async def respond(call: ServiceCall) -> None:
         coordinator = _coordinator(hass, call)
         response = Response.ACCEPTED if call.data[ATTR_RESPONSE] == "accept" else Response.DECLINED
-        await coordinator.async_respond(await _partner(coordinator, call), response)
+        await coordinator.async_respond(_partner(coordinator, call), response)
 
     async def get_statistics(call: ServiceCall) -> ServiceResponse:
         coordinator = _coordinator(hass, call)

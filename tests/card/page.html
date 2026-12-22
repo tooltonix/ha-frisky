@@ -46,12 +46,17 @@
   window.baseView = {
     partner: "partner_a",
     name: "Alex",
+    partner_name: "Sam",
     mood: null,
     outcome: "none",
     outcome_since: null,
+    match_until: null,
     can_respond: false,
+    can_withdraw: false,
     response: "none",
+    partner_accepted: false,
     match_accepted: false,
+    show_mood_needs_both: true,
     show_mood: false,
     count_matches: false,
     statistics: null,
@@ -75,9 +80,10 @@
       show_mood: true,
     },
     match: {
-      mood: { mood_id: "yes_please", set_at: minutes(-30), expires_at: minutes(90) },
+      mood: { mood_id: "yes_please", set_at: minutes(-30), expires_at: minutes(90), extended: true },
       outcome: "match",
       outcome_since: minutes(-5),
+      match_until: minutes(25),
       can_respond: true,
       count_matches: true,
       until_reset: minutes(600),
@@ -87,6 +93,11 @@
       },
     },
   };
+
+  const { match } = window.views;
+  window.views.waiting = { ...match, response: "accepted", can_respond: false, can_withdraw: true };
+  window.views.asked = { ...match, partner_accepted: true };
+  window.views.accepted = { ...window.views.waiting, partner_accepted: true, match_accepted: true, can_withdraw: false };
 
   window.sent = [];
   window.subscriptions = 0;
@@ -110,6 +121,7 @@
   });
   card.hass = {
     connection: window.connection,
+    themes: {},
     language,
     localize,
     config: { time_zone: "Europe/Berlin" },

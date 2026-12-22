@@ -5,38 +5,65 @@
         "title": "Erste Person",
         "data": {
           "name": "Anzeigename",
-          "user_id": "Home-Assistant-Benutzer",
-          "notify_service": "Handy für Benachrichtigungen"
+          "user_id": "Home-Assistant-Benutzer"
         },
         "data_description": {
           "name": "So erscheint diese Person in Entitätsnamen.",
-          "user_id": "Nur dieser Benutzer kann Stimmung und Einstellungen dieser Person ändern.",
-          "notify_service": "Das eigene Handy dieser Person wählen, keine Uhr und kein Tablet. Beispiel: Blaues Handy (Sam)."
+          "user_id": "Nur dieser Benutzer kann Stimmung und Einstellungen dieser Person ändern."
         }
       },
       "partner_b": {
         "title": "Zweite Person",
         "data": {
           "name": "Anzeigename",
-          "user_id": "Home-Assistant-Benutzer",
-          "notify_service": "Handy für Benachrichtigungen"
+          "user_id": "Home-Assistant-Benutzer"
         },
         "data_description": {
           "name": "So erscheint diese Person in Entitätsnamen.",
-          "user_id": "Nur dieser Benutzer kann Stimmung und Einstellungen dieser Person ändern.",
+          "user_id": "Nur dieser Benutzer kann Stimmung und Einstellungen dieser Person ändern."
+        }
+      },
+      "partner_a_phone": {
+        "title": "Handy: {name}",
+        "data": {
+          "notify_service": "Handy für Benachrichtigungen"
+        },
+        "data_description": {
           "notify_service": "Das eigene Handy dieser Person wählen, keine Uhr und kein Tablet. Beispiel: Blaues Handy (Sam)."
+        }
+      },
+      "partner_b_phone": {
+        "title": "Handy: {name}",
+        "data": {
+          "notify_service": "Handy für Benachrichtigungen"
+        },
+        "data_description": {
+          "notify_service": "Das eigene Handy dieser Person wählen, keine Uhr und kein Tablet. Beispiel: Blaues Handy (Sam)."
+        }
+      },
+      "summary": {
+        "title": "Stimmt alles?",
+        "description": "**{partner_a}**\n\nBenutzer: {partner_a_user}\n\nHandy: {partner_a_phone}\n\n**{partner_b}**\n\nBenutzer: {partner_b_user}\n\nHandy: {partner_b_phone}",
+        "menu_options": {
+          "finish": "Ja, Frisky einrichten",
+          "partner_a": "{partner_a} ändern",
+          "partner_b": "{partner_b} ändern"
         }
       }
     },
     "error": {
       "same_user": "Ihr braucht zwei verschiedene Benutzer.",
-      "same_notify": "Ihr braucht zwei verschiedene Handys."
+      "same_notify": "Ihr braucht zwei verschiedene Handys.",
+      "name_missing": "Gib einen Namen ein.",
+      "same_name": "Ihr braucht zwei verschiedene Namen.",
+      "phone_missing": "Wähle ein Handy.",
+      "user_missing": "Wähle einen Benutzer."
     },
     "abort": {
       "single_instance_allowed": "Frisky ist schon eingerichtet. Es gibt ein Paar je Home Assistant."
     },
     "create_entry": {
-      "default": "Bitte den vorgeschlagenen Gerätenamen unten so lassen und keinen Bereich wählen: Mit einem Bereich erscheint das Gerät in Bereichsansichten und bei Sprachassistenten.\n\nLade diese Seite danach einmal neu, damit die Karte in der Kartenauswahl erscheint.\n\n&nbsp;"
+      "default": "Namen so lassen und keinen Bereich wählen. Danach diese Seite einmal neu laden.\n\n&nbsp;"
     }
   },
   "options": {
@@ -55,12 +82,12 @@
       },
       "moods": {
         "title": "Stimmungen",
-        "description": "Wähle eine Stimmung zum Bearbeiten oder + für eine neue.",
+        "description": "Wähle eine Stimmung zum Ändern oder Löschen, oder füge eine neue hinzu.",
         "data": {
           "mood": "Stimmung"
         },
         "data_description": {
-          "mood": "Leer lassen, um zum Menü zurückzukehren."
+          "mood": "Geändert wird erst etwas, wenn du auf der nächsten Seite speicherst."
         }
       },
       "mood_edit": {
@@ -69,15 +96,13 @@
           "name": "Name",
           "emoji": "Emoji",
           "blocks_all": "Heißt immer nein",
-          "matches_with": "Match mit",
-          "delete": "Diese Stimmung löschen"
+          "matches_with": "Match mit"
         },
         "data_description": {
           "name": "Steht so in der Stimmungsliste im Dashboard. Beispiel: Filmabend.",
           "emoji": "Muss nicht sein, steht vor dem Namen. Beispiel: 🎬",
           "blocks_all": "An: Mit dieser Stimmung gibt es nie ein Match, egal was die andere Person wählt. Die Liste darunter zählt dann nicht.",
-          "matches_with": "Ein Match gibt es, wenn die andere Person eine dieser Stimmungen oder dieselbe wählt. Am Anfang ist alles ausgewählt. Beispiel: nur Gerne.",
-          "delete": "Entfernt die Stimmung aus der Liste. Ist sie gerade aktiv, endet sie ohne Nachricht."
+          "matches_with": "Ein Match gibt es, wenn die andere Person eine dieser Stimmungen oder dieselbe wählt. Am Anfang ist alles ausgewählt. Beispiel: nur Gerne."
         },
         "submit": "Speichern"
       },
@@ -141,36 +166,10 @@
       },
       "notifications": {
         "title": "Benachrichtigungen",
-        "description": "Texte diskret halten: Sie können auf dem Sperrbildschirm erscheinen.",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a}: mir bestätigen, dass meine Stimmung aktiv ist",
-          "partner_b_self_confirmation": "{partner_b}: mir bestätigen, dass meine Stimmung aktiv ist",
-          "dashboard_path": "Seite beim Antippen",
-          "message_accept_pending": "Angenommen, wartet auf die andere Person",
-          "message_match": "Match",
-          "message_match_accepted": "Match bestätigt",
-          "message_match_declined": "Match abgelehnt",
-          "message_match_ended": "Match vorbei",
-          "message_expiry_reminder": "Läuft bald ab",
-          "message_self_confirmation": "Bestätigung an dich selbst ({time} = bis)",
-          "message_summary_weekly": "Wochenrückblick ({count} = Matches)",
-          "message_summary_monthly": "Monatsrückblick ({count} = Matches)"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Du bekommst eine kurze Push-Nachricht: Deine Stimmung ist gesetzt, und bis wann. Hilfreich, weil deine eigene Stimmung im Dashboard versteckt ist.",
-          "partner_b_self_confirmation": "Du bekommst eine kurze Push-Nachricht: Deine Stimmung ist gesetzt, und bis wann. Hilfreich, weil deine eigene Stimmung im Dashboard versteckt ist.",
-          "dashboard_path": "Diese Dashboard-Seite öffnet sich, wenn du eine Nachricht antippst, z. B. /dashboard-us/stimmung. Öffne die Seite mit der Karte im Browser und kopiere den Teil der Adresse nach dem Rechnernamen. Leer: Home Assistant öffnet sich wie gewohnt.",
-          "message_accept_pending": "Geht an dich, wenn du angenommen hast und die andere Person noch nicht geantwortet hat.",
-          "message_match": "Geht an euch beide, wenn eure Stimmungen zusammenpassen.",
-          "message_match_accepted": "Geht an euch beide, wenn beide angenommen haben.",
-          "message_match_declined": "Geht an die andere Person, wenn jemand von euch ablehnt. Ein Grund steht nicht dabei.",
-          "message_match_ended": "Geht an euch beide, wenn ein Match endet, weil jemand die Stimmung geändert hat. Wer es war, steht nicht dabei. Läuft das Match einfach ab, kommt keine Nachricht.",
-          "message_expiry_reminder": "Geht an dich, kurz bevor deine Stimmung endet, mit dem Knopf „Verlängern“.",
-          "message_self_confirmation": "Kommt nur, wenn die Bestätigung oben an ist. Aus {time} wird die Uhrzeit, z. B. 21:30.",
-          "message_summary_weekly": "Kommt nur, wenn unter Statistik der Rückblick auf Wöchentlich steht. Aus {count} wird die Zahl der Matches, z. B. 3.",
-          "message_summary_monthly": "Kommt nur, wenn unter Statistik der Rückblick auf Monatlich steht. Aus {count} wird die Zahl der Matches, z. B. 6."
-        },
-        "submit": "Speichern"
+        "menu_options": {
+          "notification_settings": "Schalter und Seite",
+          "notification_messages": "Nachrichtentexte"
+        }
       },
       "statistics": {
         "title": "Statistik",
@@ -230,6 +229,61 @@
           "partner_b_notify_service": "Wähle das eigene Handy dieser Person, keine Uhr und kein Tablet. Beispiel: Nach dem Kauf eines neuen Handys hier das neue auswählen."
         },
         "submit": "Speichern"
+      },
+      "mood": {
+        "title": "Ändern oder löschen",
+        "description": "{mood}",
+        "menu_options": {
+          "mood_edit": "Bearbeiten",
+          "mood_delete": "Diese Stimmung löschen",
+          "moods": "Zurück zu allen Stimmungen"
+        }
+      },
+      "mood_delete": {
+        "title": "Diese Stimmung löschen",
+        "description": "„{mood}“ wirklich löschen?\n\nEntfernt die Stimmung aus der Liste. Ist sie gerade aktiv, endet sie ohne Nachricht.",
+        "submit": "Löschen"
+      },
+      "notification_settings": {
+        "title": "Schalter und Seite",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a}: mir bestätigen, dass meine Stimmung aktiv ist",
+          "partner_b_self_confirmation": "{partner_b}: mir bestätigen, dass meine Stimmung aktiv ist",
+          "dashboard_path": "Seite beim Antippen"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Du bekommst eine kurze Push-Nachricht: Deine Stimmung ist gesetzt, und bis wann. Hilfreich, weil deine eigene Stimmung im Dashboard versteckt ist.",
+          "partner_b_self_confirmation": "Du bekommst eine kurze Push-Nachricht: Deine Stimmung ist gesetzt, und bis wann. Hilfreich, weil deine eigene Stimmung im Dashboard versteckt ist.",
+          "dashboard_path": "Diese Dashboard-Seite öffnet sich, wenn du eine Nachricht antippst, z. B. /dashboard-us/stimmung. Öffne die Seite mit der Karte im Browser und kopiere den Teil der Adresse nach dem Rechnernamen. Leer: Home Assistant öffnet sich wie gewohnt."
+        },
+        "submit": "Speichern"
+      },
+      "notification_messages": {
+        "title": "Nachrichtentexte",
+        "description": "Texte diskret halten: Sie können auf dem Sperrbildschirm erscheinen.",
+        "data": {
+          "message_accept_pending": "Angenommen, wartet auf die andere Person",
+          "message_match": "Match",
+          "message_match_accepted": "Match bestätigt",
+          "message_match_declined": "Match abgelehnt",
+          "message_match_ended": "Match vorbei",
+          "message_expiry_reminder": "Läuft bald ab",
+          "message_self_confirmation": "Bestätigung an dich selbst",
+          "message_summary_weekly": "Wochenrückblick",
+          "message_summary_monthly": "Monatsrückblick"
+        },
+        "data_description": {
+          "message_accept_pending": "Geht an dich, wenn du angenommen hast und die andere Person noch nicht geantwortet hat.",
+          "message_match": "Geht an euch beide, wenn eure Stimmungen zusammenpassen.",
+          "message_match_accepted": "Geht an euch beide, wenn beide angenommen haben.",
+          "message_match_declined": "Geht an die andere Person, wenn jemand von euch ablehnt. Ein Grund steht nicht dabei.",
+          "message_match_ended": "Geht an euch beide, wenn ein Match endet, weil jemand die Stimmung geändert hat. Wer es war, steht nicht dabei. Läuft das Match einfach ab, kommt keine Nachricht.",
+          "message_expiry_reminder": "Geht an dich, kurz bevor deine Stimmung endet, mit dem Knopf „Verlängern“.",
+          "message_self_confirmation": "Kommt nur, wenn die Bestätigung unter „Schalter und Seite“ an ist. Aus {time} wird die Uhrzeit, z. B. 21:30.",
+          "message_summary_weekly": "Kommt nur, wenn unter Statistik der Rückblick auf Wöchentlich steht. Aus {matches} wird zum Beispiel „3 Matches“, aus {count} nur die Zahl.",
+          "message_summary_monthly": "Kommt nur, wenn unter Statistik der Rückblick auf Monatlich steht. Aus {matches} wird zum Beispiel „3 Matches“, aus {count} nur die Zahl."
+        },
+        "submit": "Speichern"
       }
     },
     "error": {
@@ -237,7 +291,11 @@
       "mood_count": "Es müssen 2 bis 12 Stimmungen sein.",
       "invalid_path": "Gib eine Seite dieses Home Assistant ein, die mit / beginnt, z. B. /dashboard-us/stimmung.",
       "same_notify": "Ihr braucht zwei verschiedene Handys.",
-      "name_missing": "Gib einen Namen ein."
+      "name_missing": "Gib einen Namen ein.",
+      "same_name": "Ihr braucht zwei verschiedene Namen.",
+      "phone_missing": "Wähle ein Handy.",
+      "mood_missing": "Wähle einen der Einträge.",
+      "invalid_placeholder": "Prüfe die geschweiften Klammern: Hier gehen nur die Platzhalter, die unter dem Feld stehen."
     }
   },
   "selector": {
@@ -264,6 +322,12 @@
         "accept": "Annehmen",
         "decline": "Ablehnen"
       }
+    },
+    "mood_choice": {
+      "options": {
+        "add-mood": "Neue Stimmung hinzufügen",
+        "back-to-menu": "Zurück zum Menü"
+      }
     }
   },
   "entity": {
@@ -281,7 +345,7 @@
         }
       },
       "show_mood": {
-        "name": "{partner} Stimmung zeigen",
+        "name": "{partner} Stimmung für alle sichtbar",
         "state": {
           "off": "Aus",
           "on": "An"
@@ -378,8 +442,8 @@
       }
     },
     "clear_mood": {
-      "name": "Stimmung löschen",
-      "description": "Löscht die Stimmung einer Person.",
+      "name": "Stimmung beenden",
+      "description": "Beendet die Stimmung einer Person.",
       "fields": {
         "config_entry_id": {
           "name": "Paar",
@@ -471,21 +535,18 @@
     "card_result_accepted": "Match bestätigt",
     "card_since": "seit {time}",
     "card_accepted_both": "von beiden angenommen",
-    "card_accepted_you": "von dir angenommen",
     "card_accepted_partner": "von {name} angenommen",
     "card_accept": "Annehmen",
     "card_decline": "Ablehnen",
-    "card_show_mood": "Stimmung zeigen",
+    "card_show_mood": "Für alle sichtbar",
     "card_count_matches": "Matches zählen",
     "card_statistics": "Statistik",
     "card_last_7_days": "Letzte 7 Tage",
     "card_last_30_days": "Letzte 30 Tage",
-    "card_matches": "Matches: {count}, angenommen: {accepted}",
     "card_choose_mood": "Stimmung wählen",
     "card_how_long": "Wie lange?",
     "card_done": "Fertig",
-    "card_cancel": "Abbrechen",
-    "card_clear": "Stimmung löschen",
+    "card_clear": "Stimmung beenden",
     "card_close": "Schließen",
     "card_help": "Was bedeutet das?",
     "card_loading": "Lädt …",
@@ -494,19 +555,39 @@
     "card_help_mood": "Stimmung: Deine Stimmung siehst hier nur du. Zum Ändern antippen. Gesendet wird erst mit „Fertig“.",
     "card_help_duration": "Wie lange: Danach erlischt deine Stimmung von selbst. Beispiel: 15 Minuten, um 21:00 Uhr gewählt, endet um 21:15 Uhr. Der Ring zeigt, wie viel Zeit noch bleibt.",
     "card_help_result": "Ergebnis: „Match“ heißt, eure Stimmungen passen zusammen. „Noch kein Match“ heißt, sie passen nicht, oder einer von euch hat nichts gewählt. Was davon zutrifft, wird nicht verraten. Das Ergebnis kommt etwa eine Minute nach der letzten Änderung. So kannst du dich noch umentscheiden.",
-    "card_help_circle": "Der Kreis zeigt, wer ein Match angenommen hat. Grau: noch niemand, oder es gibt kein Match.",
-    "card_help_circle_half": "Halb: Eine Person hat angenommen. Darunter steht, wer.",
-    "card_help_circle_full": "Voll: Ihr habt beide angenommen. Es ist fix.",
-    "card_help_show_mood": "Bei „Aus“ sieht niemand sonst deine Stimmung. Bei „An“ können sie alle sehen, die dieses Home Assistant nutzen, auch ohne Match. Habt ihr es beide an, seht ihr über die Person oben rechts die Stimmung des anderen.",
+    "card_help_circle": "Die zwei Kreise seid ihr beide. Ein Haken heißt: Diese Person hat angenommen.",
+    "card_help_show_mood": "Bei „Aus“ sieht niemand sonst deine Stimmung. Bei „An“ können sie alle sehen, die dieses Home Assistant nutzen, auch ohne Match. Ist sie sichtbar, kann die andere Person sie auf ihrer Karte öffnen.",
     "card_help_count_matches": "Zählt, wie oft ihr ein Match hattet, nie eure Stimmungen. Das klappt nur, wenn ihr es beide einschaltet.",
     "options_help_setup": "Hier legst du fest, wer ihr beide seid. Jede Person braucht einen eigenen Home-Assistant-Benutzer und ein eigenes Handy.\n\nBeispiel: Alex, Benutzer „Alex“, Handy „Blaues Handy (Alex)“. Name und Handy lassen sich später ändern, der Benutzer nicht.",
     "options_help_init": "Hier stellt ihr alles ein. Ihr müsst nichts ändern, Frisky funktioniert auch so.\n\nStimmungen: umbenennen oder eigene anlegen. Ruhezeiten: wann euch nichts stören soll. Benachrichtigungen: Texte ändern. Statistik: wie lange gezählt wird. Erweitert: Zeiten und Sichtbarkeit. Namen und Handys: zum Beispiel nach einem Handywechsel.",
-    "options_help_moods": "Tippe auf eine Stimmung, um sie zu ändern oder zu löschen, oder auf +, um eine eigene anzulegen.\n\nBeispiel: + → „Filmabend“ 🎬. Ihr braucht mindestens zwei Stimmungen.",
+    "options_help_moods": "Tippe auf eine Stimmung, um sie zu ändern oder zu löschen, oder auf „Neue Stimmung hinzufügen“, um eine eigene anzulegen.\n\nBeispiel: „Filmabend“ 🎬. Ihr braucht mindestens zwei Stimmungen.",
     "options_help_mood_edit": "„Match mit“ legt fest, womit diese Stimmung zusammenpasst. Beispiel: „Filmabend“ passt nur zu „Gerne“. Wählt die andere Person „Überrasch mich“, gibt es kein Match. Bei der anderen Stimmung wird das automatisch mit geändert.\n\nWählt ihr beide dieselbe Stimmung, passt es immer. „Heißt immer nein“ ergibt nie ein Match. „Kuscheln“ passt immer nur zu „Kuscheln“, deshalb hat es keine Liste.",
     "options_help_quiet_hours": "In einer Ruhezeit kommt keine Nachricht aufs Handy. Sie wartet und kommt danach, aber nur, wenn sie dann noch stimmt.\n\nBeispiel: Ruhezeit von 22:00 bis 07:00. Ein Match um 23:00 ist um 07:00 schon vorbei, also bleibt das Handy still. Jede Person hat eigene Ruhezeiten.",
-    "options_help_notifications": "Hier änderst du die Texte der Nachrichten. Ein leeres Feld bekommt wieder den Standardtext.\n\nBeispiel: „Es passt 🔥“ wird zu „Schau mal in die App“. Denkt daran, dass der Text auf dem Sperrbildschirm stehen kann.",
+    "options_help_notifications": "Zwei Seiten: eine für die Schalter und die Seite, die eine Nachricht öffnet, eine für die Texte.\n\nBeispiel: Um „Es passt 🔥“ zu ändern, öffne die Nachrichtentexte.",
     "options_help_statistics": "Frisky zählt, wie oft ihr ein Match hattet, nie eure Stimmungen. Das klappt nur, wenn ihr beide „Matches zählen“ in der Karte einschaltet.\n\nBeispiel für die Zusammenfassung: „Diese Woche: 2 Matches 🔥“.",
     "options_help_advanced": "Diese Werte passen für die meisten, ihr könnt sie einfach so lassen.\n\nBeispiel: Eine Stimmung gilt 15 Minuten. Wollt ihr mehr Zeit, stellt hier 60 ein. Nach einer Änderung wartet Frisky kurz, damit ein Vertipper keine Nachricht auslöst.",
-    "options_help_partners": "Hier änderst du Namen und Handys, zum Beispiel nach einem Handywechsel. Alles andere bleibt, wie es ist.\n\nDer Home-Assistant-Benutzer lässt sich nicht wechseln. Dafür müsst ihr Frisky neu einrichten."
+    "options_help_partners": "Hier änderst du Namen und Handys, zum Beispiel nach einem Handywechsel. Alles andere bleibt, wie es ist.\n\nDer Home-Assistant-Benutzer lässt sich nicht wechseln. Dafür müsst ihr Frisky neu einrichten.",
+    "card_extended": "durch Match verlängert",
+    "card_match_until": "gilt bis {time}",
+    "card_waiting_for": "Wartet auf {name}",
+    "card_withdraw": "Zurücknehmen",
+    "card_partner_mood": "Stimmung von {name}",
+    "card_visible_hint": "Alle Nutzer dieses Home Assistant sehen deine Stimmung dann auch ohne Match.",
+    "card_visible_hint_both": "Das gilt erst, wenn ihr es beide einschaltet.",
+    "card_runs_until": "Läuft bis {time}. Nur antippen, wenn du das ändern willst.",
+    "card_ends_match": "Das beendet auch euer Match.",
+    "card_change_anyway": "Trotzdem ändern",
+    "card_back": "Zurück",
+    "card_stat_matches": "Matches",
+    "card_stat_accepted": "Von euch beiden angenommen",
+    "card_stat_empty": "Noch kein Match gezählt. Das nächste erscheint hier.",
+    "card_stat_note": "Gezählt werden nur Matches, die begonnen haben, während ihr beide das Zählen eingeschaltet hattet.",
+    "card_help_match_end": "Ein Match endet mit der ersten eurer beiden Stimmungen. Beispiel: Deine läuft bis 17:22, die andere bis 17:52, also gilt das Match bis 17:22. Ein neues Match verlängert beide Stimmungen, wenn sie sonst zu früh enden.",
+    "card_help_withdraw": "Dein Ja kannst du zurücknehmen, solange die andere Person noch nicht geantwortet hat. Das Match bleibt, und du kannst neu antworten. Eine Nachricht gibt es dazu nicht, auf der anderen Karte verschwindet nur der Haken.",
+    "not_a_known_phone": "{name} – nicht als Handy erkannt",
+    "options_help_notification_messages": "Hier änderst du die Texte der Nachrichten. Ein leeres Feld bekommt wieder den Standardtext.\n\nBeispiel: „Es passt 🔥“ wird zu „Schau mal in die App“. Denkt daran, dass der Text auf dem Sperrbildschirm stehen kann.",
+    "options_help_mood": "Tippe auf eine Stimmung, um sie zu ändern oder zu löschen, oder auf „Neue Stimmung hinzufügen“, um eine eigene anzulegen.\n\nBeispiel: „Filmabend“ 🎬. Ihr braucht mindestens zwei Stimmungen.",
+    "options_help_notification_settings": "Die Bestätigung sagt dir, dass deine eigene Stimmung gesetzt ist. Die Seite öffnet sich, wenn du eine Nachricht antippst.\n\nBeispiel: /dashboard-us/stimmung öffnet die Seite mit eurer Karte.",
+    "options_help_mood_delete": "Die Stimmung verschwindet für euch beide aus der Liste. Das lässt sich nicht rückgängig machen, ihr könnt sie aber neu anlegen.\n\nBeispiel: Ihr braucht „Filmabend“ nicht mehr. Mindestens zwei Stimmungen müssen bleiben."
   }
 }

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 import re
 from typing import Any
 
@@ -21,6 +22,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TimeSelector,
 )
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import slugify
 
 from .const import (
@@ -35,6 +37,7 @@ from .const import (
     OPT_DEBOUNCE,
     OPT_DURATION_PRESETS,
     OPT_EXPIRY_REMINDER,
+    OPT_LANGUAGE,
     OPT_MATCH_HOLD,
     OPT_MESSAGES,
     OPT_MOODS,
@@ -50,15 +53,20 @@ from .const import (
     PARTNER_B,
     PARTNER_IDS,
 )
+from .core.defaults import MESSAGE_PLACEHOLDERS
+from .core.messages import is_valid
 from .core.models import Mood, NotificationType
 from .core.rules import BUILT_IN_MOODS, ONLY_WITH_ITSELF, RuleError, normalize_moods
 from .options import default_options, default_partner_options, moods_from_options, moods_to_options
 from .schema import vol
 
-ADD_MOOD = "__add__"
+# Hyphens never occur in the ID of a mood, so these cannot collide with one
+ADD_MOOD = "add-mood"
+BACK_TO_MENU = "back-to-menu"
 MOBILE_APP = "mobile_app"
-# Visible to the whole household, or useless without a target entity (CFG-10)
-UNSUITABLE_NOTIFY = {"persistent_notification", "send_message"}
+# Visible to the whole household, all devices at once, or useless without a target entity (CFG-10)
+UNSUITABLE_NOTIFY = {"persistent_notification", "notify", "send_message"}
+WATCH = re.compile(r"\bwatch\d*\b|\bSM-R\d{3}", re.IGNORECASE)  # SM-R: Samsung's watches
 QUIET_WINDOWS = 3
 PARTNER_FIELDS = (CONF_NAME, CONF_NOTIFY_SERVICE)
 DASHBOARD_PATH = re.compile(r"/(?!/)\S*")  # a page of this Home Assistant only (NOTIF-22)
@@ -79,67 +87,84 @@ def _select(
     )
 
 
-async def _phone_labels(hass: HomeAssistant) -> dict[str, str]:
-    """Map mobile app notify services to "device name (user)" (CFG-10)."""
+@dataclass(frozen=True, slots=True)
+class _Device:
+    """Something that can receive notifications."""
+
+    target: str  # notify.<service>
+    label: str
+    owner: str | None = None  # Home Assistant user, if known
+    is_app: bool = False
+
+
+async def _devices(hass: HomeAssistant) -> list[_Device]:
+    """Devices with the app by name, then everything else, marked as unknown (CFG-10)."""
+    services = set(hass.services.async_services_for_domain("notify")) - UNSUITABLE_NOTIFY
     registry = dr.async_get(hass)
-    labels: dict[str, str] = {}
+    apps: dict[str, _Device] = {}
     for entry in hass.config_entries.async_entries(MOBILE_APP):
         name = entry.data.get("device_name")
-        if not name:
+        # The same name the notify platform of mobile_app gives its service
+        service = slugify(f"{MOBILE_APP}_{name}")
+        if not name or service not in services:
+            continue
+        if WATCH.search(f"{name} {entry.data.get('model', '')}"):
+            services.discard(service)
             continue
         devices = dr.async_entries_for_config_entry(registry, entry.entry_id)
         label = next((d.name_by_user for d in devices if d.name_by_user), name)
         user = await hass.auth.async_get_user(entry.data.get("user_id", ""))
         if user is not None and user.name:
             label = f"{label} ({user.name})"
-        # The same name the notify platform of mobile_app gives its service
-        labels[slugify(f"{MOBILE_APP}_{name}")] = label
-    return labels
-
-
-async def _notify_choices(hass: HomeAssistant) -> list[SelectOptionDict]:
-    """Phones by name first, then all other suitable notify services (CFG-10)."""
-    services = set(hass.services.async_services_for_domain("notify")) - UNSUITABLE_NOTIFY
-    labels = {k: v for k, v in (await _phone_labels(hass)).items() if k in services}
-    shown = list(labels.values())
-    phones = [
-        SelectOptionDict(
-            value=f"notify.{service}",
-            label=label if shown.count(label) == 1 else f"{label} - {service}",
-        )
-        for service, label in sorted(labels.items(), key=lambda item: item[1].casefold())
+        apps[service] = _Device(f"notify.{service}", label, user.id if user else None, is_app=True)
+    labels = [device.label for device in apps.values()]
+    named = [
+        device
+        if labels.count(device.label) == 1
+        else replace(device, label=f"{device.label} - {service}")
+        for service, device in sorted(apps.items(), key=lambda item: item[1].label.casefold())
     ]
-    others = [
-        SelectOptionDict(value=f"notify.{service}", label=f"notify.{service}")
-        for service in sorted(services - set(labels))
+    texts = await async_get_translations(hass, hass.config.language, "common", [DOMAIN])
+    unknown = texts.get(f"component.{DOMAIN}.common.not_a_known_phone", "{name}")
+    return named + [
+        _Device(f"notify.{service}", unknown.replace("{name}", f"notify.{service}"))
+        for service in sorted(services - set(apps))
     ]
-    return phones + others
 
 
-async def _partner_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
-    users = [
-        SelectOptionDict(value=user.id, label=user.name or user.id)
-        for user in await hass.auth.async_get_users()
-        if user.is_active and not user.system_generated
+def _phone_field(
+    key: str, devices: Iterable[_Device], user_id: str, *, current: str | None, taken: str | None
+) -> tuple[vol.Marker, SelectSelector]:
+    """Ask for the phone of one person (CFG-10, CFG-15).
+
+    Phones of other people are left out. The field is optional for the form only: for a required
+    one the frontend picks the first choice by itself. The flow checks that it is filled.
+    """
+    choices = [
+        d
+        for d in devices
+        if d.target == current or (d.target != taken and d.owner in (None, user_id))
     ]
-    return vol.Schema(
-        {
-            vol.Required(CONF_NAME, default=defaults.get(CONF_NAME, "")): TextSelector(),
-            vol.Required(CONF_USER_ID, default=defaults.get(CONF_USER_ID, vol.UNDEFINED)): _select(
-                users
-            ),
-            vol.Required(
-                CONF_NOTIFY_SERVICE, default=defaults.get(CONF_NOTIFY_SERVICE, vol.UNDEFINED)
-            ): _select(await _notify_choices(hass)),
-        }
+    own = [d.target for d in choices if d.is_app and d.owner == user_id]
+    suggested = current if any(d.target == current for d in choices) else None
+    if suggested is None and len(own) == 1:
+        suggested = own[0]
+    return (
+        vol.Optional(key, description={"suggested_value": suggested}),
+        _select([SelectOptionDict(value=d.target, label=d.label) for d in choices]),
     )
+
+
+def _same_name(first: str, second: str) -> bool:
+    """Whether two names would end up in the same entity IDs or confuse the services."""
+    return first.casefold() == second.casefold() or slugify(first) == slugify(second)
 
 
 class FriskyConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a couple."""
 
     VERSION = 1
-    MINOR_VERSION = 4
+    MINOR_VERSION = 5
 
     def __init__(self) -> None:
         """Initialize."""
@@ -149,43 +174,137 @@ class FriskyConfigFlow(ConfigFlow, domain=DOMAIN):
         """Start with partner A."""
         return await self.async_step_partner_a()
 
-    def _validate(self, partner_id: str, data: dict[str, str]) -> dict[str, str]:
-        if partner_id == PARTNER_B:
-            first = self._partners[PARTNER_A]
-            if data[CONF_USER_ID] == first[CONF_USER_ID]:
-                return {CONF_USER_ID: "same_user"}
-            if data[CONF_NOTIFY_SERVICE] == first[CONF_NOTIFY_SERVICE]:
-                return {CONF_NOTIFY_SERVICE: "same_notify"}
-        return {}
-
-    async def _partner_step(
-        self, partner_id: str, user_input: dict[str, Any] | None
-    ) -> ConfigFlowResult | None:
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            errors = self._validate(partner_id, user_input)
-            if not errors:
-                self._partners[partner_id] = dict(user_input)
-                return None
-        return self.async_show_form(
-            step_id=partner_id,
-            data_schema=await _partner_schema(self.hass, user_input or {}),
-            errors=errors,
-        )
-
     async def async_step_partner_a(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for partner A."""
-        return await self._partner_step(PARTNER_A, user_input) or await self.async_step_partner_b()
+        """Name and user of partner A."""
+        return await self._person(PARTNER_A, user_input)
 
     async def async_step_partner_b(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for partner B, then create the entry."""
-        result = await self._partner_step(PARTNER_B, user_input)
-        if result is not None:
-            return result
+        """Name and user of partner B."""
+        return await self._person(PARTNER_B, user_input)
+
+    async def async_step_partner_a_phone(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Phone of partner A."""
+        return await self._phone(PARTNER_A, user_input)
+
+    async def async_step_partner_b_phone(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Phone of partner B."""
+        return await self._phone(PARTNER_B, user_input)
+
+    def _other(self, partner_id: str) -> dict[str, str]:
+        return self._partners.get(PARTNER_B if partner_id == PARTNER_A else PARTNER_A, {})
+
+    async def _users(self) -> dict[str, str]:
+        return {
+            user.id: user.name or user.id
+            for user in await self.hass.auth.async_get_users()
+            if user.is_active and not user.system_generated
+        }
+
+    async def _person(self, partner_id: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        """Ask who this is; the phone follows on its own page, because it depends on the user."""
+        other = self._other(partner_id)
+        known = self._partners.get(partner_id, {})
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            name = user_input[CONF_NAME].strip()
+            user_id = user_input.get(CONF_USER_ID)
+            if not name:
+                errors[CONF_NAME] = "name_missing"
+            elif other and _same_name(name, other[CONF_NAME]):
+                errors[CONF_NAME] = "same_name"
+            if not user_id:
+                errors[CONF_USER_ID] = "user_missing"
+            elif user_id == other.get(CONF_USER_ID):
+                errors[CONF_USER_ID] = "same_user"
+            if not errors:
+                if user_id != known.get(CONF_USER_ID):
+                    known = {}  # the phone belonged to somebody else
+                self._partners[partner_id] = {**known, CONF_NAME: name, CONF_USER_ID: str(user_id)}
+                return await self._phone(partner_id, None)
+        users = await self._users()
+        users.pop(other.get(CONF_USER_ID, ""), None)
+        shown = known if user_input is None else user_input
+        user_id = shown.get(CONF_USER_ID)
+        if user_id not in users:
+            user_id = next(iter(users)) if len(users) == 1 else None
+        return self.async_show_form(
+            step_id=partner_id,
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_NAME, default=shown.get(CONF_NAME, "")): TextSelector(),
+                    # Optional for the same reason as the phone, see _phone_field
+                    vol.Optional(CONF_USER_ID, description={"suggested_value": user_id}): _select(
+                        [SelectOptionDict(value=key, label=name) for key, name in users.items()]
+                    ),
+                }
+            ),
+            errors=errors,
+            last_step=False,
+        )
+
+    async def _phone(self, partner_id: str, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        partner, taken = (
+            self._partners[partner_id],
+            self._other(partner_id).get(CONF_NOTIFY_SERVICE),
+        )
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            phone = user_input.get(CONF_NOTIFY_SERVICE)
+            if not phone:
+                errors[CONF_NOTIFY_SERVICE] = "phone_missing"
+            elif phone == taken:
+                errors[CONF_NOTIFY_SERVICE] = "same_notify"
+            else:
+                partner[CONF_NOTIFY_SERVICE] = phone
+                if all(CONF_NOTIFY_SERVICE in self._partners.get(p, {}) for p in PARTNER_IDS):
+                    return await self.async_step_summary()
+                return await self._person(PARTNER_B, None)
+        key, field = _phone_field(
+            CONF_NOTIFY_SERVICE,
+            await _devices(self.hass),
+            partner[CONF_USER_ID],
+            current=partner.get(CONF_NOTIFY_SERVICE),
+            taken=taken,
+        )
+        return self.async_show_form(
+            step_id=f"{partner_id}_phone",
+            data_schema=vol.Schema({key: field}),
+            errors=errors,
+            description_placeholders={"name": partner[CONF_NAME]},
+            last_step=False,
+        )
+
+    async def async_step_summary(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show everything once more; both people can still be corrected (CFG-16)."""
+        users = await self._users()
+        labels = {device.target: device.label for device in await _devices(self.hass)}
+        placeholders: dict[str, str] = {}
+        for pid in PARTNER_IDS:
+            partner = self._partners[pid]
+            phone = partner[CONF_NOTIFY_SERVICE]
+            placeholders |= {
+                pid: partner[CONF_NAME],
+                f"{pid}_user": users.get(partner[CONF_USER_ID], ""),
+                f"{pid}_phone": labels.get(phone, phone),
+            }
+        return self.async_show_menu(
+            step_id="summary",
+            menu_options=["finish", PARTNER_A, PARTNER_B],
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Create the entry."""
         return self.async_create_entry(
             title="Frisky",
             data={CONF_PARTNERS: self._partners},
@@ -261,35 +380,38 @@ class FriskyOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             changed = {
-                pid: {key: user_input[f"{pid}_{key}"].strip() for key in PARTNER_FIELDS}
+                pid: {key: user_input.get(f"{pid}_{key}", "").strip() for key in PARTNER_FIELDS}
                 for pid in PARTNER_IDS
             }
-            phones = [changed[pid][CONF_NOTIFY_SERVICE] for pid in PARTNER_IDS]
-            if phones[0] == phones[1]:
+            first, second = changed[PARTNER_A], changed[PARTNER_B]
+            if first[CONF_NOTIFY_SERVICE] == second[CONF_NOTIFY_SERVICE]:
                 errors[f"{PARTNER_B}_{CONF_NOTIFY_SERVICE}"] = "same_notify"
+            if _same_name(first[CONF_NAME], second[CONF_NAME]):
+                errors[f"{PARTNER_B}_{CONF_NAME}"] = "same_name"
             for pid in PARTNER_IDS:
                 if not changed[pid][CONF_NAME]:
                     errors[f"{pid}_{CONF_NAME}"] = "name_missing"
+                if not changed[pid][CONF_NOTIFY_SERVICE]:
+                    errors[f"{pid}_{CONF_NOTIFY_SERVICE}"] = "phone_missing"
             if not errors:
                 partners = {pid: {**self._partner(pid), **changed[pid]} for pid in PARTNER_IDS}
                 self.hass.config_entries.async_update_entry(
                     self.config_entry, data={**self.config_entry.data, CONF_PARTNERS: partners}
                 )
                 return await self.async_step_init()
-        choices = await _notify_choices(self.hass)
-        available = {choice["value"] for choice in choices}
+        devices = await _devices(self.hass)
         fields: dict[Any, Any] = {}
         for pid in PARTNER_IDS:
             partner = self._partner(pid)
-            phone = partner[CONF_NOTIFY_SERVICE]
             fields[vol.Required(f"{pid}_{CONF_NAME}", default=partner[CONF_NAME])] = TextSelector()
-            fields[
-                vol.Required(
-                    f"{pid}_{CONF_NOTIFY_SERVICE}",
-                    # A phone that is gone cannot stay selected
-                    default=phone if phone in available else vol.UNDEFINED,
-                )
-            ] = _select(choices)
+            key, field = _phone_field(
+                f"{pid}_{CONF_NOTIFY_SERVICE}",
+                devices,
+                partner[CONF_USER_ID],
+                current=partner[CONF_NOTIFY_SERVICE],
+                taken=None,  # both may change at once
+            )
+            fields[key] = field
         return self.async_show_form(
             step_id="partners",
             data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), user_input),
@@ -303,28 +425,80 @@ class FriskyOptionsFlow(OptionsFlow):
     # --- moods -------------------------------------------------------------------------------
 
     async def async_step_moods(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Pick a mood to edit, or add one (MOOD-1)."""
+        """Pick a mood, add one, or go back (MOOD-1, CFG-17)."""
+        errors: dict[str, str] = {}
         if user_input is not None:
             choice = user_input.get("mood")
-            if choice is None:
+            if choice == BACK_TO_MENU:
                 return await self.async_step_init()
-            self._mood_id = None if choice == ADD_MOOD else choice
-            return await self.async_step_mood_edit()
+            if choice == ADD_MOOD:
+                self._mood_id = None
+                return await self.async_step_mood_edit()
+            if choice:
+                self._mood_id = choice
+                return await self.async_step_mood()
+            errors["mood"] = "mood_missing"
         moods = moods_from_options(self._options)
         choices = [SelectOptionDict(value=m.mood_id, label=m.label) for m in moods]
-        choices.append(SelectOptionDict(value=ADD_MOOD, label="+"))
+        # The labels come from the translations of the selector
+        choices += [SelectOptionDict(value=v, label=v) for v in (ADD_MOOD, BACK_TO_MENU)]
+        selector = SelectSelector(
+            SelectSelectorConfig(
+                options=choices, mode=SelectSelectorMode.LIST, translation_key="mood_choice"
+            )
+        )
         return self.async_show_form(
             step_id="moods",
-            data_schema=vol.Schema({vol.Optional("mood"): _select(choices)}),
+            data_schema=vol.Schema({vol.Optional("mood"): selector}),
+            errors=errors,
             last_step=False,
+        )
+
+    def _mood(self) -> Mood | None:
+        """Return the mood that was picked."""
+        moods = moods_from_options(self._options)
+        return next((m for m in moods if m.mood_id == self._mood_id), None)
+
+    async def async_step_mood(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Edit or delete the picked mood."""
+        mood = self._mood()
+        if mood is None:  # deleted in another window
+            return await self.async_step_moods()
+        return self.async_show_menu(
+            step_id="mood",
+            menu_options=["mood_edit", "mood_delete", "moods"],
+            description_placeholders={"mood": mood.label},
+        )
+
+    async def async_step_mood_delete(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask before a mood is deleted (CFG-18)."""
+        mood = self._mood()
+        if mood is None:
+            return await self.async_step_moods()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            rest = (m for m in moods_from_options(self._options) if m.mood_id != mood.mood_id)
+            try:
+                return await self._save({OPT_MOODS: moods_to_options(normalize_moods(rest))})
+            except RuleError as err:
+                errors["base"] = str(err)
+        return self.async_show_form(
+            step_id="mood_delete",
+            data_schema=vol.Schema({}),
+            errors=errors,
+            description_placeholders={"mood": mood.label},
         )
 
     async def async_step_mood_edit(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Add, edit or delete a mood; whether it is a no is fixed for built-in ones (CFG-9)."""
+        """Add or edit a mood; whether it is a no is fixed for built-in ones (CFG-9)."""
         moods = moods_from_options(self._options)
-        current = next((m for m in moods if m.mood_id == self._mood_id), None)
+        current = self._mood()
+        if current is None and self._mood_id is not None:  # deleted in another window
+            return await self.async_step_moods()
         errors: dict[str, str] = {}
         if user_input is not None:
             try:
@@ -360,8 +534,6 @@ class FriskyOptionsFlow(OptionsFlow):
             ] = _select(
                 [SelectOptionDict(value=m.mood_id, label=m.label) for m in others], multiple=True
             )
-        if current is not None:
-            fields[vol.Optional("delete", default=False)] = BooleanSelector()
         return self.async_show_form(
             step_id="mood_edit", data_schema=vol.Schema(fields), errors=errors
         )
@@ -441,50 +613,77 @@ class FriskyOptionsFlow(OptionsFlow):
     async def async_step_notifications(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Self confirmation, page to open and texts (NOTIF-10, NOTIF-15, NOTIF-22)."""
+        """Settings and texts are two pages (CFG-19)."""
+        return self.async_show_menu(
+            step_id="notifications",
+            menu_options=["notification_settings", "notification_messages"],
+        )
+
+    async def async_step_notification_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Self confirmation and page to open (NOTIF-15, NOTIF-22)."""
         options = self._options
         partners = self._partner_opts(options)
         errors: dict[str, str] = {}
         if user_input is not None:
             path = user_input.get(OPT_DASHBOARD_PATH, "").strip()
-            if path and not DASHBOARD_PATH.fullmatch(path):
-                errors[OPT_DASHBOARD_PATH] = "invalid_path"
-        if user_input is not None and not errors:
-            for pid in PARTNER_IDS:
-                partners[pid][P_SELF_CONFIRMATION] = user_input[f"{pid}_self_confirmation"]
-            messages = {t.value: user_input[f"message_{t.value}"] for t in NotificationType}
-            return await self._save(
-                {
-                    OPT_PARTNER_SETTINGS: partners,
-                    OPT_MESSAGES: messages,
-                    OPT_DASHBOARD_PATH: path,
-                }
-            )
-        fields: dict[Any, Any] = {}
-        for pid in PARTNER_IDS:
-            fields[
-                vol.Required(f"{pid}_self_confirmation", default=partners[pid][P_SELF_CONFIRMATION])
-            ] = BooleanSelector()
+            if not path or DASHBOARD_PATH.fullmatch(path):
+                for pid in PARTNER_IDS:
+                    partners[pid][P_SELF_CONFIRMATION] = user_input[f"{pid}_self_confirmation"]
+                return await self._save({OPT_PARTNER_SETTINGS: partners, OPT_DASHBOARD_PATH: path})
+            errors[OPT_DASHBOARD_PATH] = "invalid_path"
+        fields: dict[Any, Any] = {
+            vol.Required(
+                f"{pid}_self_confirmation", default=partners[pid][P_SELF_CONFIRMATION]
+            ): BooleanSelector()
+            for pid in PARTNER_IDS
+        }
         fields[
             vol.Optional(
                 OPT_DASHBOARD_PATH,
                 description={"suggested_value": options.get(OPT_DASHBOARD_PATH, "")},
             )
         ] = TextSelector()
-        for type_ in NotificationType:
-            fields[
-                vol.Required(f"message_{type_.value}", default=options[OPT_MESSAGES][type_.value])
-            ] = TextSelector()
         return self.async_show_form(
-            step_id="notifications",
+            step_id="notification_settings",
             data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), user_input),
             errors=errors,
+            description_placeholders=self._placeholders(),
+        )
+
+    async def async_step_notification_messages(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Texts of the messages (NOTIF-10, NOTIF-24)."""
+        options = self._options
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            standard = default_options(options[OPT_LANGUAGE])[OPT_MESSAGES]
+            messages: dict[str, str] = {}
+            for type_ in NotificationType:
+                field = f"message_{type_.value}"
+                text = user_input.get(field, "").strip() or standard[type_.value]
+                if not is_valid(text, MESSAGE_PLACEHOLDERS.get(type_, ())):
+                    errors[field] = "invalid_placeholder"
+                messages[type_.value] = text
+            if not errors:
+                return await self._save({OPT_MESSAGES: messages})
+        texts = {f"message_{t.value}": options[OPT_MESSAGES][t.value] for t in NotificationType}
+        fields = {
+            # Not required, so that an emptied field can bring the standard text back
+            vol.Optional(key, description={"suggested_value": text}): TextSelector()
+            for key, text in texts.items()
+        }
+        return self.async_show_form(
+            step_id="notification_messages",
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(fields), user_input),
+            errors=errors,
+            # The texts name the tokens a message may use; show them literally (I18N-14).
             description_placeholders={
-                "partner_a": self._name(PARTNER_A),
-                "partner_b": self._name(PARTNER_B),
-                # The labels name the tokens a text may use; show them literally (I18N-14).
                 "time": "{time}",
                 "count": "{count}",
+                "matches": "{matches}",
             },
         )
 
@@ -593,9 +792,7 @@ def _parse_presets(value: str) -> list[int]:
 def _apply_mood_edit(
     moods: tuple[Mood, ...], current: Mood | None, data: dict[str, Any]
 ) -> tuple[Mood, ...]:
-    """Add, edit or delete a mood and return all moods (MOOD-1)."""
-    if current is not None and data.get("delete"):
-        return normalize_moods(m for m in moods if m.mood_id != current.mood_id)
+    """Add or edit a mood and return all moods (MOOD-1)."""
     if current is None:
         taken = {m.mood_id for m in moods}
         base = slugify(data["name"]) or "mood"

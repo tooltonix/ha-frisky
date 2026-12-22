@@ -62,7 +62,7 @@ class MoodSelect(FriskyEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Set or clear the mood using the chosen duration (ENT-4)."""
-        await self._async_check_owner()
+        self._check_owner()
         assert self.partner_id is not None  # noqa: S101
         if option == STATE_NOT_SET:
             await self.coordinator.async_clear_mood(self.partner_id)
@@ -87,14 +87,16 @@ class DurationSelect(FriskyEntity, SelectEntity):
         return self.coordinator.duration_options(self.partner_id)
 
     @property
-    def current_option(self) -> str:
-        """Chosen preset."""
+    def current_option(self) -> str | None:
+        """Chosen preset; masked like the mood, because it changes when a mood is set (PRIV-1)."""
         assert self.partner_id is not None  # noqa: S101
+        if not self.coordinator.shows_mood(self.partner_id):
+            return None
         return self.coordinator.current_duration(self.partner_id)
 
     async def async_select_option(self, option: str) -> None:
         """Choose a preset; only the owning partner may (ENT-7)."""
-        await self._async_check_owner()
+        self._check_owner()
         assert self.partner_id is not None  # noqa: S101
         await self.coordinator.async_set_duration(self.partner_id, option)
 
@@ -126,7 +128,7 @@ class OptInSelect(FriskyEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         """Opt in or out; only the owning partner may (ENT-7)."""
-        await self._async_check_owner()
+        self._check_owner()
         assert self.partner_id is not None  # noqa: S101
         await self.coordinator.async_set_switch(
             self.partner_id, self._kind, value=option == OPTION_ON

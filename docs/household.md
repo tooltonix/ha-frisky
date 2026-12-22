@@ -6,7 +6,7 @@
 ## The short version
 
 Only the two of you use Frisky. Everybody else in your home who has a Home Assistant account (children,
-grandparents, a flatmate, a guest account) **cannot change anything** in it, and **sees no mood** unless you choose to
+grandparents, a flatmate, a guest account, also another administrator) **cannot change anything** in it, and **sees no mood** unless you choose to
 share it.
 
 ## An example: a family of four
@@ -60,19 +60,19 @@ Home Assistant knows only these roles:
 Home Assistant has **no rules per device or per person** like "the children may not see this". Every account can
 read every state, for example on the *History* page. That is why Frisky protects itself:
 
-- **Changing:** Frisky checks every action itself. Only the partner concerned, an administrator or an
+- **Changing:** Frisky checks every action itself. Only the partner concerned or an
   automation may act.
 - **Seeing:** a mood is shown as *Unknown* to everybody – including the children – unless the partner turns on
-  *Show mood*.
+  *Visible to everyone*. It says *Unknown* with and without a mood, so nobody can tell whether one is set.
 
 ## Good to know
 
-- **Sharing means everybody can read it.** If you turn on *Show mood*, the mood is visible to every account in your
+- **Sharing means everybody can read it.** If you turn on *Visible to everyone*, the mood is visible to every account in your
   home, not just your partner, because Home Assistant cannot tell them apart. Hiding the card from the children's
   dashboard does not stop a determined teenager from finding it on the *History* page or through the API. Leave
   sharing off if that matters to you.
 - **Administrators can see everything.** Anyone with an administrator account can read Frisky's files and
-  backups, and may act for a partner (for example to repair something). Only give administrator rights to people you
+  backups. In Frisky itself they cannot act for you, but they could write an automation that does. Only give administrator rights to people you
   trust with that.
 - **Being an administrator does not make a partner more powerful.** A partner who is also an administrator can still
   change only their own mood through Frisky.

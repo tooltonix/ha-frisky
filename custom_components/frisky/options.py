@@ -32,7 +32,13 @@ from .const import (
     P_SELF_CONFIRMATION,
     PARTNER_IDS,
 )
-from .core.defaults import OLD_MESSAGES, default_action_labels, default_messages, default_moods
+from .core.defaults import (
+    OLD_MESSAGES,
+    default_action_labels,
+    default_messages,
+    default_moods,
+    match_count,
+)
 from .core.models import CoupleSettings, Mood, PartnerSettings, QuietWindow
 from .core.rules import MAX_MOODS, MIN_MOODS, normalize_moods
 from .core.statistics import SUMMARY_OFF
@@ -187,3 +193,10 @@ def migrate_from_0_1_0(options: Mapping[str, Any], language: str) -> dict[str, A
             normalize_moods(replace(m, order=i) for i, m in enumerate(moods))
         )
     return new
+
+
+def migrate_from_0_1_1(options: Mapping[str, Any], language: str) -> dict[str, Any]:
+    """Replace the plural code in stored texts by ``{matches}`` (CFG-13, NOTIF-24)."""
+    code = match_count(options.get(OPT_LANGUAGE, language))
+    messages = {k: t.replace(code, "{matches}") for k, t in options.get(OPT_MESSAGES, {}).items()}
+    return {**options, OPT_MESSAGES: messages}

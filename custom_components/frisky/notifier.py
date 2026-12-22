@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import ACTION_PREFIX, CLEAR_NOTIFICATION, DOMAIN
+from .core.defaults import match_count
 from .core.messages import format_message
 from .core.models import Action, NotificationType
 
@@ -79,7 +80,10 @@ class Notifier:
     ) -> None:
         """Send a notification. The title stays empty by default (NOTIF-11)."""
         template = self._messages.get(type_.value, type_.value)
-        message = format_message(template, data or {}, self._language)  # I18N-12
+        values = dict(data or {})
+        if "count" in values:  # I18N-12
+            values["matches"] = format_message(match_count(self._language), values, self._language)
+        message = format_message(template, values, self._language)
         extra: dict[str, Any] = {"tag": self._tag(partner_id, type_), "visibility": "private"}
         if self._dashboard_path:  # NOTIF-22: Android and iOS use different keys
             extra["clickAction"] = extra["url"] = self._dashboard_path

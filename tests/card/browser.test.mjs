@@ -153,17 +153,100 @@ test("SC-82 nothing is sent before Done", { skip }, async () => {
   assert.equal(await run(`$("dialog[open]")`), null, "closes after sending");
 });
 
-test("SC-82 cancelling sends nothing, clearing does", { skip }, async () => {
-  await open("view=match");
-  await run(`$(".mood").click(); $$(".moods button")[0].click()`);
-  await run(`$(".end .action:not(.main)").click()`);
-  assert.deepEqual(await run("sent"), []);
-  await run(`$(".mood").click()`);
+test("SC-82 closing or changing nothing sends nothing", { skip }, async () => {
+  await open("view=shared");
+  await run(`$(".mood").click(); $$(".moods button")[1].click()`);
+  assert.equal(await run(`$$(".end button").length`), 2, "Done and End mood, no Cancel next to the X");
+  await run(`$("dialog .close").click(); $(".mood").click()`);
   const marked = `$$(".moods button").findIndex((b) => b.getAttribute("aria-checked") === "true")`;
-  assert.equal(await run(marked), 1, "the current mood again");
+  assert.equal(await run(marked), 0, "the current mood again");
+  assert.match(await run(`$("dialog").textContent`), /Runs until /);
+  assert.equal(await run(`$(".lengths [aria-checked=true]")`), null, "no length picked beforehand");
+  await shot("dialog-active");
+  await run(`$$(".lengths button")[1].click(); $$(".lengths button")[1].click()`);
+  assert.equal(await run(`$(".lengths [aria-checked=true]")`), null, "a second tap takes it back");
+  await run(`$("dialog .main").click()`);
+  assert.equal(await run(`$("dialog[open]")`), null);
+  assert.deepEqual(await run("sent"), []);
+});
+
+test("SC-92 a running mood keeps its end unless a length is picked", { skip }, async () => {
+  await open("view=shared");
+  await run(`$(".mood").click(); $$(".moods button")[1].click(); $("dialog .main").click()`);
+  await run(`$(".mood").click(); $$(".lengths button")[2].click(); $("dialog .main").click()`);
+  await run(`$(".mood").click(); $(".danger").click()`);
+  assert.deepEqual(await run("sent"), [
+    { type: "frisky/set_own_mood", mood: "yes_please" },
+    { type: "frisky/set_own_mood", mood: "not_tonight", minutes: 60 },
+    { type: "frisky/set_own_mood", mood: null },
+  ], "without a match nothing is asked");
+});
+
+test("SC-93 asks before a match ends", { skip }, async () => {
+  await open("view=match");
+  await run(`$(".mood").click()`);
   assert.equal(await run(`$$(".lengths button").length`), 5, "presets and the daily reset");
   await run(`$(".danger").click()`);
-  assert.deepEqual(await run("sent"), [{ type: "frisky/set_own_mood", mood: null }]);
+  assert.match(await run(`$(".confirm").textContent`), /This also ends your match.*Back.*End mood/);
+  await shot("confirm");
+  await run(`$(".confirm .action:not(.main)").click()`);
+  assert.equal(await run(`$(".confirm")`), null);
+  assert.deepEqual(await run("sent"), []);
+  await run(`$$(".moods button")[2].click(); $("dialog .main").click()`);
+  assert.deepEqual(await run("sent"), []);
+  await run(`$(".confirm .main").click()`);
+  assert.deepEqual(await run("sent"), [{ type: "frisky/set_own_mood", mood: "surprise_me" }]);
+  // the same mood for longer keeps the match
+  await run(`$(".mood").click(); $$(".lengths button")[3].click(); $("dialog .main").click()`);
+  assert.equal(await run("sent.length"), 2);
+});
+
+test("SC-94 accepted: who is missing, and the way back", { skip }, async () => {
+  await open("view=waiting");
+  assert.match(await run(`$(".result").textContent`), /^AS.*since .*lasts until .*Waiting for Sam.*Take back$/);
+  assert.deepEqual(await run(`$$(".answer").map((el) => el.classList.contains("yes"))`), [true, false]);
+  await shot("waiting");
+  await run(`$("[data-key=withdraw]").click()`);
+  assert.deepEqual(await run("sent"), [{ type: "frisky/own_action", action: "withdraw" }]);
+  await open("view=asked&dark");
+  assert.match(await run(`$(".result").textContent`), /accepted by Sam/);
+  await shot("asked-dark");
+  await open("view=accepted&dark");
+  assert.match(await run(`$(".result").textContent`), /accepted by both of you$/);
+  assert.equal(await run(`$$(".answer.yes").length`), 2);
+  await shot("accepted-dark");
+});
+
+test("CARD-9 buttons can be told apart in light and dark", { skip }, async () => {
+  const contrast = `(selector) => {
+    const light = (color) => color.match(/[\\d.]+/g).slice(0, 3).map((v) => v / 255)
+      .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const style = getComputedStyle($(selector));
+    let area = style.backgroundColor;
+    if (area === "rgba(0, 0, 0, 0)") area = getComputedStyle($("dialog") ?? $("ha-card")).backgroundColor;
+    const [a, b] = [light(style.color), light(area)].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+  }`;
+  for (const mode of ["", "&dark"]) {
+    await open(`view=match${mode}`);
+    assert.ok((await run(`(${contrast})("[data-key=accept]")`)) >= 4.5, `Accept${mode}`);
+    await open(`view=empty${mode}`);
+    await run(`$(".mood").click()`);
+    const disabled = await run(`(${contrast})("dialog .main")`);
+    assert.ok(disabled >= 4.5, `Done, disabled${mode}: ${disabled}`);
+    assert.equal(await run(`getComputedStyle($("dialog .main")).borderStyle`), "dashed");
+    await shot(`disabled${mode ? "-dark" : ""}`);
+  }
+});
+
+test("lengths of any number fit", { skip }, async () => {
+  for (const durations of [[15], [15, 30, 45, 60, 90, 120, 180], [75, 105, 1440]]) {
+    await open("view=empty", 320);
+    await run(`push({ ...baseView, until_reset: views.match.until_reset, durations: ${JSON.stringify(durations)} }); $(".mood").click()`);
+    assert.deepEqual(await overflow(), []);
+    await shot(`lengths-${durations.length}`);
+  }
 });
 
 test("a refused command keeps the dialog open", { skip }, async () => {
@@ -177,17 +260,17 @@ test("a refused command keeps the dialog open", { skip }, async () => {
 test("SC-83 result, buttons and settings", { skip }, async () => {
   await open("view=shared");
   await shot("shared");
-  await run(`$(".icon.partner").click()`);
+  await run(`$("[data-key=partner]").click()`);
   await shot("partner");
-  assert.match(await run(`$("dialog").textContent`), /^Sam🔥Yes pleaseuntil /);
+  assert.match(await run(`$("dialog").textContent`), /^Mood: Sam🔥Yes pleaseuntil /);
   await run(`$("dialog .close").click()`);
   await pause(50);
   assert.equal(await run(`$("dialog")`), null, "the X closes it");
-  await run(`$(".icon.partner").click()`);
+  await run(`$("[data-key=partner]").click()`);
   await run(`push({ ...baseView, show_mood: true })`);
   await pause(50);
   assert.equal(await run(`$("dialog")`), null, "closes when the mood is no longer shown");
-  assert.equal(await run(`$(".icon.partner")`), null);
+  assert.equal(await run(`$("[data-key=partner]")`), null);
   assert.match(await run(`$(".result").textContent`), /^\?No match yet$/);
   await run(`$("[data-key=show_mood]").click()`);
   assert.deepEqual(await run("sent"), [
@@ -210,13 +293,17 @@ test("SC-83 result, buttons and settings", { skip }, async () => {
   await run(`push({ ...baseView, ...views.match, name: "A" })`);
   assert.equal(await run(`$("dialog").open`), true, "stays open when something changes");
   const numbers = await run(`$("dialog").textContent`);
-  assert.match(numbers, /Matches: 1, accepted: 1.*Matches: 5, accepted: 4/);
+  assert.match(numbers, /Last 7 days.*Matches1Accepted by both of you1.*Matches5Accepted by both of you4Only matches/);
+  await run(`$("dialog").close(); push({ ...baseView, count_matches: true, statistics: { last_7_days: { matches: 0, accepted: 0 }, last_30_days: { matches: 0, accepted: 0 } } }); $(".stats").click()`);
+  assert.match(await run(`$("dialog").textContent`), /No match counted yet/);
+  await shot("statistics-empty");
 });
 
 test("SC-83 every setting explains itself", { skip }, async () => {
   await open("view=empty");
+  assert.match(await run(`$(".settings").textContent`), /even without a match.*once you have both/);
   await shot("settings");
-  for (const [key, text] of [["show_mood", /^Show my mood.*nobody else sees/], ["count_matches", /^Count our matches.*never your moods/], ["circle", /^What does this mean.*Half: one of you has accepted/]]) {
+  for (const [key, text] of [["show_mood", /^Visible to everyone.*nobody else sees/], ["count_matches", /^Count our matches.*never your moods/], ["circle", /^What does this mean.*A check mark means.*first of your two moods/]]) {
     await run(`$(".info-${key}").click()`);
     assert.match(await run(`$("dialog").textContent`), text);
     await run(`$("dialog").close()`);

@@ -22,9 +22,9 @@ Algorithm for the state of `select.frisky_<p>_mood`:
 
 ```text
 visible_state(p):
-    if p has no active mood:                          return "not_set"
     if not p.share:                                   return "hidden"
     if reciprocal_sharing and not other(p).share:     return "hidden"
+    if p.mood is None:                                return "not_set"
     return label(p.mood)
 ```
 
@@ -34,9 +34,13 @@ visible_state(p):
 - **PRIV-2** Because Home Assistant has no per-user entity permissions, `visible_state` is the same for every viewer — including the partner themself. A partner who does not share therefore cannot see their own active mood on a dashboard made of entities. The own view (`SRV-4`) shows it to them; the self confirmation (`NOTIF-15`) also does.
 - **PRIV-3** Log messages MUST NOT contain mood names, mood IDs, or rules. Debug logs MAY contain outcomes.
 - **PRIV-4** Diagnostics (`diagnostics.py`, if implemented) MUST redact moods, partner names and notify targets.
-- **PRIV-5** `not_set` vs `hidden` reveals whether a partner has *any* active mood. This is accepted: it signals engagement, not content. A future option MAY mask `not_set` as `hidden` as well (`Q-PRIV-1`).
-- **PRIV-10** The own view (`SRV-4`) MUST NOT contain the other partner's mood, expiry, settings, answer or name. There are
-  two exceptions: that the other partner accepted a match, with their name (`MATCH-16`), and their mood while it is shared
+- **PRIV-5** While a mood is not shown, entities MUST look the same whether one is set or not: mood, expiry and duration are
+  *unknown* in both cases. `not_set` appears only while the mood is shown (ADR-0014).
+- **PRIV-13** *No hint about the moment.* Entities MUST NOT tell when a partner did something that is not shown: an unchanged state
+  MUST NOT be written again (`last_reported`), and the response buttons MUST NOT show when they were pressed.
+- **PRIV-10** The own view (`SRV-4`) MUST NOT contain the other partner's mood, expiry, settings or answer. Their
+  display name is known from the setup and may appear. There are two exceptions: that the other partner accepted a match (`MATCH-16`),
+  and their mood while it is shared
   under the rules of `visible_state`. A missing mood MUST look the same whatever the reason: not shared by one of the
   two, or by both. No match MUST look the same whether the other partner has no mood or one that does not fit.
 - **PRIV-11** The own view MUST only be sent when its content has changed, so that nobody can tell from a message that the
@@ -53,8 +57,7 @@ visible_state(p):
   `mobile_app_notification_action` event whose action ID names the partner and the answer. The integration cannot
   prevent this (confirmed in the end-to-end test); only the recorder exclusion in PRIV-7 does. The outcome (`sensor.frisky_result`, `binary_sensor.frisky_match`) and shared moods
   are still recorded, and the logbook and history are visible to every Home Assistant user of the household,
-  which would reveal *when* matches happen. Response buttons are a special case: a button's state is the time it was
-  last pressed and cannot be masked, so the exclusion covers `button.frisky_*` as well.
+  which would reveal *when* matches happen.
 - **PRIV-7** The README MUST recommend this recorder and logbook configuration to **all** users. Excluding
   `call_service` and `mobile_app_notification_action` means Home Assistant no longer stores *any* service call or
   notification button press in its database; nothing in the standard user interface uses them. The end-to-end test runs
@@ -138,8 +141,9 @@ Runtime state schema (v1):
 | Other partner (probing via own mood) | ⚠️ | Partially possible, see PRIV-8. |
 | Household members (logbook/history) | ✅ with PRIV-7 | Requires the recommended recorder/logbook exclusion. |
 | Guests, children, wall tablets (seeing) | ✅ with DOC-1, ENT-8 | Hidden by default; conditional dashboard cards. A shared mood is readable by every account (PRIV-2). |
-| Guests, children, other couples (changing) | ✅ | Only partners for their own data, non-partner admins and automations may act (SRV-1, SC-60). See [household.md](../household.md). |
+| Guests, children, other couples (changing) | ✅ | Only partners for their own data and automations may act (SRV-1, SC-60). See [household.md](../household.md). |
 | Lock-screen observers | ✅ | Discreet default texts (NOTIF-11). |
+| HA admin (changing) | ⚠️ | Rejected in Frisky (SRV-1), but can write an automation, which acts without a user. |
 | HA admin with file or developer-tools access | ❌ | Can read `.storage/` and options. Out of scope. |
 | Statistics read by the other partner | ✅ by design | Shared look back with consent of both; contains no moods or identities (STAT-6). |
 | Backups | ❌ | Store and options are part of HA backups. Documented in README. |
@@ -147,7 +151,7 @@ Runtime state schema (v1):
 
 ## 5. Open questions
 
-- **Q-PRIV-1** Add an option to mask `not_set` as `hidden`?
+- **Q-PRIV-1** *(resolved by PRIV-5, ADR-0014)* Mask `not_set` as `hidden`.
 - **Q-PRIV-2** Should the Store content be obfuscated/encrypted at rest? Low value against an admin (key would be local), so currently no.
 
 ## Related issues

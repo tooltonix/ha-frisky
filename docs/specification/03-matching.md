@@ -51,7 +51,8 @@ date; one decline is enough to call it off.
   Action identifiers MUST contain the config entry ID and the partner ID. The same responses MUST be possible via
   `button.frisky_<p>_accept_match` / `button.frisky_<p>_decline_match` and the service `frisky.respond_to_match` (`ENT-7`, `SRV-1` apply).
 - **MATCH-10** Each partner has a response per match episode: `none` (default), `accepted` or `declined`.
-  A response is final for the episode and MUST NOT be changed. Responses MUST be persisted per partner.
+  A response is final for the episode, except that an acceptance can be taken back (`MATCH-19`). Responses MUST be
+  persisted per partner.
 - **MATCH-11** When **both** partners have `accepted`, the response result becomes `accepted`: both receive
   `match_accepted`, `binary_sensor.frisky_match_accepted` turns `on`, the event `frisky_match_accepted` is fired
   (data: `entry_id` only), and match protection is applied from this moment (`LIFE-18`).
@@ -71,6 +72,11 @@ date; one decline is enough to call it off.
   change before the evaluation (`LIFE-9`, `PRIV-11`), except for a mood both show (`CARD-10`). If the moods still match then, a **new** match begins: both
   receive `match` again and answer anew. Going back to the mood the match began with, or changing only the duration,
   keeps the match. The other partner can infer that somebody chose again, but not what; this is accepted.
+- **MATCH-19** *Taking an acceptance back.* As long as the other partner has not answered, a partner MAY take their
+  acceptance back in their own view (`can_withdraw`). Their response is `none` again, the match goes on, and they can answer
+  anew. The other partner MUST NOT be notified; their own view only stops showing the acceptance (`MATCH-16`). The own
+  `accept_pending` notification MUST be removed. Once both accepted, nothing can be taken back.
+- **MATCH-20** `outcome_since` MUST be the start of the match in both own views, whatever happens during it.
 
 Response result transitions within a match episode:
 
@@ -78,6 +84,7 @@ Response result transitions within a match episode:
 |-------------------|--------|--------------|
 | none / none | – | – |
 | accepted / none | – | `accept_pending` to A only |
+| accepted / none, A takes it back | – | none; `accept_pending` is removed |
 | accepted / accepted | `accepted` | `match_accepted` |
 | declined / any | `declined` | `match_declined` to the other partner only (once) |
 

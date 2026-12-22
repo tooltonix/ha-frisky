@@ -44,8 +44,17 @@ class ResponseButton(FriskyEntity, ButtonEntity):
         super().__init__(coordinator, key, partner_id)
         self._response = response
 
+    @property  # type: ignore[misc]
+    def state(self) -> None:
+        """Always unknown: the time of the last press would show who answered (PRIV-13)."""
+        return None
+
+    async def _async_press_action(self) -> None:  # type: ignore[misc]
+        """Press without reporting it as a state (PRIV-13)."""
+        await self.async_press()
+
     async def async_press(self) -> None:
         """Respond."""
-        await self._async_check_owner()
+        self._check_owner()
         assert self.partner_id is not None  # noqa: S101
         await self.coordinator.async_respond(self.partner_id, self._response)
