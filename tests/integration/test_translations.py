@@ -113,6 +113,7 @@ def test_flow_errors_are_translated_where_they_appear() -> None:
         "invalid_presets",
         "mood_count",
         "invalid_path",
+        "invalid_image",
         "same_notify",
         "name_missing",
         "same_name",

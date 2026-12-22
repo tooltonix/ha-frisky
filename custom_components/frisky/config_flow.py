@@ -70,6 +70,8 @@ WATCH = re.compile(r"\bwatch\d*\b|\bSM-R\d{3}", re.IGNORECASE)  # SM-R: Samsung'
 QUIET_WINDOWS = 3
 PARTNER_FIELDS = (CONF_NAME, CONF_NOTIFY_SERVICE)
 DASHBOARD_PATH = re.compile(r"/(?!/)\S*")  # a page of this Home Assistant only (NOTIF-22)
+# Empty, or a picture in the www folder: never an address outside this Home Assistant (MOOD-10)
+MOOD_IMAGE = re.compile(r"(/local/(?!.*\.\.)[\w./-]+\.(svg|png|webp|jpe?g|gif))?", re.IGNORECASE)
 _WEEKDAYS = [str(d) for d in range(7)]
 
 
@@ -500,7 +502,9 @@ class FriskyOptionsFlow(OptionsFlow):
         if current is None and self._mood_id is not None:  # deleted in another window
             return await self.async_step_moods()
         errors: dict[str, str] = {}
-        if user_input is not None:
+        if user_input is not None and not MOOD_IMAGE.fullmatch(user_input.get("image", "").strip()):
+            errors["image"] = "invalid_image"
+        elif user_input is not None:
             try:
                 updated = _apply_mood_edit(moods, current, user_input)
             except RuleError as err:
@@ -510,6 +514,7 @@ class FriskyOptionsFlow(OptionsFlow):
         defaults = user_input or {
             "name": current.name if current else "",
             "emoji": current.emoji if current else "",
+            "image": current.image if current else "",
             "blocks_all": current.blocks_all if current else False,
         }
         fields: dict[Any, Any] = {
@@ -517,6 +522,9 @@ class FriskyOptionsFlow(OptionsFlow):
             # No default: an emptied field is not sent and would get the old emoji back
             vol.Optional(
                 "emoji", description={"suggested_value": defaults.get("emoji", "")}
+            ): TextSelector(),
+            vol.Optional(
+                "image", description={"suggested_value": defaults.get("image", "")}
             ): TextSelector(),
         }
         if current is None or current.mood_id not in BUILT_IN_MOODS:
@@ -805,6 +813,7 @@ def _apply_mood_edit(
         current,
         name=data["name"],
         emoji=data.get("emoji", ""),
+        image=data.get("image", "").strip(),
         blocks_all=data.get("blocks_all", current.blocks_all),
     )
     chosen = frozenset(data.get("matches_with", ()))

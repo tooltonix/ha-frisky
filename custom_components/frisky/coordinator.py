@@ -410,7 +410,8 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
             "count_matches": self.switches[partner_id][SWITCH_STATISTICS],
             "statistics": self._statistics_overview() if self.statistics_consent else None,
             "moods": [
-                {"mood_id": m.mood_id, "name": m.name, "emoji": m.emoji} for m in self.rules.moods
+                {"mood_id": m.mood_id, "name": m.name, "emoji": m.emoji, "image": m.image}
+                for m in self.rules.moods
             ],
             "durations": sorted({*minutes, default_minutes}),
             "default_duration": default_minutes,
@@ -428,6 +429,7 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
             shared["mood"] = {
                 "name": mood.name,
                 "emoji": mood.emoji,
+                "image": mood.image,
                 "set_at": active.set_at.isoformat(),
                 "expires_at": active.expires_at.isoformat(),
             }

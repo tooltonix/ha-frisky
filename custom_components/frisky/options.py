@@ -50,6 +50,7 @@ def mood_to_dict(mood: Mood) -> dict[str, Any]:
         "mood_id": mood.mood_id,
         "name": mood.name,
         "emoji": mood.emoji,
+        "image": mood.image,
         "order": mood.order,
         "blocks_all": mood.blocks_all,
         "matches_with": sorted(mood.matches_with),
@@ -63,6 +64,7 @@ def mood_from_dict(data: Mapping[str, Any]) -> Mood:
         name=data["name"],
         order=data["order"],
         emoji=data.get("emoji", ""),
+        image=data.get("image", ""),
         blocks_all=data.get("blocks_all", False),
         matches_with=frozenset(data.get("matches_with", ())),
     )

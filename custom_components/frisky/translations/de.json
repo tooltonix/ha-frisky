@@ -95,12 +95,14 @@
         "data": {
           "name": "Name",
           "emoji": "Emoji",
+          "image": "Bild",
           "blocks_all": "Heißt immer nein",
           "matches_with": "Match mit"
         },
         "data_description": {
           "name": "Steht so in der Stimmungsliste im Dashboard. Beispiel: Filmabend.",
           "emoji": "Muss nicht sein, steht vor dem Namen. Beispiel: 🎬",
+          "image": "Muss nicht sein, steht in der Karte statt des Emojis. Lege die Datei in den Ordner config/www. Beispiel: /local/film.svg. In Listen von Home Assistant bleibt das Emoji. Wer die Adresse kennt, kann das Bild ohne Anmeldung öffnen.",
           "blocks_all": "An: Mit dieser Stimmung gibt es nie ein Match, egal was die andere Person wählt. Die Liste darunter zählt dann nicht.",
           "matches_with": "Ein Match gibt es, wenn die andere Person eine dieser Stimmungen oder dieselbe wählt. Am Anfang ist alles ausgewählt. Beispiel: nur Gerne."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Minuten zwischen 15 und 1440 eingeben, mit Komma getrennt.",
       "mood_count": "Es müssen 2 bis 12 Stimmungen sein.",
       "invalid_path": "Gib eine Seite dieses Home Assistant ein, die mit / beginnt, z. B. /dashboard-us/stimmung.",
+      "invalid_image": "Gib ein Bild aus dem Ordner config/www ein, z. B. /local/film.svg.",
       "same_notify": "Ihr braucht zwei verschiedene Handys.",
       "name_missing": "Gib einen Namen ein.",
       "same_name": "Ihr braucht zwei verschiedene Namen.",

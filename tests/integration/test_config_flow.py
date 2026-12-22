@@ -523,9 +523,9 @@ async def test_sc_87_a_phone_that_is_gone_must_be_replaced(
 @pytest.mark.parametrize(
     ("mood", "fields"),
     [
-        ("not_tonight", {"name", "emoji"}),
-        ("yes_please", {"name", "emoji", "matches_with"}),
-        ("just_cuddle", {"name", "emoji"}),
+        ("not_tonight", {"name", "emoji", "image"}),
+        ("yes_please", {"name", "emoji", "image", "matches_with"}),
+        ("just_cuddle", {"name", "emoji", "image"}),
     ],
 )
 async def test_whether_a_built_in_mood_is_a_no_is_fixed(
@@ -538,3 +538,25 @@ async def test_whether_a_built_in_mood_is_a_no_is_fixed(
     matches = {"matches_with": ["surprise_me"]} if mood == "yes_please" else {}
     await _saved(hass, await _submit(hass, flow, {"name": "Other", "emoji": "🤔", **matches}))
     assert _moods(entry)[mood] == {**before, "name": "Other", "emoji": "🤔"}
+
+
+async def test_a_mood_can_have_a_picture(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    # MOOD-10: only a picture of this Home Assistant
+    flow = await _pick(hass, await _open(hass, entry, "moods"), "yes_please")
+    data = {"name": "Yes please", "emoji": "🔥"}
+    for wrong in (
+        "https://example.com/a.svg",
+        "//example.com/a.svg",
+        "/local/../a.svg",
+        "/api/a.svg",
+        "/local/a.js",
+    ):
+        flow = await _submit(hass, flow, {**data, "image": wrong})
+        assert flow["errors"] == {"image": "invalid_image"}
+        assert _suggested(flow, "image") == wrong
+    await _saved(hass, await _submit(hass, flow, {**data, "image": " /local/movie-1.svg "}))
+    assert _moods(entry)["yes_please"]["image"] == "/local/movie-1.svg"
+    flow = await _pick(hass, await _open(hass, entry, "moods"), "yes_please")
+    assert _suggested(flow, "image") == "/local/movie-1.svg"
+    await _saved(hass, await _submit(hass, flow, data))
+    assert _moods(entry)["yes_please"]["image"] == ""

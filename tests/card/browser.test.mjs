@@ -343,6 +343,26 @@ test("SC-85 comes back after a restart of Home Assistant", { skip }, async () =>
   assert.equal(await run(`$(".mood .big").textContent`), "No mood set");
 });
 
+test("a picture replaces the emoji and falls back to it", { skip }, async () => {
+  await open("view=empty");
+  const good = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><circle cx='4' cy='4' r='4'/></svg>";
+  const show = (image) => run(`
+    push({ ...baseView, moods: [{ mood_id: "x", name: "Movie", emoji: "🎬", image: ${JSON.stringify(image)} }],
+      mood: { ...views.match.mood, mood_id: "x" } })`);
+  await show(good);
+  await run(`$(".mood").click()`);
+  await pause(200);
+  assert.equal(await run(`$$(".mood .ring img").length`), 1);
+  assert.equal(await run(`$$(".moods img").length`), 1);
+  assert.doesNotMatch(await run(`$(".mood").textContent`), /🎬/);
+  assert.deepEqual(await overflow(), []);
+  await run(`$("dialog").close()`);
+  await show("/missing.svg");
+  await pause(300);
+  assert.equal(await run(`$$(".mood img").length`), 0);
+  assert.match(await run(`$(".mood .ring").textContent`), /🎬/);
+});
+
 test("mood names are text, never HTML", { skip }, async () => {
   await open("view=empty");
   await run(`

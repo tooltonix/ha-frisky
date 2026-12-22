@@ -95,12 +95,14 @@
         "data": {
           "name": "Nome",
           "emoji": "Emoji",
+          "image": "Immagine",
           "blocks_all": "Significa sempre no",
           "matches_with": "Match con"
         },
         "data_description": {
           "name": "Appare nell'elenco degli umori nella dashboard. Esempio: Serata film.",
           "emoji": "Facoltativo, appare prima del nome. Esempio: 🎬",
+          "image": "Facoltativa, appare nella scheda al posto dell’emoji. Metti il file nella cartella config/www. Esempio: /local/film.svg. Negli elenchi di Home Assistant resta l’emoji. Chi conosce l’indirizzo può aprire l’immagine senza accedere.",
           "blocks_all": "Attivo: con questo umore non c'è mai un match, qualunque cosa scelga l'altra persona. L'elenco qui sotto allora non conta.",
           "matches_with": "C'è un match quando l'altra persona sceglie uno di questi umori o lo stesso. All'inizio è selezionato tutto. Esempio: solo Sì, grazie."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Inserisci minuti tra 15 e 1440, separati da virgole.",
       "mood_count": "Devono essere da 2 a 12 umori.",
       "invalid_path": "Inserisci una pagina di questo Home Assistant che inizia con /, ad es. /dashboard-us/umore.",
+      "invalid_image": "Inserisci un’immagine della cartella config/www, ad es. /local/film.svg.",
       "same_notify": "Servono due telefoni diversi.",
       "name_missing": "Inserisci un nome.",
       "same_name": "Servono due nomi diversi.",

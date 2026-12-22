@@ -64,6 +64,7 @@ class Mood:
     name: str
     order: int
     emoji: str = ""
+    image: str = ""  # shown by the card instead of the emoji
     blocks_all: bool = False
     matches_with: frozenset[str] = frozenset()
 

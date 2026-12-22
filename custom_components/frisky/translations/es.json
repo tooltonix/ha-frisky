@@ -95,12 +95,14 @@
         "data": {
           "name": "Nombre",
           "emoji": "Emoji",
+          "image": "Imagen",
           "blocks_all": "Siempre significa no",
           "matches_with": "Coincide con"
         },
         "data_description": {
           "name": "Aparece en la lista de estados del panel. Ejemplo: Noche de cine.",
           "emoji": "Opcional, aparece delante del nombre. Ejemplo: 🎬",
+          "image": "Opcional, aparece en la tarjeta en lugar del emoji. Pon el archivo en la carpeta config/www. Ejemplo: /local/cine.svg. En las listas de Home Assistant se mantiene el emoji. Quien conozca la dirección puede abrir la imagen sin iniciar sesión.",
           "blocks_all": "Activado: con este estado nunca hay coincidencia, elija lo que elija la otra persona. La lista de abajo no cuenta entonces.",
           "matches_with": "Hay coincidencia cuando la otra persona elige uno de estos estados o el mismo. Al principio está todo seleccionado. Ejemplo: solo Sí, por favor."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Introduce minutos entre 15 y 1440, separados por comas.",
       "mood_count": "Debe haber entre 2 y 12 estados.",
       "invalid_path": "Escribe una página de este Home Assistant que empiece por /, p. ej. /dashboard-us/animo.",
+      "invalid_image": "Escribe una imagen de la carpeta config/www, p. ej. /local/cine.svg.",
       "same_notify": "Hacen falta dos teléfonos distintos.",
       "name_missing": "Escribe un nombre.",
       "same_name": "Hacen falta dos nombres distintos.",

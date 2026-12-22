@@ -95,12 +95,14 @@
         "data": {
           "name": "Name",
           "emoji": "Emoji",
+          "image": "Picture",
           "blocks_all": "Always means no",
           "matches_with": "Match with"
         },
         "data_description": {
           "name": "Shown in the mood list on the dashboard. Example: Movie night.",
           "emoji": "Optional, shown before the name. Example: 🎬",
+          "image": "Optional, shown on the card instead of the emoji. Put the file into the folder config/www. Example: /local/movie.svg. Lists of Home Assistant keep the emoji. Anyone who knows the address can open the picture without logging in.",
           "blocks_all": "On: this mood never leads to a match, whatever the other person picks. The list below then does not count.",
           "matches_with": "There is a match when the other person picks one of these moods or the same one. Everything is selected at first. Example: only Yes please."
         },
@@ -290,6 +292,7 @@
       "invalid_presets": "Enter minutes between 15 and 1440, separated by commas.",
       "mood_count": "Keep between 2 and 12 moods.",
       "invalid_path": "Enter a page of this Home Assistant that starts with /, e.g. /dashboard-us/mood.",
+      "invalid_image": "Enter a picture from the folder config/www, e.g. /local/movie.svg.",
       "same_notify": "Both people need different phones.",
       "name_missing": "Enter a name.",
       "same_name": "Both people need different names.",
