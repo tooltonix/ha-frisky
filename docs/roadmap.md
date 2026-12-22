@@ -2,7 +2,7 @@
 
 > Versions are intentions, not promises. Scope may move based on real-life feedback from the MVP.
 
-## v0.1 – First version (done, not released yet)
+## v0.1 – First version (released 2026-12-22)
 
 1. Pure core (`core/`) with full unit tests for matching, visibility and scheduling.
 2. Config flow and options flow: every page saves on its own, a help text with an example for every option.

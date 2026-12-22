@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.1.0] – 2026-12-22
+
 ### Added
 
 - Private mood matching for two partners: four neutral default moods, own moods with their own rules, and three
@@ -20,4 +22,5 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Only the two partners can change anything; moods stay hidden unless their owner shares them (PRIV-*).
 - Supports Home Assistant 2025.4 and newer (ADR-0008).
 
-[Unreleased]: https://github.com/tooltonix/ha-frisky/commits/main
+[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tooltonix/ha-frisky/releases/tag/v0.1.0
