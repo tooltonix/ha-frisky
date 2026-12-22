@@ -55,7 +55,7 @@ Home Assistant **2026.11 and newer** has HACS built in as **Marketplace**; older
 
 | Your mood and the result | Tap to change it | A mood of your own with a picture |
 |:---:|:---:|:---:|
-| <img src="docs/images/card.png" width="260" alt="Card with the own mood, the time left, a match with Accept and Decline, two settings and the statistics button"> | <img src="docs/images/card-dialog.png" width="260" alt="Dialog with four moods as large buttons and the duration"> | <img src="docs/images/card-picture.png" width="260" alt="Dialog with a fifth mood, Movie night, that shows a popcorn picture instead of an emoji"> |
+| <img src="docs/images/card.png" width="260" alt="Card with the own mood, the time left, a match that both have accepted, two settings and the statistics button"> | <img src="docs/images/card-dialog.png" width="260" alt="Dialog with four moods as large buttons and the duration"> | <img src="docs/images/card-picture.png" width="260" alt="Dialog with a fifth mood, Movie night, that shows a popcorn picture instead of an emoji"> |
 
 1. Open the dashboard → ✏️ *Edit* → *Add card* → search for **Frisky**. In YAML:
    `type: custom:frisky-card`. If the card is not listed right after the installation, reload the page (in the

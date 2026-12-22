@@ -215,6 +215,8 @@ test("SC-94 accepted: who is missing, and the way back", { skip }, async () => {
   assert.match(await run(`$(".result").textContent`), /accepted by both of you$/);
   assert.equal(await run(`$$(".answer.yes").length`), 2);
   await shot("accepted-dark");
+  await open("view=accepted");
+  await shot("accepted");
 });
 
 test("CARD-9 buttons can be told apart in light and dark", { skip }, async () => {
