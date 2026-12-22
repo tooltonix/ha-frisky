@@ -32,8 +32,8 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Maybe another time 💤",
         NotificationType.EXPIRY_REMINDER: "Your mood expires soon.",
         NotificationType.SELF_CONFIRMATION: "Your mood is set until {time}.",
-        NotificationType.SUMMARY_WEEKLY: "This week: {count, plural, one {# match} other {# matches}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "This month: {count, plural, one {# match} other {# matches}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "This week: {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "This month: {matches} 🔥",
     },
     "de": {
         NotificationType.ACCEPT_PENDING: "Du bist dabei. Jetzt fehlt nur noch ein Ja …",
@@ -43,8 +43,8 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Vielleicht ein andermal 💤",
         NotificationType.EXPIRY_REMINDER: "Deine Stimmung läuft bald ab.",
         NotificationType.SELF_CONFIRMATION: "Deine Stimmung gilt bis {time}.",
-        NotificationType.SUMMARY_WEEKLY: "Diese Woche: {count, plural, one {# Match} other {# Matches}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "Diesen Monat: {count, plural, one {# Match} other {# Matches}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "Diese Woche: {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "Diesen Monat: {matches} 🔥",
     },
     "es": {
         NotificationType.ACCEPT_PENDING: "Te apuntas. Solo falta un sí más …",
@@ -54,8 +54,8 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Quizás en otro momento 💤",
         NotificationType.EXPIRY_REMINDER: "Tu estado de ánimo caduca pronto.",
         NotificationType.SELF_CONFIRMATION: "Tu estado de ánimo está activo hasta las {time}.",
-        NotificationType.SUMMARY_WEEKLY: "Esta semana: {count, plural, one {# coincidencia} other {# coincidencias}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "Este mes: {count, plural, one {# coincidencia} other {# coincidencias}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "Esta semana: {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "Este mes: {matches} 🔥",
     },
     "fr": {
         NotificationType.ACCEPT_PENDING: "C'est oui pour toi. Il ne manque plus qu'un oui …",
@@ -65,8 +65,8 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Une autre fois, peut-être 💤",
         NotificationType.EXPIRY_REMINDER: "Ton humeur expire bientôt.",
         NotificationType.SELF_CONFIRMATION: "Ton humeur est active jusqu'à {time}.",
-        NotificationType.SUMMARY_WEEKLY: "Cette semaine : {count, plural, one {# match} other {# matchs}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "Ce mois-ci : {count, plural, one {# match} other {# matchs}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "Cette semaine : {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "Ce mois-ci : {matches} 🔥",
     },
     "it": {
         NotificationType.ACCEPT_PENDING: "Ci stai. Manca solo un altro sì …",
@@ -76,8 +76,8 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Magari un'altra volta 💤",
         NotificationType.EXPIRY_REMINDER: "Il tuo umore scade a breve.",
         NotificationType.SELF_CONFIRMATION: "Il tuo umore è attivo fino alle {time}.",
-        NotificationType.SUMMARY_WEEKLY: "Questa settimana: {count, plural, one {# match} other {# match}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "Questo mese: {count, plural, one {# match} other {# match}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "Questa settimana: {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "Questo mese: {matches} 🔥",
     },
     "nl": {
         NotificationType.ACCEPT_PENDING: "Jij doet mee. Nu nog één ja …",
@@ -87,8 +87,8 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Misschien een andere keer 💤",
         NotificationType.EXPIRY_REMINDER: "Je stemming verloopt binnenkort.",
         NotificationType.SELF_CONFIRMATION: "Je stemming staat tot {time}.",
-        NotificationType.SUMMARY_WEEKLY: "Deze week: {count, plural, one {# match} other {# matches}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "Deze maand: {count, plural, one {# match} other {# matches}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "Deze week: {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "Deze maand: {matches} 🔥",
     },
     "pt": {
         NotificationType.ACCEPT_PENDING: "Alinhas. Só falta mais um sim …",
@@ -98,8 +98,8 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Talvez noutra altura 💤",
         NotificationType.EXPIRY_REMINDER: "O teu estado de espírito expira em breve.",
         NotificationType.SELF_CONFIRMATION: "O teu estado de espírito está ativo até às {time}.",
-        NotificationType.SUMMARY_WEEKLY: "Esta semana: {count, plural, one {# sintonia} other {# sintonias}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "Este mês: {count, plural, one {# sintonia} other {# sintonias}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "Esta semana: {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "Este mês: {matches} 🔥",
     },
     "pl": {
         NotificationType.ACCEPT_PENDING: "Wchodzisz w to. Brakuje jeszcze tylko jednego „tak” …",
@@ -109,11 +109,30 @@ _MESSAGES: dict[str, dict[NotificationType, str]] = {
         NotificationType.MATCH_ENDED: "Może innym razem 💤",
         NotificationType.EXPIRY_REMINDER: "Twój nastrój wkrótce wygaśnie.",
         NotificationType.SELF_CONFIRMATION: "Twój nastrój jest ustawiony do {time}.",
-        NotificationType.SUMMARY_WEEKLY: "W tym tygodniu: {count, plural, one {# dopasowanie} few {# dopasowania} many {# dopasowań} other {# dopasowania}} 🔥",
-        NotificationType.SUMMARY_MONTHLY: "W tym miesiącu: {count, plural, one {# dopasowanie} few {# dopasowania} many {# dopasowań} other {# dopasowania}} 🔥",
+        NotificationType.SUMMARY_WEEKLY: "W tym tygodniu: {matches} 🔥",
+        NotificationType.SUMMARY_MONTHLY: "W tym miesiącu: {matches} 🔥",
     },
 }
 
+
+# What {matches} becomes: the number with the right word (I18N-12)
+_MATCH_COUNT: dict[str, str] = {
+    "en": "{count, plural, one {# match} other {# matches}}",
+    "de": "{count, plural, one {# Match} other {# Matches}}",
+    "es": "{count, plural, one {# coincidencia} other {# coincidencias}}",
+    "fr": "{count, plural, one {# match} other {# matchs}}",
+    "it": "{count, plural, one {# match} other {# match}}",
+    "nl": "{count, plural, one {# match} other {# matches}}",
+    "pt": "{count, plural, one {# sintonia} other {# sintonias}}",
+    "pl": "{count, plural, one {# dopasowanie} few {# dopasowania} many {# dopasowań} other {# dopasowania}}",
+}
+
+# Placeholders a text may use; all others accept none (NOTIF-24)
+MESSAGE_PLACEHOLDERS: dict[NotificationType, tuple[str, ...]] = {
+    NotificationType.SELF_CONFIRMATION: ("time",),
+    NotificationType.SUMMARY_WEEKLY: ("matches", "count"),
+    NotificationType.SUMMARY_MONTHLY: ("matches", "count"),
+}
 
 _ACTION_LABELS: dict[str, tuple[str, str, str]] = {
     # accept, decline, extend (09-localization, action buttons)
@@ -193,3 +212,8 @@ def default_action_labels(language: str) -> dict[Action, str]:
         Action.DECLINE: decline,
         Action.EXTEND: extend,
     }
+
+
+def match_count(language: str) -> str:
+    """Return the plural form of "3 matches" in the given language (I18N-12)."""
+    return _MATCH_COUNT[_language(language)]

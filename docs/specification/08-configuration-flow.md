@@ -6,9 +6,10 @@
 
 | Step | Fields | Validation |
 |------|--------|------------|
-| `user` | Title (default `Frisky`) | Non-empty. |
-| `partner_a` | Display name, HA user, notify service | User and notify service MUST exist. |
-| `partner_b` | Display name, HA user, notify service | MUST differ from partner A (user and notify service). |
+| `partner_a` | Display name, HA user | Name not empty; user chosen. |
+| `partner_a_phone` | Phone | Chosen (`CFG-15`). |
+| `partner_b`, `partner_b_phone` | The same | MUST differ from partner A in name, user and phone. |
+| `summary` | Menu: set up, or change one of the two | Shows names, users and phones (`CFG-16`). |
 
 On finish: default mood set (`MOOD-9`), default settings and default notification texts (`NOTIF-12`) are written to `options`.
 
@@ -24,11 +25,11 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
 
 | Menu entry | Content |
 |------------|---------|
-| **Moods** | List; add, edit (name, emoji, *Always means no*, *Match with*), reorder, delete, all on one page (`CFG-9`). |
+| **Moods** | List; add, edit (name, emoji, *Always means no*, *Match with*), reorder, delete (`CFG-9`, `CFG-17`, `CFG-18`). |
 | **Timing** | per partner `default_duration`, `match_hold`, duration presets, `daily_reset_time`, `clear_after_match_minutes`, `expiry_reminder_minutes`, `debounce_seconds`. |
 | **Privacy** | `reciprocal_sharing`. |
 | **Quiet hours** | Pick a partner, then up to three windows (start, end, weekdays). |
-| **Notifications** | title/message per notification type; per partner `self_confirmation` on/off; `dashboard_path` (`NOTIF-22`). |
+| **Notifications** | Two pages (`CFG-19`): per partner `self_confirmation` and `dashboard_path` (`NOTIF-22`); the message per notification type. |
 | **Statistics** | `statistics_retention_days`, `statistics_summary` (off/weekly/monthly), summary time, *Delete statistics now*. Consent itself is per partner via the *Count our matches* select (`STAT-2`). |
 | **Names and phones** | Change display name and notify service (`CFG-11`). Changing the HA user is not allowed (re-create the entry). |
 
@@ -42,8 +43,8 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
   using the terms of `I18N-11`, with an example where a number, time or rule is asked for. Repeated fields (quiet
   windows 2 and 3) are described once, at the first window.
 - **CFG-7** After setup, Home Assistant shows its *name and area* dialog for the new device. The success message of the
-  config flow (`config.create_entry.default`) MUST tell the user in plain words to keep the suggested name and to leave
-  the area empty: an area makes the device show up in area views and voice assistants. It also MUST ask to reload the page once, so that the
+  config flow (`config.create_entry.default`) MUST tell the user in one or two short sentences to keep the suggested name and to leave
+  the area empty (an area makes the device show up in area views and voice assistants), and to reload the page once, so that the
   card appears in the card picker. Entity IDs do not depend on the
   name (`ENT-9`).
 - **CFG-8** Every page MUST have a *Save* button that stores its changes right away and returns to the menu. There is no
@@ -54,10 +55,11 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
   have no list and are never offered in one (`MATCH-17`). While a mood always means no, its list MUST be ignored.
 - **CFG-10** The setup MUST list phones by their device name and the name of the Home Assistant user they belong to,
   before any other notify service. Services that cannot reach one person privately (`persistent_notification`, visible
-  to the whole household) or need a target entity (`send_message`) MUST NOT be offered.
+  to the whole household; `notify`, all devices) or need a target entity (`send_message`), and watches, MUST NOT be offered. Services
+  that do not belong to a device with the app MUST be marked as not recognised as a phone.
 
 - **CFG-11** *Names and phones* MUST let the couple change display name and phone of both partners after setup, with the
-  rules of the setup (different phones, list as in `CFG-10`). The Home Assistant user stays fixed. Entity IDs MUST NOT
+  rules of the setup (different names and phones, list as in `CFG-10`). The Home Assistant user stays fixed. Entity IDs MUST NOT
   change with the name (`ENT-9`).
 
 - **CFG-12** On every page below the overview, the dialog MUST show a back button instead of the close button. It leads one
@@ -69,6 +71,15 @@ Implemented as a menu that is shown again after every step (`CFG-8`):
 - **CFG-14** The question mark in the dialogs of the setup and of the options MUST show a help text for the current page, in
   plain words with an example, and MUST NOT open a website. Before the first setup the script for it is not loaded yet;
   only then does Home Assistant's own link remain.
+- **CFG-15** *Nobody is picked by chance.* The setup MUST suggest a user only if one is left, and a phone only if exactly one
+  belongs to that user. Otherwise the field stays empty and MUST be filled. Users and phones that are taken, and phones of other
+  users, MUST NOT be offered. When the user changes, the phone chosen before MUST be dropped.
+- **CFG-16** Before anything is created, a summary MUST show both people. Each can be corrected from there without entering the rest
+  again.
+- **CFG-17** The list of moods MUST offer *Add a new mood* and *Back to the menu* in words. Picking a mood leads to a page
+  with *Edit*, *Delete* and the way back.
+- **CFG-18** Deleting a mood MUST be a step of its own that names the mood and asks for confirmation.
+- **CFG-19** *Notifications* MUST lead to two pages: one for the switches and the page to open, one for the texts.
 
 ## 3. Default settings
 

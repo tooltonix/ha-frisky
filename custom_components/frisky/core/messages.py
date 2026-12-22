@@ -1,6 +1,7 @@
 """Message formatting with placeholders and plural forms (I18N-9, I18N-12).
 
-Supports ``{name}`` placeholders and the ICU MessageFormat plural subset familiar to translators::
+Supports ``{name}`` placeholders. Our own texts with a number, and texts stored by versions up to
+0.1.1, use the ICU MessageFormat plural subset familiar to translators::
 
     {count, plural, one {# match} other {# matches}}
 
@@ -9,7 +10,7 @@ Supports ``{name}`` placeholders and the ICU MessageFormat plural subset familia
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 import re
 
 _PLURAL = re.compile(r"\{(\w+),\s*plural,\s*((?:\w+\s*\{[^{}]*\}\s*)+)\}")
@@ -29,6 +30,20 @@ def plural_category(language: str, count: int) -> str:
             return "few"
         return "many"
     return "one" if count == 1 else "other"  # en, de, es, it, nl, pt and fallback
+
+
+def is_valid(template: str, names: Collection[str]) -> bool:
+    """Whether a text only uses the given placeholders and every brace belongs to one (NOTIF-24)."""
+
+    def plural(match: re.Match[str]) -> str:
+        cases = dict(_CASE.findall(match.group(2)))
+        return "" if match.group(1) in names and "other" in cases else match.group(0)
+
+    def simple(match: re.Match[str]) -> str:
+        return "" if match.group(1) in names else match.group(0)
+
+    rest = _SIMPLE.sub(simple, _PLURAL.sub(plural, template))
+    return "{" not in rest and "}" not in rest
 
 
 def format_message(template: str, values: Mapping[str, str], language: str) -> str:

@@ -175,12 +175,13 @@ With sharing on, every mood is shown, including *Not tonight*.
 - Covers: ENT-7
 
 ### SC-60 Other household members cannot change anything
-- **Given** a household of four: the two partners A and B, and two further HA users without admin rights (e.g. children)
+- **Given** a household of four: the two partners A and B, and further HA users: children without admin rights and an
+  administrator who is not a partner
 - **When** such a user calls `set_mood`, `clear_mood`, `extend_mood` or `respond_to_match` for A, selects an option on
   A's mood or duration select, selects `on` on A's `show_mood` or `count_matches` select, presses A's response button, or
   triggers A's notification action from their own device
 - **Then** each attempt fails with a validation error (the notification action is ignored) and nothing changes
-- **And** a non-partner admin and an automation without user context may still act for A; a partner who is an admin
+- **And** an automation without user context may still act for A; a partner who is an admin
   may still change only their own data; a partner of another couple is treated like any other user
 - Covers: SRV-1, ENT-7, NOTIF-18, CFG-1
 
@@ -288,7 +289,7 @@ With sharing on, every mood is shown, including *Not tonight*.
 ### SC-63 No switches for voice bridges
 - **Given** a configured couple
 - **Then** Frisky has no `switch`, `light`, `fan`, `input_boolean` or `media_player` entity
-- **And** *Show my mood* and *Count our matches* are selects with the options `off` and `on`
+- **And** *Visible to everyone* and *Count our matches* are selects with the options `off` and `on`
 - Covers: ENT-10
 
 ### SC-64 *(withdrawn)*
@@ -398,10 +399,10 @@ With sharing on, every mood is shown, including *Not tonight*.
 ### SC-82 Nothing is sent before *Done*
 - **Given** A opens the dialog and picks a mood and a duration
 - **Then** nothing has been sent
-- **When** A taps *Cancel*
+- **When** A closes the dialog with the X
 - **Then** the mood is unchanged
-- **When** A opens it again
-- **Then** the current mood and the default duration are preselected
+- **When** A has no mood and opens it again
+- **Then** the default duration is preselected
 - Covers: CARD-3
 
 ### SC-83 Result, buttons and settings on the card
@@ -459,3 +460,85 @@ With sharing on, every mood is shown, including *Not tonight*.
 - **Given** A set `just_cuddle`
 - **Then** there is a match only if B set `just_cuddle` as well, whatever the options contain
 - Covers: MATCH-17
+
+### SC-91 Nobody can tell when something happened
+- **Given** A does not show their mood
+- **When** A sets, changes or ends a mood or its duration, or presses *Accept*
+- **Then** no entity changes its state, its attributes or its time stamps, except the result itself
+- Covers: PRIV-13
+
+### SC-92 A running mood keeps its end
+- **Given** A's mood runs until 21:00
+- **When** A opens the dialog
+- **Then** it says that the mood runs until 21:00, and no duration is preselected
+- **When** A picks another mood without a duration and taps *Done*
+- **Then** the new mood ends at 21:00 as well
+- **When** A changes nothing and taps *Done*
+- **Then** nothing is sent
+- Covers: LIFE-21, CARD-3
+
+### SC-93 Ending the mood ends the match
+- **Given** a match
+- **When** A ends the mood or picks another one
+- **Then** the card asks first: *This also ends your match.*
+- **Given** no match
+- **Then** nothing is asked
+- Covers: CARD-12
+
+### SC-94 Taking a yes back
+- **Given** a match that only A accepted
+- **When** A taps *Take back*
+- **Then** the match goes on, A can answer again, and B's card no longer shows A's yes
+- **And** B gets no notification
+- **When** both have accepted
+- **Then** nothing can be taken back
+- Covers: MATCH-19
+
+### SC-95 How long a match lasts
+- **Given** A's mood runs until 20:00 and B's until 22:00
+- **When** they match at 19:02
+- **Then** both cards say that the match lasts until 20:00
+- **Given** A's mood would end at 19:15
+- **When** they match at 19:01
+- **Then** A's mood runs until 19:31, and A's card says that the match extended it
+- Covers: LIFE-18, LIFE-20
+
+### SC-96 Texts without code
+- **When** the couple opens the message texts
+- **Then** no text contains plural code, only `{time}`, `{matches}` or `{count}`
+- **When** they save a text with an unknown placeholder or a stray brace
+- **Then** the error appears at this field and the other inputs stay
+- **And** a text with plural forms written in 0.1.1 still works
+- Covers: NOTIF-24
+
+### SC-97 What the statistics count
+- **Given** both count their matches
+- **When** a match is accepted by both, declined, runs out, or ends because a mood was ended
+- **Then** it counts as one match, and as accepted only if both had accepted
+- Covers: STAT-19
+
+### SC-98 The setup picks nobody by chance
+- **Given** several users and phones
+- **Then** no user is preselected, and a phone only if it is the only one of the chosen user
+- **And** watches and phones of other users are not offered
+- **When** the user is changed in the summary
+- **Then** the phone chosen before is gone, and the other person keeps everything
+- Covers: CFG-10, CFG-15, CFG-16
+
+### SC-99 No mood looks like a hidden mood
+- **Given** A does not show their mood
+- **Then** mood, expiry and duration are *unknown*, with and without a mood
+- Covers: PRIV-5
+
+### SC-100 A mood runs out
+- **Given** A's mood ends before B's, without a match, with an open match, or with a confirmed one
+- **When** it ends
+- **Then** the match is over on both cards, and B's mood keeps running
+- **And** nobody gets a message about it; the match notification disappears
+- Covers: LIFE-5, LIFE-19, LIFE-20
+
+### SC-101 The other one declines
+- **Given** A accepted a match
+- **When** B declines
+- **Then** A gets "Not tonight after all 💤" without a name, and B only sees the notification disappear
+- Covers: MATCH-12, MATCH-15, NOTIF-20

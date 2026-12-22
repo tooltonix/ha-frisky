@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 from typing import Any
 
@@ -21,6 +21,8 @@ from pytest_homeassistant_custom_component.common import (
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.frisky.const import DOMAIN, PARTNER_A, PARTNER_B
+
+from .conftest import NotifyRecorder
 
 SUBSCRIBE = {"type": "frisky/subscribe_own"}
 
@@ -95,6 +97,7 @@ async def test_sc_73_owner_sees_own_mood_without_sharing(
         "mood_id": "not_tonight",
         "set_at": mood.set_at.isoformat(),
         "expires_at": mood.expires_at.isoformat(),
+        "extended": False,
     }
     assert hass.states.get("select.frisky_alex_mood").state == "unknown"
 
@@ -111,6 +114,8 @@ async def test_sc_74_partner_gets_no_message_about_the_other(
     assert await sam.drain() == []
     _, after = await _open(connect, users["b"])
     assert after == before
+    assert after["partner_name"] == "Alex"  # known from the setup, needed for the texts
+    del after["partner_name"]
     assert "Alex" not in json.dumps(after)
 
 
@@ -306,3 +311,153 @@ async def test_sc_88_shared_mood_is_in_the_partners_view(
     assert shared["mood"]["expires_at"] > shared["mood"]["set_at"]
     nothing = {"name": "Sam", "mood": None}
     assert coordinator.own_view("partner_a")["partner_mood"] == nothing
+
+
+async def test_sc_92_command_without_a_length_keeps_the_end(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    users: dict[str, User],
+    connect: Connect,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # LIFE-21
+    alex, _ = await _open(connect, users["a"])
+
+    async def send(**data: Any) -> dict[str, Any]:
+        await alex.client.send_json_auto_id({"type": "frisky/set_own_mood", **data})
+        while (reply := await alex.client.receive_json())["type"] != "result":
+            pass
+        assert reply["success"]
+        await hass.async_block_till_done()
+        await alex.drain()
+        return dict(entry.runtime_data.own_view(PARTNER_A)["mood"])
+
+    first = await send(mood="yes_please", minutes=60)
+    freezer.tick(timedelta(minutes=20))
+    second = await send(mood="surprise_me")
+    assert (second["mood_id"], second["expires_at"]) == ("surprise_me", first["expires_at"])
+    third = await send(mood="surprise_me", minutes=30)
+    assert third["expires_at"] != first["expires_at"]
+
+
+async def test_sc_94_withdraw_over_the_card(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    users: dict[str, User],
+    connect: Connect,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # MATCH-19: the other card loses the check mark, nothing else happens
+    for name in ("Alex", "Sam"):
+        await _call(hass, "set_mood", partner=name, mood="yes_please")
+    await _debounce(hass, freezer)
+    alex, _ = await _open(connect, users["a"])
+    sam, open_match = await _open(connect, users["b"])
+    await _call(hass, "respond_to_match", partner="Alex", response="accept")
+    assert (await sam.drain())[-1]["partner_accepted"] is True
+    await alex.drain()
+    await alex.client.send_json_auto_id({"type": "frisky/own_action", "action": "withdraw"})
+    await hass.async_block_till_done()
+    replies = [await alex.client.receive_json() for _ in range(2)]
+    assert any(reply.get("success") for reply in replies)
+    assert (await sam.drain())[-1] == open_match
+
+
+@pytest.mark.parametrize(
+    ("ending", "accepted"),
+    [("accepted", 1), ("declined", 0), ("expired", 0), ("mood_ended", 0), ("accepted_ended", 1)],
+)
+async def test_sc_97_what_is_counted(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    ending: str,
+    accepted: int,
+) -> None:
+    # STAT-19: every match counts once; "accepted" only if both said yes
+    for pid in (PARTNER_A, PARTNER_B):
+        await entry.runtime_data.async_set_switch(pid, "statistics", value=True)
+    for name in ("Alex", "Sam"):
+        await _call(hass, "set_mood", partner=name, mood="yes_please")
+    await _debounce(hass, freezer)
+    if ending.startswith("accepted"):
+        for name in ("Alex", "Sam"):
+            await _call(hass, "respond_to_match", partner=name, response="accept")
+    elif ending == "declined":
+        await _call(hass, "respond_to_match", partner="Alex", response="accept")
+        await _call(hass, "respond_to_match", partner="Sam", response="decline")
+    if ending.endswith("ended"):
+        await _call(hass, "clear_mood", partner="Alex")
+        await _debounce(hass, freezer)
+    if ending == "expired":
+        for _ in range(4):
+            freezer.tick(timedelta(minutes=20))
+            async_fire_time_changed(hass)
+            await hass.async_block_till_done()
+    view = entry.runtime_data.own_view(PARTNER_B)
+    assert view["outcome"] == ("match" if ending == "accepted" else "none")
+    assert view["statistics"]["last_7_days"] == {"matches": 1, "accepted": accepted}
+
+
+@pytest.mark.parametrize("answers", ["alone", "open", "confirmed"])
+async def test_sc_100_expiry_seen_from_both_sides(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    notify: NotifyRecorder,
+    freezer: FrozenDateTimeFactory,
+    answers: str,
+) -> None:
+    # LIFE-5, LIFE-19, LIFE-20: a mood runs out alone, with an open and with a confirmed match
+    coordinator = entry.runtime_data
+    await _call(hass, "set_mood", partner="Alex", mood="yes_please", duration="01:00:00")
+    if answers != "alone":
+        await _call(hass, "set_mood", partner="Sam", mood="yes_please", duration="03:00:00")
+    await _debounce(hass, freezer)
+    if answers == "confirmed":
+        for name in ("Alex", "Sam"):
+            await _call(hass, "respond_to_match", partner=name, response="accept")
+    end = coordinator.own_view(PARTNER_A)["mood"]["expires_at"]
+    if answers != "alone":
+        for pid in (PARTNER_A, PARTNER_B):
+            assert coordinator.own_view(pid)["match_until"] == end
+    sent = len(notify.calls)
+    for before in (timedelta(minutes=30), timedelta(seconds=-1)):  # reminder, end
+        freezer.move_to(datetime.fromisoformat(end) - before)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    first, second = coordinator.own_view(PARTNER_A), coordinator.own_view(PARTNER_B)
+    assert first["mood"] is None
+    assert (second["mood"] is None) is (answers == "alone")
+    for view in (first, second):
+        assert (view["outcome"], view["match_until"], view["outcome_since"]) == ("none", None, None)
+        assert view["match_accepted"] is view["partner_accepted"] is view["can_respond"] is False
+    # only the owner's own reminder and removals, never a message about the end
+    messages = [(name, data["message"]) for name, data in notify.calls[sent:]]
+    assert {m for name, m in messages if name == "mobile_app_sam"} <= {"clear_notification"}
+    assert {m for _, m in messages} <= {"clear_notification", "Your mood expires soon."}
+    assert ("mobile_app_sam", "clear_notification") in messages or answers == "alone"
+
+
+async def test_sc_101_decline_seen_by_the_other(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    notify: NotifyRecorder,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # MATCH-12, MATCH-15, NOTIF-20: friendly, and no name
+    for name in ("Alex", "Sam"):
+        await _call(hass, "set_mood", partner=name, mood="yes_please")
+    await _debounce(hass, freezer)
+    await _call(hass, "respond_to_match", partner="Alex", response="accept")
+    notify.reset()
+    await _call(hass, "respond_to_match", partner="Sam", response="decline")
+    texts = {name: data["message"] for name, data in notify.calls}
+    assert texts == {
+        "mobile_app_alex": "Not tonight after all 💤",
+        "mobile_app_sam": "clear_notification",
+    }
+    first, second = (entry.runtime_data.own_view(pid) for pid in (PARTNER_A, PARTNER_B))
+    assert (first["outcome"], second["outcome"]) == ("none", "none")
+    assert first["mood"] is not None  # stays until it runs out
+    assert second["mood"] is None

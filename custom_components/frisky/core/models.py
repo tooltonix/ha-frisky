@@ -48,10 +48,11 @@ class NotificationType(StrEnum):
 
 
 class Action(StrEnum):
-    """Actionable notification buttons (MATCH-9, NOTIF-8)."""
+    """Notification buttons (MATCH-9, NOTIF-8); *withdraw* only exists on the card (MATCH-19)."""
 
     ACCEPT = "accept"
     DECLINE = "decline"
+    WITHDRAW = "withdraw"
     EXTEND = "extend"
 
 
@@ -105,6 +106,7 @@ class ActiveMood:
     set_at: datetime
     expires_at: datetime
     remind_at: datetime | None = None
+    extended: bool = False  # a match moved the end (LIFE-18)
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,7 +126,6 @@ class PartnerEpisode:
 
     notified_match: bool = False
     response: Response = Response.NONE
-    responded_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

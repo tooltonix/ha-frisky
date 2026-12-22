@@ -19,7 +19,8 @@ how it ends and how timing interacts with notifications.
   - Chosen while no mood is active, it applies to the next mood set on the dashboard.
   - A choice belongs to one mood only. The select shows it while that mood runs; when another mood is set or the mood
     ends, the default duration MUST be preselected again.
-- **LIFE-4** Setting the same or another mood again MUST restart the expiry from *now*.
+- **LIFE-4** Setting the same or another mood again MUST restart the expiry from *now*, except on the card without a new
+  duration (`LIFE-21`).
 - **LIFE-5** When `expires_at` is reached, the mood MUST become unset and the outcome MUST be re-evaluated immediately (no debounce).
 - **LIFE-6** Expiry timers MUST survive Home Assistant restarts. On startup, moods whose `expires_at` lies in the past MUST be treated as expired without sending notifications for the expiry itself. A match that ended this way ends silently (`LIFE-19`).
 
@@ -77,10 +78,16 @@ mood could expire shortly after the match push. These rules prevent that.
 - **LIFE-18** *Match protection:* when the outcome becomes `match`, every active mood MUST be extended so that
   `expires_at ≥ match_started_at + match_hold`. The same applies when a match is accepted (`MATCH-11`), counted from
   the acceptance. `match_hold` is a per-couple setting, default **30 minutes**, range 0–12 hours (0 = disabled).
-  Moods that already expire later are not shortened.
+  Moods that already expire later are not shortened. The own view MUST say when the end of a mood was moved by a match
+  (`mood.extended`), until the partner chooses a duration again.
 - **LIFE-19** *Silent end:* if a match ends because a mood expires (`LIFE-5`, `LIFE-6`) or because of the daily reset
   (`LIFE-7`), no `match_ended` notification MUST be sent. `match_ended` is reserved for an active change of a mood by a
   partner (set, change or clear).
+- **LIFE-20** *End of a match:* a match ends with the first of the two moods, or earlier by `clear_after_match` or the daily
+  reset. Both own views MUST show that time (`match_until`). It inherently tells when the first mood ends, but not whose.
+  It MUST NOT change before the evaluation when a partner chooses again (`PRIV-11`).
+- **LIFE-21** *Keep the end:* when a mood runs and a partner picks another one on the card without choosing a duration, the end
+  MUST stay as it is. Picking the same mood without a duration changes nothing.
 
 Example: partner A sets `yes_please` at 18:00 (2 h → 20:00), partner B sets `yes_please` at 19:50 (2 h → 21:50).
 With `match_hold` = 30 min, the match starts at 19:51 and A's mood is extended to 20:21. The match lasts until 20:21 and then ends

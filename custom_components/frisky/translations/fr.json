@@ -5,38 +5,65 @@
         "title": "Première personne",
         "data": {
           "name": "Nom affiché",
-          "user_id": "Utilisateur Home Assistant",
-          "notify_service": "Téléphone pour les notifications"
+          "user_id": "Utilisateur Home Assistant"
         },
         "data_description": {
           "name": "Comment cette personne apparaît dans les noms d'entités.",
-          "user_id": "Seul cet utilisateur peut modifier l'humeur et les réglages de cette personne.",
-          "notify_service": "Choisis le téléphone propre à cette personne, pas une montre ni une tablette. Exemple : Téléphone bleu (Sam)."
+          "user_id": "Seul cet utilisateur peut modifier l'humeur et les réglages de cette personne."
         }
       },
       "partner_b": {
         "title": "Deuxième personne",
         "data": {
           "name": "Nom affiché",
-          "user_id": "Utilisateur Home Assistant",
-          "notify_service": "Téléphone pour les notifications"
+          "user_id": "Utilisateur Home Assistant"
         },
         "data_description": {
           "name": "Comment cette personne apparaît dans les noms d'entités.",
-          "user_id": "Seul cet utilisateur peut modifier l'humeur et les réglages de cette personne.",
+          "user_id": "Seul cet utilisateur peut modifier l'humeur et les réglages de cette personne."
+        }
+      },
+      "partner_a_phone": {
+        "title": "Téléphone : {name}",
+        "data": {
+          "notify_service": "Téléphone pour les notifications"
+        },
+        "data_description": {
           "notify_service": "Choisis le téléphone propre à cette personne, pas une montre ni une tablette. Exemple : Téléphone bleu (Sam)."
+        }
+      },
+      "partner_b_phone": {
+        "title": "Téléphone : {name}",
+        "data": {
+          "notify_service": "Téléphone pour les notifications"
+        },
+        "data_description": {
+          "notify_service": "Choisis le téléphone propre à cette personne, pas une montre ni une tablette. Exemple : Téléphone bleu (Sam)."
+        }
+      },
+      "summary": {
+        "title": "Tout est correct ?",
+        "description": "**{partner_a}**\n\nUtilisateur: {partner_a_user}\n\nTéléphone: {partner_a_phone}\n\n**{partner_b}**\n\nUtilisateur: {partner_b_user}\n\nTéléphone: {partner_b_phone}",
+        "menu_options": {
+          "finish": "Oui, configurer Frisky",
+          "partner_a": "Modifier {partner_a}",
+          "partner_b": "Modifier {partner_b}"
         }
       }
     },
     "error": {
       "same_user": "Il faut deux utilisateurs différents.",
-      "same_notify": "Il faut deux téléphones différents."
+      "same_notify": "Il faut deux téléphones différents.",
+      "name_missing": "Saisis un nom.",
+      "same_name": "Il faut deux noms différents.",
+      "phone_missing": "Choisis un téléphone.",
+      "user_missing": "Choisis un utilisateur."
     },
     "abort": {
       "single_instance_allowed": "Frisky est déjà configuré. Il gère un couple par Home Assistant."
     },
     "create_entry": {
-      "default": "Conservez le nom d'appareil proposé ci-dessous et ne choisissez aucune pièce : avec une pièce, l'appareil apparaît dans les vues par pièce et dans les assistants vocaux.\n\nEnsuite, recharge cette page une fois pour que la carte apparaisse dans le sélecteur de cartes.\n\n&nbsp;"
+      "default": "Garde le nom et ne choisis aucune pièce. Recharge ensuite cette page une fois.\n\n&nbsp;"
     }
   },
   "options": {
@@ -55,12 +82,12 @@
       },
       "moods": {
         "title": "Humeurs",
-        "description": "Choisis une humeur à modifier, ou + pour en ajouter une.",
+        "description": "Choisis une humeur à modifier ou à supprimer, ou ajoutes-en une.",
         "data": {
           "mood": "Humeur"
         },
         "data_description": {
-          "mood": "Laisse vide pour revenir au menu."
+          "mood": "Rien ne change avant l'enregistrement sur la page suivante."
         }
       },
       "mood_edit": {
@@ -69,15 +96,13 @@
           "name": "Nom",
           "emoji": "Emoji",
           "blocks_all": "Signifie toujours non",
-          "matches_with": "Match avec",
-          "delete": "Supprimer cette humeur"
+          "matches_with": "Match avec"
         },
         "data_description": {
           "name": "Apparaît dans la liste des humeurs du tableau de bord. Exemple : Soirée film.",
           "emoji": "Facultatif, affiché avant le nom. Exemple : 🎬",
           "blocks_all": "Activé : cette humeur ne donne jamais de match, quoi que choisisse l'autre personne. La liste ci-dessous ne compte alors pas.",
-          "matches_with": "Il y a un match quand l'autre personne choisit l'une de ces humeurs ou la même. Au début, tout est sélectionné. Exemple : seulement Oui, volontiers.",
-          "delete": "Supprime l'humeur de la liste. Si elle est active maintenant, elle prend fin sans message."
+          "matches_with": "Il y a un match quand l'autre personne choisit l'une de ces humeurs ou la même. Au début, tout est sélectionné. Exemple : seulement Oui, volontiers."
         },
         "submit": "Enregistrer"
       },
@@ -141,36 +166,10 @@
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Garde des textes discrets : ils peuvent apparaître sur l'écran verrouillé.",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a} : me confirmer mon humeur",
-          "partner_b_self_confirmation": "{partner_b} : me confirmer mon humeur",
-          "dashboard_path": "Page à ouvrir",
-          "message_accept_pending": "Accepté, en attente de l'autre personne",
-          "message_match": "Match",
-          "message_match_accepted": "Match confirmé",
-          "message_match_declined": "Match refusé",
-          "message_match_ended": "Match terminé",
-          "message_expiry_reminder": "Expire bientôt",
-          "message_self_confirmation": "Confirmation pour toi ({time} = jusqu'à)",
-          "message_summary_weekly": "Résumé hebdomadaire ({count} = matchs)",
-          "message_summary_monthly": "Résumé mensuel ({count} = matchs)"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Vous envoie une courte notification indiquant que votre humeur est définie et jusqu'à quand. Utile, car votre propre humeur est masquée sur le tableau de bord.",
-          "partner_b_self_confirmation": "Vous envoie une courte notification indiquant que votre humeur est définie et jusqu'à quand. Utile, car votre propre humeur est masquée sur le tableau de bord.",
-          "dashboard_path": "La page du tableau de bord qui s'ouvre quand tu touches une notification, p. ex. /dashboard-us/humeur. Ouvre la page avec la carte dans ton navigateur et copie la partie de l'adresse après le nom du serveur. Vide : Home Assistant s'ouvre comme d'habitude.",
-          "message_accept_pending": "Envoyé à toi après ton acceptation, tant que l'autre personne n'a pas encore répondu.",
-          "message_match": "Envoyé aux deux quand vos humeurs correspondent.",
-          "message_match_accepted": "Envoyé aux deux quand vous avez tous les deux accepté.",
-          "message_match_declined": "Envoyé à l'autre personne en cas de refus. Aucune raison n'est indiquée.",
-          "message_match_ended": "Envoyé aux deux quand un match prend fin parce qu'une personne a changé d'humeur. Il ne dit pas qui. Si le match expire simplement, aucun message n'est envoyé.",
-          "message_expiry_reminder": "Envoyé peu avant la fin de ton humeur, avec le bouton « Prolonger ».",
-          "message_self_confirmation": "Envoyé seulement si la confirmation ci-dessus est activée. {time} devient l'heure de fin, par ex. 21:30.",
-          "message_summary_weekly": "Envoyé seulement si le résumé hebdomadaire est activé dans Statistiques. {count} devient le nombre de matchs, par ex. 3.",
-          "message_summary_monthly": "Envoyé seulement si le résumé mensuel est activé dans Statistiques. {count} devient le nombre de matchs, par ex. 6."
-        },
-        "submit": "Enregistrer"
+        "menu_options": {
+          "notification_settings": "Réglages et page",
+          "notification_messages": "Textes des messages"
+        }
       },
       "statistics": {
         "title": "Statistiques",
@@ -230,6 +229,61 @@
           "partner_b_notify_service": "Choisis le téléphone de cette personne, pas une montre ni une tablette. Exemple : après l'achat d'un nouveau téléphone, choisis-le ici."
         },
         "submit": "Enregistrer"
+      },
+      "mood": {
+        "title": "Modifier ou supprimer",
+        "description": "{mood}",
+        "menu_options": {
+          "mood_edit": "Modifier",
+          "mood_delete": "Supprimer cette humeur",
+          "moods": "Retour à toutes les humeurs"
+        }
+      },
+      "mood_delete": {
+        "title": "Supprimer cette humeur",
+        "description": "Vraiment supprimer « {mood} » ?\n\nSupprime l'humeur de la liste. Si elle est active maintenant, elle prend fin sans message.",
+        "submit": "Supprimer"
+      },
+      "notification_settings": {
+        "title": "Réglages et page",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a} : me confirmer mon humeur",
+          "partner_b_self_confirmation": "{partner_b} : me confirmer mon humeur",
+          "dashboard_path": "Page à ouvrir"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Vous envoie une courte notification indiquant que votre humeur est définie et jusqu'à quand. Utile, car votre propre humeur est masquée sur le tableau de bord.",
+          "partner_b_self_confirmation": "Vous envoie une courte notification indiquant que votre humeur est définie et jusqu'à quand. Utile, car votre propre humeur est masquée sur le tableau de bord.",
+          "dashboard_path": "La page du tableau de bord qui s'ouvre quand tu touches une notification, p. ex. /dashboard-us/humeur. Ouvre la page avec la carte dans ton navigateur et copie la partie de l'adresse après le nom du serveur. Vide : Home Assistant s'ouvre comme d'habitude."
+        },
+        "submit": "Enregistrer"
+      },
+      "notification_messages": {
+        "title": "Textes des messages",
+        "description": "Garde des textes discrets : ils peuvent apparaître sur l'écran verrouillé.",
+        "data": {
+          "message_accept_pending": "Accepté, en attente de l'autre personne",
+          "message_match": "Match",
+          "message_match_accepted": "Match confirmé",
+          "message_match_declined": "Match refusé",
+          "message_match_ended": "Match terminé",
+          "message_expiry_reminder": "Expire bientôt",
+          "message_self_confirmation": "Confirmation pour toi",
+          "message_summary_weekly": "Résumé hebdomadaire",
+          "message_summary_monthly": "Résumé mensuel"
+        },
+        "data_description": {
+          "message_accept_pending": "Envoyé à toi après ton acceptation, tant que l'autre personne n'a pas encore répondu.",
+          "message_match": "Envoyé aux deux quand vos humeurs correspondent.",
+          "message_match_accepted": "Envoyé aux deux quand vous avez tous les deux accepté.",
+          "message_match_declined": "Envoyé à l'autre personne en cas de refus. Aucune raison n'est indiquée.",
+          "message_match_ended": "Envoyé aux deux quand un match prend fin parce qu'une personne a changé d'humeur. Il ne dit pas qui. Si le match expire simplement, aucun message n'est envoyé.",
+          "message_expiry_reminder": "Envoyé peu avant la fin de ton humeur, avec le bouton « Prolonger ».",
+          "message_self_confirmation": "Envoyé seulement si la confirmation est activée dans « Réglages et page ». {time} devient l'heure, par ex. 21:30.",
+          "message_summary_weekly": "Envoyé seulement si le résumé hebdomadaire est activé dans Statistiques. {matches} devient par ex. « 3 matchs », {count} seulement le nombre.",
+          "message_summary_monthly": "Envoyé seulement si le résumé mensuel est activé dans Statistiques. {matches} devient par ex. « 3 matchs », {count} seulement le nombre."
+        },
+        "submit": "Enregistrer"
       }
     },
     "error": {
@@ -237,7 +291,11 @@
       "mood_count": "Il faut entre 2 et 12 humeurs.",
       "invalid_path": "Saisis une page de ce Home Assistant qui commence par /, p. ex. /dashboard-us/humeur.",
       "same_notify": "Il faut deux téléphones différents.",
-      "name_missing": "Saisis un nom."
+      "name_missing": "Saisis un nom.",
+      "same_name": "Il faut deux noms différents.",
+      "phone_missing": "Choisis un téléphone.",
+      "mood_missing": "Choisis une des entrées.",
+      "invalid_placeholder": "Vérifie les accolades : seuls les champs indiqués en dessous fonctionnent ici."
     }
   },
   "selector": {
@@ -264,6 +322,12 @@
         "accept": "Accepter",
         "decline": "Refuser"
       }
+    },
+    "mood_choice": {
+      "options": {
+        "add-mood": "Ajouter une humeur",
+        "back-to-menu": "Retour au menu"
+      }
     }
   },
   "entity": {
@@ -281,7 +345,7 @@
         }
       },
       "show_mood": {
-        "name": "{partner} afficher l'humeur",
+        "name": "{partner} humeur visible par tous",
         "state": {
           "off": "Désactivé",
           "on": "Activé"
@@ -378,8 +442,8 @@
       }
     },
     "clear_mood": {
-      "name": "Effacer l'humeur",
-      "description": "Efface l'humeur d'une personne.",
+      "name": "Terminer l'humeur",
+      "description": "Met fin à l'humeur d'une personne.",
       "fields": {
         "config_entry_id": {
           "name": "Couple",
@@ -471,21 +535,18 @@
     "card_result_accepted": "Match confirmé",
     "card_since": "depuis {time}",
     "card_accepted_both": "accepté par vous deux",
-    "card_accepted_you": "accepté par toi",
     "card_accepted_partner": "accepté par {name}",
     "card_accept": "Accepter",
     "card_decline": "Refuser",
-    "card_show_mood": "Montrer mon humeur",
+    "card_show_mood": "Visible par tous",
     "card_count_matches": "Compter nos matchs",
     "card_statistics": "Statistiques",
     "card_last_7_days": "7 derniers jours",
     "card_last_30_days": "30 derniers jours",
-    "card_matches": "Matchs : {count}, acceptés : {accepted}",
     "card_choose_mood": "Choisis ton humeur",
     "card_how_long": "Combien de temps ?",
     "card_done": "Terminé",
-    "card_cancel": "Annuler",
-    "card_clear": "Effacer l'humeur",
+    "card_clear": "Terminer l'humeur",
     "card_close": "Fermer",
     "card_help": "Qu'est-ce que ça veut dire ?",
     "card_loading": "Chargement …",
@@ -494,19 +555,39 @@
     "card_help_mood": "Humeur : personne d'autre que toi ne voit ton humeur ici. Touche-la pour la changer. Rien n'est envoyé avant « Terminé ».",
     "card_help_duration": "Combien de temps : ensuite, ton humeur s'arrête d'elle-même. Exemple : 15 minutes, choisie à 21:00, elle se termine à 21:15. L'anneau montre le temps restant.",
     "card_help_result": "Résultat : « Match » veut dire que vos humeurs vont ensemble. « Pas encore de match » veut dire que non, ou que l'un de vous n'a rien choisi. On ne te dit pas lequel des deux. Le résultat arrive environ une minute après le dernier changement, tu peux donc encore changer d'avis.",
-    "card_help_circle": "Le cercle montre qui a accepté un match. Gris : personne pour l'instant, ou il n'y a pas de match.",
-    "card_help_circle_half": "À moitié : une personne a accepté. En dessous, tu vois qui.",
-    "card_help_circle_full": "Complet : vous avez accepté tous les deux. C'est décidé.",
-    "card_help_show_mood": "Désactivé, personne d'autre ne voit ton humeur. Activé, toute personne qui utilise ce Home Assistant peut la voir, même sans match. Si vous l'activez tous les deux, la silhouette en haut à droite vous montre l'humeur de l'autre.",
+    "card_help_circle": "Les deux cercles, c'est vous deux. Une coche veut dire : cette personne a accepté.",
+    "card_help_show_mood": "Désactivé, personne d'autre ne voit ton humeur. Activé, toute personne qui utilise ce Home Assistant peut la voir, même sans match. Une fois visible, l'autre personne peut l'ouvrir depuis sa carte.",
     "card_help_count_matches": "Compte vos matchs, jamais vos humeurs. Ça ne marche que si vous l'activez tous les deux.",
     "options_help_setup": "Ici, tu indiques qui vous êtes tous les deux. Chaque personne a besoin de son propre utilisateur Home Assistant et de son propre téléphone.\n\nExemple : Alex, utilisateur « Alex », téléphone « Téléphone bleu (Alex) ». Le nom et le téléphone peuvent changer plus tard, pas l'utilisateur.",
     "options_help_init": "Tout se règle ici. Rien n'est obligatoire, Frisky fonctionne tel quel.\n\nHumeurs : les renommer ou en ajouter. Heures calmes : quand rien ne doit vous déranger. Notifications : changer les textes. Statistiques : durée de conservation. Avancé : durées et visibilité. Noms et téléphones : par exemple après un changement de téléphone.",
-    "options_help_moods": "Touche une humeur pour la modifier ou la supprimer, ou + pour en créer une.\n\nExemple : + → « Soirée film » 🎬. Il en faut au moins deux.",
+    "options_help_moods": "Touche une humeur pour la modifier ou la supprimer, ou « Ajouter une humeur » pour en créer une.\n\nExemple : « Soirée film » 🎬. Il en faut au moins deux.",
     "options_help_mood_edit": "Ici, tu choisis avec quoi cette humeur s'accorde. Exemple : « Soirée film » ne va qu'avec « Oui, volontiers ». Si l'autre choisit « Surprends-moi », il n'y a pas de match. L'autre humeur est adaptée toute seule.\n\nSi vous choisissez la même humeur, c'est toujours un match. Une humeur qui veut toujours dire non ne donne jamais de match. « Câlin » ne va jamais qu'avec « Câlin », il n'a donc pas de liste.",
     "options_help_quiet_hours": "Pendant les heures calmes, aucun message n'arrive sur le téléphone. Il attend et arrive après, mais seulement s'il est encore vrai.\n\nExemple : calme de 22:00 à 07:00. Un match de 23:00 est terminé à 07:00, donc le téléphone reste muet. Chaque personne a ses propres heures.",
-    "options_help_notifications": "Ici, tu changes les textes des messages. Un champ vide reprend le texte standard.\n\nExemple : « C'est un match 🔥 » devient « Regarde l'appli ». Pense que le texte peut s'afficher sur l'écran verrouillé.",
+    "options_help_notifications": "Deux pages : une pour les réglages et la page qu'ouvre un message, une pour les textes.\n\nExemple : pour changer « C'est un match 🔥 », ouvre les textes.",
     "options_help_statistics": "Frisky compte vos matchs, jamais vos humeurs. Cela ne marche que si vous activez tous les deux le comptage dans la carte.\n\nExemple de résumé : « Cette semaine : 2 matchs 🔥 ».",
     "options_help_advanced": "Ces valeurs conviennent à la plupart, vous pouvez les laisser.\n\nExemple : une humeur dure 15 minutes. Pour plus de temps, mettez 60. Après un changement, Frisky attend un instant pour qu'une erreur n'envoie pas de message.",
-    "options_help_partners": "Ici, tu changes les noms et les téléphones, par exemple après un changement de téléphone. Tout le reste ne bouge pas.\n\nL'utilisateur Home Assistant ne peut pas être changé. Pour cela, il faut configurer Frisky à nouveau."
+    "options_help_partners": "Ici, tu changes les noms et les téléphones, par exemple après un changement de téléphone. Tout le reste ne bouge pas.\n\nL'utilisateur Home Assistant ne peut pas être changé. Pour cela, il faut configurer Frisky à nouveau.",
+    "card_extended": "prolongée par le match",
+    "card_match_until": "valable jusqu'à {time}",
+    "card_waiting_for": "En attente de {name}",
+    "card_withdraw": "Annuler ma réponse",
+    "card_partner_mood": "Humeur de {name}",
+    "card_visible_hint": "Toutes les personnes qui utilisent ce Home Assistant voient alors ton humeur, même sans match.",
+    "card_visible_hint_both": "Cela ne vaut que si vous l'activez tous les deux.",
+    "card_runs_until": "Active jusqu'à {time}. Ne touche que pour changer.",
+    "card_ends_match": "Cela met aussi fin à votre match.",
+    "card_change_anyway": "Changer quand même",
+    "card_back": "Retour",
+    "card_stat_matches": "Matchs",
+    "card_stat_accepted": "Acceptés par vous deux",
+    "card_stat_empty": "Aucun match compté pour l'instant. Le prochain apparaîtra ici.",
+    "card_stat_note": "Seuls comptent les matchs commencés quand vous aviez tous les deux activé le comptage.",
+    "card_help_match_end": "Un match s'arrête avec la première de vos deux humeurs. Exemple : la tienne dure jusqu'à 17:22, l'autre jusqu'à 17:52, le match dure donc jusqu'à 17:22. Un nouveau match prolonge les deux humeurs si elles finissent trop tôt.",
+    "card_help_withdraw": "Tu peux reprendre ton oui tant que l'autre personne n'a pas répondu. Le match reste et tu peux répondre à nouveau. Aucun message n'est envoyé, la coche disparaît simplement sur l'autre carte.",
+    "not_a_known_phone": "{name} – pas reconnu comme téléphone",
+    "options_help_notification_messages": "Ici, tu changes les textes des messages. Un champ vide reprend le texte standard.\n\nExemple : « C'est un match 🔥 » devient « Regarde l'appli ». Pense que le texte peut s'afficher sur l'écran verrouillé.",
+    "options_help_mood": "Touche une humeur pour la modifier ou la supprimer, ou « Ajouter une humeur » pour en créer une.\n\nExemple : « Soirée film » 🎬. Il en faut au moins deux.",
+    "options_help_notification_settings": "La confirmation te dit que ta propre humeur est active. La page est celle qui s'ouvre quand tu touches un message.\n\nExemple : /dashboard-us/humeur ouvre la page avec votre carte.",
+    "options_help_mood_delete": "L'humeur disparaît de la liste pour vous deux. C'est définitif, mais vous pouvez la recréer.\n\nExemple : vous n'avez plus besoin de « Soirée film ». Il doit en rester au moins deux."
   }
 }

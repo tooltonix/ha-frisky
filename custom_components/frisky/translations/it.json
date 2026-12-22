@@ -5,38 +5,65 @@
         "title": "Prima persona",
         "data": {
           "name": "Nome visualizzato",
-          "user_id": "Utente Home Assistant",
-          "notify_service": "Telefono per le notifiche"
+          "user_id": "Utente Home Assistant"
         },
         "data_description": {
           "name": "Come appare questa persona nei nomi delle entità.",
-          "user_id": "Solo questo utente può modificare umore e impostazioni di questa persona.",
-          "notify_service": "Scegli il telefono personale di questa persona, non un orologio o un tablet. Esempio: Telefono blu (Sam)."
+          "user_id": "Solo questo utente può modificare umore e impostazioni di questa persona."
         }
       },
       "partner_b": {
         "title": "Seconda persona",
         "data": {
           "name": "Nome visualizzato",
-          "user_id": "Utente Home Assistant",
-          "notify_service": "Telefono per le notifiche"
+          "user_id": "Utente Home Assistant"
         },
         "data_description": {
           "name": "Come appare questa persona nei nomi delle entità.",
-          "user_id": "Solo questo utente può modificare umore e impostazioni di questa persona.",
+          "user_id": "Solo questo utente può modificare umore e impostazioni di questa persona."
+        }
+      },
+      "partner_a_phone": {
+        "title": "Telefono: {name}",
+        "data": {
+          "notify_service": "Telefono per le notifiche"
+        },
+        "data_description": {
           "notify_service": "Scegli il telefono personale di questa persona, non un orologio o un tablet. Esempio: Telefono blu (Sam)."
+        }
+      },
+      "partner_b_phone": {
+        "title": "Telefono: {name}",
+        "data": {
+          "notify_service": "Telefono per le notifiche"
+        },
+        "data_description": {
+          "notify_service": "Scegli il telefono personale di questa persona, non un orologio o un tablet. Esempio: Telefono blu (Sam)."
+        }
+      },
+      "summary": {
+        "title": "È tutto giusto?",
+        "description": "**{partner_a}**\n\nUtente: {partner_a_user}\n\nTelefono: {partner_a_phone}\n\n**{partner_b}**\n\nUtente: {partner_b_user}\n\nTelefono: {partner_b_phone}",
+        "menu_options": {
+          "finish": "Sì, configura Frisky",
+          "partner_a": "Modifica {partner_a}",
+          "partner_b": "Modifica {partner_b}"
         }
       }
     },
     "error": {
       "same_user": "Servono due utenti diversi.",
-      "same_notify": "Servono due telefoni diversi."
+      "same_notify": "Servono due telefoni diversi.",
+      "name_missing": "Inserisci un nome.",
+      "same_name": "Servono due nomi diversi.",
+      "phone_missing": "Scegli un telefono.",
+      "user_missing": "Scegli un utente."
     },
     "abort": {
       "single_instance_allowed": "Frisky è già configurato. Supporta una coppia per Home Assistant."
     },
     "create_entry": {
-      "default": "Lascia il nome del dispositivo proposto qui sotto e non scegliere alcuna area: con un'area, il dispositivo compare nelle viste per area e negli assistenti vocali.\n\nPoi ricarica questa pagina una volta, così la scheda compare nel selettore delle schede.\n\n&nbsp;"
+      "default": "Lascia il nome e non scegliere alcuna area. Poi ricarica questa pagina una volta.\n\n&nbsp;"
     }
   },
   "options": {
@@ -55,12 +82,12 @@
       },
       "moods": {
         "title": "Umori",
-        "description": "Scegli un umore da modificare, o + per aggiungerne uno.",
+        "description": "Scegli un umore da modificare o eliminare, oppure aggiungine uno.",
         "data": {
           "mood": "Umore"
         },
         "data_description": {
-          "mood": "Lascia vuoto per tornare al menu."
+          "mood": "Non cambia nulla finché non salvi nella pagina successiva."
         }
       },
       "mood_edit": {
@@ -69,15 +96,13 @@
           "name": "Nome",
           "emoji": "Emoji",
           "blocks_all": "Significa sempre no",
-          "matches_with": "Match con",
-          "delete": "Elimina questo umore"
+          "matches_with": "Match con"
         },
         "data_description": {
           "name": "Appare nell'elenco degli umori nella dashboard. Esempio: Serata film.",
           "emoji": "Facoltativo, appare prima del nome. Esempio: 🎬",
           "blocks_all": "Attivo: con questo umore non c'è mai un match, qualunque cosa scelga l'altra persona. L'elenco qui sotto allora non conta.",
-          "matches_with": "C'è un match quando l'altra persona sceglie uno di questi umori o lo stesso. All'inizio è selezionato tutto. Esempio: solo Sì, grazie.",
-          "delete": "Rimuove l'umore dall'elenco. Se è attivo in questo momento, finisce senza messaggio."
+          "matches_with": "C'è un match quando l'altra persona sceglie uno di questi umori o lo stesso. All'inizio è selezionato tutto. Esempio: solo Sì, grazie."
         },
         "submit": "Salva"
       },
@@ -141,36 +166,10 @@
       },
       "notifications": {
         "title": "Notifiche",
-        "description": "Mantieni testi discreti: possono apparire sulla schermata di blocco.",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a}: confermami il mio stato d'animo",
-          "partner_b_self_confirmation": "{partner_b}: confermami il mio stato d'animo",
-          "dashboard_path": "Pagina da aprire",
-          "message_accept_pending": "Accettato, in attesa dell'altra persona",
-          "message_match": "Match",
-          "message_match_accepted": "Match confermato",
-          "message_match_declined": "Match rifiutato",
-          "message_match_ended": "Match finito",
-          "message_expiry_reminder": "Scade a breve",
-          "message_self_confirmation": "Conferma per te ({time} = fino a)",
-          "message_summary_weekly": "Riepilogo settimanale ({count} = match)",
-          "message_summary_monthly": "Riepilogo mensile ({count} = match)"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
-          "partner_b_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
-          "dashboard_path": "La pagina della plancia che si apre quando tocchi una notifica, ad es. /dashboard-us/umore. Apri nel browser la pagina con la scheda e copia la parte dell'indirizzo dopo il nome del server. Vuoto: Home Assistant si apre come al solito.",
-          "message_accept_pending": "Arriva a te dopo che hai accettato, finché l'altra persona non ha ancora risposto.",
-          "message_match": "Arriva a entrambi quando i vostri umori coincidono.",
-          "message_match_accepted": "Arriva a entrambi quando avete accettato entrambi.",
-          "message_match_declined": "Arriva all'altra persona in caso di rifiuto. Non viene indicato il motivo.",
-          "message_match_ended": "Arriva a entrambi quando un match finisce perché una persona ha cambiato umore. Non dice chi. Se il match scade semplicemente, non arriva alcun messaggio.",
-          "message_expiry_reminder": "Arriva a te poco prima che il tuo umore finisca, con il pulsante «Prolunga».",
-          "message_self_confirmation": "Viene inviato solo se la conferma qui sopra è attiva. {time} diventa l'orario di fine, ad es. 21:30.",
-          "message_summary_weekly": "Viene inviato solo se il riepilogo settimanale è attivo in Statistiche. {count} diventa il numero di match, ad es. 3.",
-          "message_summary_monthly": "Viene inviato solo se il riepilogo mensile è attivo in Statistiche. {count} diventa il numero di match, ad es. 6."
-        },
-        "submit": "Salva"
+        "menu_options": {
+          "notification_settings": "Impostazioni e pagina",
+          "notification_messages": "Testi dei messaggi"
+        }
       },
       "statistics": {
         "title": "Statistiche",
@@ -230,6 +229,61 @@
           "partner_b_notify_service": "Scegli il telefono di questa persona, non un orologio o un tablet. Esempio: dopo aver comprato un nuovo telefono, sceglilo qui."
         },
         "submit": "Salva"
+      },
+      "mood": {
+        "title": "Modificare o eliminare",
+        "description": "{mood}",
+        "menu_options": {
+          "mood_edit": "Modifica",
+          "mood_delete": "Elimina questo umore",
+          "moods": "Torna a tutti gli umori"
+        }
+      },
+      "mood_delete": {
+        "title": "Elimina questo umore",
+        "description": "Eliminare davvero «{mood}»?\n\nRimuove l'umore dall'elenco. Se è attivo in questo momento, finisce senza messaggio.",
+        "submit": "Elimina"
+      },
+      "notification_settings": {
+        "title": "Impostazioni e pagina",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a}: confermami il mio stato d'animo",
+          "partner_b_self_confirmation": "{partner_b}: confermami il mio stato d'animo",
+          "dashboard_path": "Pagina da aprire"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
+          "partner_b_self_confirmation": "Ti invia una breve notifica che indica che il tuo stato d'animo è impostato e fino a quando. Utile, perché il tuo stato d'animo è nascosto nella dashboard.",
+          "dashboard_path": "La pagina della plancia che si apre quando tocchi una notifica, ad es. /dashboard-us/umore. Apri nel browser la pagina con la scheda e copia la parte dell'indirizzo dopo il nome del server. Vuoto: Home Assistant si apre come al solito."
+        },
+        "submit": "Salva"
+      },
+      "notification_messages": {
+        "title": "Testi dei messaggi",
+        "description": "Mantieni testi discreti: possono apparire sulla schermata di blocco.",
+        "data": {
+          "message_accept_pending": "Accettato, in attesa dell'altra persona",
+          "message_match": "Match",
+          "message_match_accepted": "Match confermato",
+          "message_match_declined": "Match rifiutato",
+          "message_match_ended": "Match finito",
+          "message_expiry_reminder": "Scade a breve",
+          "message_self_confirmation": "Conferma per te",
+          "message_summary_weekly": "Riepilogo settimanale",
+          "message_summary_monthly": "Riepilogo mensile"
+        },
+        "data_description": {
+          "message_accept_pending": "Arriva a te dopo che hai accettato, finché l'altra persona non ha ancora risposto.",
+          "message_match": "Arriva a entrambi quando i vostri umori coincidono.",
+          "message_match_accepted": "Arriva a entrambi quando avete accettato entrambi.",
+          "message_match_declined": "Arriva all'altra persona in caso di rifiuto. Non viene indicato il motivo.",
+          "message_match_ended": "Arriva a entrambi quando un match finisce perché una persona ha cambiato umore. Non dice chi. Se il match scade semplicemente, non arriva alcun messaggio.",
+          "message_expiry_reminder": "Arriva a te poco prima che il tuo umore finisca, con il pulsante «Prolunga».",
+          "message_self_confirmation": "Viene inviato solo se la conferma è attiva in «Impostazioni e pagina». {time} diventa l'ora, ad es. 21:30.",
+          "message_summary_weekly": "Viene inviato solo se il riepilogo settimanale è attivo in Statistiche. {matches} diventa ad es. «3 match», {count} solo il numero.",
+          "message_summary_monthly": "Viene inviato solo se il riepilogo mensile è attivo in Statistiche. {matches} diventa ad es. «3 match», {count} solo il numero."
+        },
+        "submit": "Salva"
       }
     },
     "error": {
@@ -237,7 +291,11 @@
       "mood_count": "Devono essere da 2 a 12 umori.",
       "invalid_path": "Inserisci una pagina di questo Home Assistant che inizia con /, ad es. /dashboard-us/umore.",
       "same_notify": "Servono due telefoni diversi.",
-      "name_missing": "Inserisci un nome."
+      "name_missing": "Inserisci un nome.",
+      "same_name": "Servono due nomi diversi.",
+      "phone_missing": "Scegli un telefono.",
+      "mood_missing": "Scegli una delle voci.",
+      "invalid_placeholder": "Controlla le parentesi graffe: qui valgono solo i segnaposto indicati sotto."
     }
   },
   "selector": {
@@ -264,6 +322,12 @@
         "accept": "Accetta",
         "decline": "Rifiuta"
       }
+    },
+    "mood_choice": {
+      "options": {
+        "add-mood": "Aggiungi un umore",
+        "back-to-menu": "Torna al menu"
+      }
     }
   },
   "entity": {
@@ -281,7 +345,7 @@
         }
       },
       "show_mood": {
-        "name": "{partner} mostra umore",
+        "name": "{partner} umore visibile a tutti",
         "state": {
           "off": "Disattivato",
           "on": "Attivato"
@@ -378,8 +442,8 @@
       }
     },
     "clear_mood": {
-      "name": "Cancella umore",
-      "description": "Cancella l'umore di una persona.",
+      "name": "Termina umore",
+      "description": "Termina l'umore di una persona.",
       "fields": {
         "config_entry_id": {
           "name": "Coppia",
@@ -471,21 +535,18 @@
     "card_result_accepted": "Match confermato",
     "card_since": "da: {time}",
     "card_accepted_both": "accettato da entrambi",
-    "card_accepted_you": "accettato da te",
     "card_accepted_partner": "accettato da {name}",
     "card_accept": "Accetta",
     "card_decline": "Rifiuta",
-    "card_show_mood": "Mostra il mio umore",
+    "card_show_mood": "Visibile a tutti",
     "card_count_matches": "Conta i nostri match",
     "card_statistics": "Statistiche",
     "card_last_7_days": "Ultimi 7 giorni",
     "card_last_30_days": "Ultimi 30 giorni",
-    "card_matches": "Match: {count}, accettati: {accepted}",
     "card_choose_mood": "Scegli il tuo umore",
     "card_how_long": "Per quanto tempo?",
     "card_done": "Fatto",
-    "card_cancel": "Annulla",
-    "card_clear": "Cancella umore",
+    "card_clear": "Termina umore",
     "card_close": "Chiudi",
     "card_help": "Che cosa significa?",
     "card_loading": "Caricamento …",
@@ -494,19 +555,39 @@
     "card_help_mood": "Umore: qui lo vedi solo tu. Toccalo per cambiarlo. Non viene inviato nulla finché non tocchi «Fatto».",
     "card_help_duration": "Per quanto tempo: poi il tuo umore finisce da solo. Esempio: 15 minuti, scelto alle 21:00, finisce alle 21:15. L'anello mostra quanto tempo resta.",
     "card_help_result": "Risultato: «Match» significa che i vostri umori vanno d'accordo. «Ancora nessun match» significa di no, oppure che uno dei due non ha scelto nulla. Non viene detto quale dei due casi. Il risultato arriva circa un minuto dopo l'ultima modifica, quindi puoi ancora cambiare idea.",
-    "card_help_circle": "Il cerchio mostra chi ha accettato un match. Grigio: ancora nessuno, oppure non c'è un match.",
-    "card_help_circle_half": "A metà: una persona ha accettato. Sotto c'è scritto chi.",
-    "card_help_circle_full": "Pieno: avete accettato entrambi. È deciso.",
-    "card_help_show_mood": "Se è disattivato, nessun altro lo vede. Se è attivato, può vederlo chiunque usi questo Home Assistant, anche senza match. Se lo attivate entrambi, la figura in alto a destra vi mostra l'umore dell'altra persona.",
+    "card_help_circle": "I due cerchi siete voi due. Un segno di spunta significa: questa persona ha accettato.",
+    "card_help_show_mood": "Se è disattivato, nessun altro lo vede. Se è attivato, può vederlo chiunque usi questo Home Assistant, anche senza match. Quando è visibile, l'altra persona può aprirlo dalla sua scheda.",
     "card_help_count_matches": "Conta quante volte avete avuto un match, mai i vostri umori. Funziona solo se lo attivate entrambi.",
     "options_help_setup": "Qui indichi chi siete voi due. Ogni persona ha bisogno del proprio utente Home Assistant e del proprio telefono.\n\nEsempio: Alex, utente «Alex», telefono «Telefono blu (Alex)». Nome e telefono si possono cambiare dopo, l'utente no.",
     "options_help_init": "Qui si imposta tutto. Non serve cambiare nulla, Frisky funziona già così.\n\nUmori: rinominarli o crearne altri. Ore di silenzio: quando nulla deve disturbare. Notifiche: cambiare i testi. Statistiche: per quanto tempo restano. Avanzate: tempi e visibilità. Nomi e telefoni: per esempio con un telefono nuovo.",
-    "options_help_moods": "Tocca un umore per modificarlo o eliminarlo, oppure + per crearne uno.\n\nEsempio: + → «Serata film» 🎬. Ne servono almeno due.",
+    "options_help_moods": "Tocca un umore per modificarlo o eliminarlo, oppure «Aggiungi un umore» per crearne uno.\n\nEsempio: «Serata film» 🎬. Ne servono almeno due.",
     "options_help_mood_edit": "Qui decidi con che cosa va d'accordo questo umore. Esempio: «Serata film» va solo con «Sì, grazie». Se l'altra persona sceglie «Sorprendimi», non c'è match. L'altro umore si adegua da solo.\n\nSe scegliete lo stesso umore, è sempre un match. Un umore che significa sempre no non dà mai un match. «Coccole» va solo con «Coccole», perciò non ha un elenco.",
     "options_help_quiet_hours": "Durante le ore di silenzio non arriva nessun messaggio sul telefono. Aspetta e arriva dopo, ma solo se è ancora valido.\n\nEsempio: silenzio dalle 22:00 alle 07:00. Un match delle 23:00 alle 07:00 è già finito, quindi il telefono tace. Ogni persona ha le proprie ore.",
-    "options_help_notifications": "Qui cambi i testi dei messaggi. Un campo vuoto torna al testo standard.\n\nEsempio: «È un match 🔥» diventa «Guarda nell'app». Ricorda che il testo può apparire sulla schermata di blocco.",
+    "options_help_notifications": "Due pagine: una per le impostazioni e la pagina aperta da un messaggio, una per i testi.\n\nEsempio: per cambiare «È un match 🔥», apri i testi.",
     "options_help_statistics": "Frisky conta quante volte avete avuto un match, mai i vostri umori. Funziona solo se attivate entrambi il conteggio nella scheda.\n\nEsempio di riepilogo: «Questa settimana: 2 match 🔥».",
     "options_help_advanced": "Questi valori vanno bene per quasi tutti, potete lasciarli così.\n\nEsempio: un umore dura 15 minuti. Se volete più tempo, inserite 60. Dopo una modifica Frisky aspetta un momento, così una svista non invia messaggi.",
-    "options_help_partners": "Qui cambi nomi e telefoni, per esempio con un telefono nuovo. Tutto il resto rimane com'è.\n\nL'utente Home Assistant non si può cambiare. Per quello bisogna configurare Frisky da capo."
+    "options_help_partners": "Qui cambi nomi e telefoni, per esempio con un telefono nuovo. Tutto il resto rimane com'è.\n\nL'utente Home Assistant non si può cambiare. Per quello bisogna configurare Frisky da capo.",
+    "card_extended": "prolungato dal match",
+    "card_match_until": "dura fino a: {time}",
+    "card_waiting_for": "In attesa di {name}",
+    "card_withdraw": "Ritira",
+    "card_partner_mood": "Umore di {name}",
+    "card_visible_hint": "Chiunque usi questo Home Assistant vede allora il tuo umore, anche senza match.",
+    "card_visible_hint_both": "Vale solo quando lo attivate entrambi.",
+    "card_runs_until": "Attivo fino a: {time}. Tocca solo se vuoi cambiarlo.",
+    "card_ends_match": "Questo termina anche il vostro match.",
+    "card_change_anyway": "Cambia comunque",
+    "card_back": "Indietro",
+    "card_stat_matches": "Match",
+    "card_stat_accepted": "Accettati da entrambi",
+    "card_stat_empty": "Ancora nessun match contato. Il prossimo apparirà qui.",
+    "card_stat_note": "Contano solo i match iniziati mentre entrambi avevate attivato il conteggio.",
+    "card_help_match_end": "Un match finisce con il primo dei vostri due umori. Esempio: il tuo dura fino alle 17:22, l'altro fino alle 17:52, quindi il match dura fino alle 17:22. Un nuovo match prolunga entrambi gli umori se finirebbero troppo presto.",
+    "card_help_withdraw": "Puoi ritirare il tuo sì finché l'altra persona non ha risposto. Il match resta e puoi rispondere di nuovo. Non viene inviato alcun messaggio, sull'altra scheda sparisce solo il segno di spunta.",
+    "not_a_known_phone": "{name} – non riconosciuto come telefono",
+    "options_help_notification_messages": "Qui cambi i testi dei messaggi. Un campo vuoto torna al testo standard.\n\nEsempio: «È un match 🔥» diventa «Guarda nell'app». Ricorda che il testo può apparire sulla schermata di blocco.",
+    "options_help_mood": "Tocca un umore per modificarlo o eliminarlo, oppure «Aggiungi un umore» per crearne uno.\n\nEsempio: «Serata film» 🎬. Ne servono almeno due.",
+    "options_help_notification_settings": "La conferma ti dice che il tuo umore è attivo. La pagina è quella che si apre toccando un messaggio.\n\nEsempio: /dashboard-us/umore apre la pagina con la vostra scheda.",
+    "options_help_mood_delete": "L'umore sparisce dall'elenco per entrambi. Non si può annullare, ma potete crearlo di nuovo.\n\nEsempio: «Serata film» non vi serve più. Devono restarne almeno due."
   }
 }

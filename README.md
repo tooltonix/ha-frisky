@@ -60,11 +60,11 @@ Home Assistant **2026.11 and newer** has HACS built in as **Marketplace**; older
 1. Open the dashboard → ✏️ *Edit* → *Add card* → search for **Frisky**. In YAML:
    `type: custom:frisky-card`. If the card is not listed right after the installation, reload the page (in the
    app: close and reopen it).
-2. Optional: *Settings → Devices & services → Frisky → ⚙️ → Notifications → Page to open*, e.g.
+2. Optional: *Settings → Devices & services → Frisky → ⚙️ → Notifications → Switches and page → Page to open*, e.g.
    `/dashboard-us/mood`. Tapping a notification then opens the page with your card.
 
-One card is enough for both of you: each partner sees only their own mood. If **both** of you switch on *Show my mood*, a small person
-at the top right opens the other one's mood. For children, guests and everybody else the
+One card is enough for both of you: each partner sees only their own mood. If **both** of you switch on *Visible to everyone*, *Mood: name*
+opens the other one's mood. For children, guests and everybody else the
 card is invisible. The ⓘ next to the title explains every part.
 
 The entities described below are only needed for automations or if you want to build your own dashboard.
@@ -87,13 +87,13 @@ check: [Implementation status – Compatibility](docs/implementation-status.md#c
 
 ## Families and other people at home
 
-Only the two partners can change anything in Frisky. Children, guests and everybody else with an ordinary
-Home Assistant account are refused with *"Only the two of you can do this."* – on dashboards, in the app and through
+Only the two partners can change anything in Frisky. Children, guests and everybody else, administrators
+included, are refused with *"Only the two of you can do this."* – on dashboards, in the app and through
 the API. Moods stay *Unknown* for everybody unless a partner shares theirs.
 
 | | Partner (own data) | Partner (other's data) | Administrator, not a partner | Children and other users | Automations |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Set or end a mood, sharing, duration, answer a match | ✅ | ❌ | ✅ | ❌ | ✅ |
+| Set or end a mood, sharing, duration, answer a match | ✅ | ❌ | ❌ | ❌ | ✅ |
 | Set up Frisky and choose the partners | only administrators | | ✅ | ❌ | – |
 
 Give children and guests an account **without** administrator rights. A family example and step-by-step setup:
@@ -155,7 +155,8 @@ logbook:
   the normal user interface uses them. Entries from before stay until Home Assistant deletes old data by itself
   (after 10 days by default).
 - Notifications have no title by default, so the name never shows on your lock screen.
-- Home Assistant administrators can read Frisky's storage files, and they are part of your backups.
+- Home Assistant administrators can read Frisky's storage files, which are part of your backups, and could write an
+  automation that acts for one of you.
 
 Details: [Privacy and storage](docs/specification/07-privacy-and-storage.md).
 

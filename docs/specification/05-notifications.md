@@ -56,6 +56,10 @@
 Localized default messages: see [09 – Localization](09-localization.md#3-default-texts).
 
 - **NOTIF-12** Default texts MUST be created in the Home Assistant language at setup time; afterwards they are user content.
+- **NOTIF-24** *Simple placeholders.* The options MUST only offer plain placeholders: `{time}` in `self_confirmation`, and in the
+  summaries `{matches}` (number and word in the right form, e.g. *1 match*, *3 matches*) and `{count}` (the number). An unknown
+  placeholder or a stray brace MUST be reported at the field. Plural forms stored by 0.1.1 keep working; its untouched
+  default texts are replaced (`CFG-13`). An emptied field brings the default text back.
 - **NOTIF-13** The integration SHOULD send notifications with platform options that reduce lock-screen exposure
   where the Companion App supports it (e.g. Android `visibility: private`). Unsupported options MUST be omitted, not fail.
 

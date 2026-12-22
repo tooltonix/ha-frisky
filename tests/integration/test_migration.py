@@ -75,7 +75,7 @@ async def test_entry_is_migrated_on_setup(hass: HomeAssistant, entry: Any) -> No
     hass.config_entries.async_update_entry(entry, options=_old(), minor_version=1)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.minor_version == 4
+    assert entry.minor_version == 5
     assert entry.options["match_hold_minutes"] == 30
 
 
@@ -110,3 +110,20 @@ def test_cuddle_is_added_once() -> None:  # CFG-13
     ids = [m["mood_id"] for m in migrate_from_0_1_0(options, "de")["moods"]]
     assert "kuscheln" in ids
     assert "just_cuddle" not in ids
+
+
+async def test_sc_96_plural_code_of_0_1_1_is_replaced(hass: HomeAssistant, entry: Any) -> None:
+    # NOTIF-24: only the untouched seed text; own texts stay and keep working
+    old = "This week: {count, plural, one {# match} other {# matches}} 🔥"
+    own = "Hey: {count, plural, one {# time} other {# times}}"
+    seed = entry.options["messages"]["summary_weekly"]
+    messages = {**entry.options["messages"], "summary_weekly": old, "summary_monthly": own}
+    await hass.config_entries.async_unload(entry.entry_id)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "messages": messages}, minor_version=4
+    )
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 5
+    assert entry.options["messages"]["summary_weekly"] == seed
+    assert entry.options["messages"]["summary_monthly"] == own

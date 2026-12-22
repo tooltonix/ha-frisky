@@ -83,27 +83,50 @@ def test_card_texts_exist_and_are_used() -> None:
     assert help_keys is not None
     used |= {f"help_{key}" for key in help_keys[1].split('"')[1::2]}
     used |= {"result_none", "result_match", "result_waiting", "result_accepted"}
-    used |= {"accept", "decline", "show_mood", "count_matches"}
+    used |= {"accept", "decline", "withdraw", "show_mood", "count_matches"}
+    used |= {"stat_matches", "stat_accepted"}
     used |= {"last_7_days", "last_30_days"}
-    used |= {"accepted_both", "accepted_you", "accepted_partner"}
+    used |= {"accepted_both", "waiting_for", "accepted_partner"}
     used |= {"help_show_mood", "help_count_matches"}  # info button of each setting
-    used |= set(re.findall(r'"(help_circle\w*)"', source))  # info button of the result
+    used |= {"help_circle", "help_match_end", "help_withdraw"}  # info button of the result
     strings = json.loads((BASE / "strings.json").read_text(encoding="utf-8"))
     assert {f"card_{key}" for key in used} == {
         key
         for key in strings["common"]
         if not key.startswith("options_help_")  # CFG-14
+        and key != "not_a_known_phone"  # CFG-10
     }
 
 
 def test_flow_errors_are_translated_where_they_appear() -> None:
     # CFG-4: the options flow only finds texts under "options"
     strings = json.loads((BASE / "strings.json").read_text(encoding="utf-8"))
-    assert set(strings["config"]["error"]) == {"same_user", "same_notify"}
+    assert set(strings["config"]["error"]) == {
+        "name_missing",
+        "same_name",
+        "user_missing",
+        "same_user",
+        "phone_missing",
+        "same_notify",
+    }
     assert set(strings["options"]["error"]) == {
         "invalid_presets",
         "mood_count",
         "invalid_path",
         "same_notify",
         "name_missing",
+        "same_name",
+        "phone_missing",
+        "mood_missing",
+        "invalid_placeholder",
     }
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_menu_titles_have_no_placeholders(language: str) -> None:
+    # I18N-14: Home Assistant does not fill them in the title of a menu, only below it
+    data = json.loads((BASE / "translations" / f"{language}.json").read_text(encoding="utf-8"))
+    for section in ("config", "options"):
+        for step_id, step in data[section]["step"].items():
+            if "menu_options" in step:
+                assert not PLACEHOLDER.findall(step["title"]), step_id

@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import ClassVar, Final
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
@@ -46,6 +47,7 @@ class FriskyEntity(CoordinatorEntity[FriskyCoordinator]):
 
     _attr_has_entity_name = True
     _attr_entity_registry_visible_default = False
+    _shown_state: object = None
 
     def __init__(
         self, coordinator: FriskyCoordinator, key: str, partner_id: str | None = None
@@ -68,9 +70,26 @@ class FriskyEntity(CoordinatorEntity[FriskyCoordinator]):
             entry_type=DeviceEntryType.SERVICE,
         )
 
-    async def _async_check_owner(self) -> None:
+    async def async_added_to_hass(self) -> None:
+        """Remember what everybody can see from the start."""
+        await super().async_added_to_hass()
+        self._shown_state = self.state
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Write only what changed (PRIV-13).
+
+        Home Assistant keeps the time of every report, even of an unchanged state. It would tell
+        everybody that somebody just did something.
+        """
+        state = self.state
+        if state != self._shown_state:
+            self._shown_state = state
+            self.async_write_ha_state()
+
+    def _check_owner(self) -> None:
         """Apply the ownership rule to entity actions (ENT-7)."""
         assert self.partner_id is not None  # noqa: S101 - only per-partner entities call this
-        await self.coordinator.async_check_owner(
+        self.coordinator.check_owner(
             self._context.user_id if self._context else None, self.partner_id
         )

@@ -7,7 +7,11 @@
 const DOMAIN = "frisky";
 const OVERVIEW = "init";
 const PARENTS = {
+  mood: "moods",
   mood_edit: "moods",
+  mood_delete: "moods",
+  notification_settings: "notifications",
+  notification_messages: "notifications",
   quiet_hours_partner_a: "quiet_hours",
   quiet_hours_partner_b: "quiet_hours",
 };

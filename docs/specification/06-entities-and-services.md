@@ -11,15 +11,15 @@ Users can still rename them in Home Assistant afterwards.
 
 | Entity | Platform | State | Notes |
 |--------|----------|-------|-------|
-| `select.frisky_<p>_mood` | select | Mood label, `not_set` or unknown | Control to set the partner's mood. Options = all mood labels + `not_set`. When masked, the state is unknown (see [07](07-privacy-and-storage.md)). |
-| `select.frisky_<p>_mood_duration` | select | Duration preset | How long the running mood, or the next one, lasts (`LIFE-3`). Only the owner may change it (`ENT-7`). |
+| `select.frisky_<p>_mood` | select | Mood label, `not_set` or unknown | Control to set the partner's mood. Options = all mood labels + `not_set`. When masked, with or without a mood, the state is unknown (see [07](07-privacy-and-storage.md)). |
+| `select.frisky_<p>_mood_duration` | select | Duration preset | How long the running mood, or the next one, lasts (`LIFE-3`). Masked (unknown) under the same rules as the mood. Only the owner may change it (`ENT-7`). |
 | `sensor.frisky_<p>_mood_expires` | sensor (`timestamp`) | `expires_at` or unknown | Masked (unknown) under the same rules as the mood. |
 | `select.frisky_<p>_show_mood` | select | `off`, `on` | Sharing opt-in of that partner. A select, not a switch (`ENT-10`). |
 | `select.frisky_<p>_count_matches` | select | `off`, `on` | Statistics consent of that partner (`STAT-2`). A select, not a switch (`ENT-10`). |
 | `sensor.frisky_result` | sensor (`enum`) | `none`, `match` | Never masked; it is the shared result. |
 | `binary_sensor.frisky_match` | binary_sensor | on/off | `on` while outcome is `match`. Convenience for automations and conditional cards. |
 | `binary_sensor.frisky_match_accepted` | binary_sensor | on/off | `on` while the current match is accepted by both (`MATCH-11`). |
-| `button.frisky_<p>_accept_match` / `button.frisky_<p>_decline_match` | button | – | Respond to the current match (`MATCH-9`). |
+| `button.frisky_<p>_accept_match` / `button.frisky_<p>_decline_match` | button | always unknown | Respond to the current match (`MATCH-9`). Never shows when it was pressed (`PRIV-13`). |
 
 - **ENT-1** Entities MUST use `has_entity_name = True` and translation keys for names.
 - **ENT-2** Mood entities MUST NOT expose the real mood in state **or** attributes when masked.
@@ -82,8 +82,8 @@ See [10 – Statistics](10-statistics.md) (`STAT-9`, `STAT-11`, `STAT-12`).
 
 - **SRV-1** If a service call originates from a Home Assistant user who is one of the two partners,
   that user MUST only be allowed to change **their own** mood. Calls without a user context
-  (automations, scripts) and calls by non-partner admins are allowed. Calls by any other Home Assistant user
-  (e.g. children or guests in the household, or a partner of another couple, `CFG-1`) MUST be rejected with a
+  (automations, scripts) are allowed, because Home Assistant does not say who is behind them. Calls by any other user
+  (administrators, children or guests in the household, or a partner of another couple, `CFG-1`) MUST be rejected with a
   translated `ServiceValidationError` and change nothing. The same rule applies to notification actions: the
   `mobile_app_notification_action` event is checked against the user in its context.
 - **SRV-2** Invalid `mood` or `partner` values MUST raise `ServiceValidationError` with a translated message.
@@ -111,28 +111,31 @@ a dashboard card. Command: `frisky/subscribe_own`, without parameters.
   | Key | Content |
   |-----|---------|
   | `partner`, `name` | Partner ID (for the services above) and display name of the viewer. |
-  | `mood` | `mood_id`, `set_at`, `expires_at` of the viewer's **own** mood, shared or not; `null` without a mood. |
-  | `outcome`, `outcome_since` | `none` or `match`, and since when: the start of the match or the last answer; `null` for `none`. |
+  | `mood` | `mood_id`, `set_at`, `expires_at` and `extended` (`LIFE-18`) of the viewer's **own** mood, shared or not; `null` without a mood. |
+  | `outcome`, `outcome_since` | `none` or `match`, and since when (`MATCH-20`); `null` for `none`. |
+  | `match_until` | When the match ends (`LIFE-20`); `null` without a match. |
   | `can_respond`, `response` | Whether the viewer can still answer the match, and their **own** answer (`none`, `accepted`). |
-  | `partner_accepted`, `partner_name` | Whether the other partner accepted (`MATCH-16`); their name only then. |
+  | `can_withdraw` | Whether the viewer can take their acceptance back (`MATCH-19`). |
+  | `partner_accepted`, `partner_name` | Whether the other partner accepted (`MATCH-16`); their display name, always. |
   | `match_accepted` | Both accepted (`MATCH-11`). |
   | `partner_mood` | Name of the other partner and their `mood` (`name`, `emoji`, `set_at`, `expires_at`, or `null` without one), only while it is shared (`PRIV-10`); otherwise `null`. |
   | `show_mood`, `count_matches` | The viewer's own two settings. |
+  | `show_mood_needs_both` | The couple's setting `reciprocal_sharing`. |
   | `statistics` | Counts, see `STAT-19`; `null` unless both partners count matches. |
   | `moods` | `mood_id`, `name`, `emoji` of all moods, in order. |
   | `durations`, `default_duration` | Presets and the viewer's default, in minutes (`LIFE-3`). |
   | `until_reset` | Next daily reset, or `null` if none is configured (`LIFE-7`). |
 
 - **SRV-5** Whose view is sent MUST follow from the signed-in user only. Every user who is not a partner MUST be rejected
-  with the error `not_a_partner` and get no data. Unlike `SRV-1`, there is no exception for administrators.
+  with the error `not_a_partner` and get no data, administrators included.
 - **SRV-6** A subscription MUST survive a reload of the integration. While the integration is not loaded, the view is `null`.
 
 The dashboard card ([11](11-dashboard-card.md)) writes with these commands:
 
 | Command | Fields | Effect |
 |---------|--------|--------|
-| `frisky/set_own_mood` | `mood` (`mood_id` or `null`), and either `minutes` (15 – 1440) or `until_reset` | Like `set_mood`; `null` like `clear_mood`. |
-| `frisky/own_action` | `action`: `accept` or `decline` | Like the button of a notification (`MATCH-9`). |
+| `frisky/set_own_mood` | `mood` (`mood_id` or `null`), and at most one of `minutes` (15 – 1440) and `until_reset` | Like `set_mood`; without a duration a running mood keeps its end (`LIFE-21`); `null` like `clear_mood`. |
+| `frisky/own_action` | `action`: `accept`, `decline` or `withdraw` | Like the button of a notification (`MATCH-9`); `withdraw` see `MATCH-19`. |
 | `frisky/set_own_settings` | `show_mood`, `count_matches` (both optional) | Like the two `select` entities. |
 
 - **SRV-7** These commands MUST act for the signed-in partner only, without a parameter for a partner. Everybody else,

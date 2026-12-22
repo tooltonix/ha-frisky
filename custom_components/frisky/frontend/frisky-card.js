@@ -55,33 +55,47 @@ export function resultKey(view) {
   return view.outcome === "match" ? "result_match" : "result_none";
 }
 
-const RESULT_EMOJI = { none: "?", match: "✓", waiting: "✓", accepted: "✓" };
-// Half the circle once one of you accepted, all of it once you both did
-const RESULT_SHARE = { waiting: 0.5, accepted: 1 };
-
-/** Symbol in the circle next to the result (CARD-4). */
-export const resultEmoji = (view) => RESULT_EMOJI[resultKey(view).slice("result_".length)] ?? "?";
-
 /** Translation key of the line that says who accepted, or null (CARD-4, MATCH-16). */
 export function acceptedKey(view) {
   if (view.match_accepted) return "accepted_both";
   if (view.outcome !== "match") return null;
-  if (view.response === "accepted") return "accepted_you";
+  if (view.response === "accepted") return "waiting_for";
   return view.partner_accepted ? "accepted_partner" : null;
 }
 
-/** Part of the circle around the symbol that is filled, 0 … 1 (CARD-4). */
-export const resultShare = (view) => RESULT_SHARE[resultKey(view).slice("result_".length)] ?? 0;
+/** The two of you, you first, and who accepted (CARD-4). */
+export const answers = (view) => [
+  { name: view.name, accepted: view.match_accepted || view.response === "accepted" },
+  { name: view.partner_name, accepted: view.match_accepted || view.partner_accepted },
+];
+
+/** First letter for the circle; also right for names that start with an emoji. */
+export const initial = (name) => [...(name ?? "").trim()][0]?.toUpperCase() ?? "?";
+
+/** Black or white, whichever is easier to read on a colour as the browser reports it (CARD-9). */
+export function readableOn(color) {
+  const numbers = color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
+  if (numbers?.length !== 3) return null;
+  const [red, green, blue] = numbers
+    .map((value) => (color.startsWith("rgb") ? value / 255 : value))
+    .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+  const light = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return 1.05 / (light + 0.05) > (light + 0.05) / 0.05 ? "#fff" : "#000";
+}
 
 /** Buttons offered under the result (CARD-4). */
 export function resultActions(view) {
-  return view.can_respond ? ["accept", "decline"] : [];
+  if (view.can_respond) return ["accept", "decline"];
+  return view.can_withdraw ? ["withdraw"] : [];
 }
 
-/** Message for the chosen mood and length; `length` is minutes or "until_reset" (CARD-3). */
+/** Whether a choice in the dialog ends the match shown on the card: any other mood does (CARD-12). */
+export const endsMatch = (view, mood) => view.outcome === "match" && mood !== view.mood?.mood_id;
+
+/** Message for the chosen mood and length: minutes, "until_reset", or nothing to keep the end (CARD-3). */
 export function setMoodMessage(mood, length) {
   const message = { type: `${DOMAIN}/set_own_mood`, mood };
-  if (mood === null) return message;
+  if (mood === null || length === undefined) return message;
   return length === "until_reset"
     ? { ...message, until_reset: true }
     : { ...message, minutes: length };
@@ -117,8 +131,9 @@ const INFO =
 const CLOSE =
   "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z";
 
-const PERSON =
-  "M12 4a4 4 0 0 1 4 4 4 4 0 0 1-4 4 4 4 0 0 1-4-4 4 4 0 0 1 4-4m0 10c4.42 0 8 1.79 8 4v2H4v-2c0-2.21 3.58-4 8-4";
+const CHECK = "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
+
+const CHEVRON = "M8.59 16.58 13.17 12 8.59 7.41 10 6l6 6-6 6z";
 
 const BARS = "M3 22V8h4v14H3m7 0V2h4v20h-4m7 0v-8h4v8h-4z";
 
@@ -171,7 +186,8 @@ const STYLE = `
   * { box-sizing: border-box; }
   ha-card { display: block; padding: 16px; color: var(--primary-text-color); }
   button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  button:disabled { opacity: .5; cursor: default; }
+  button:disabled { cursor: default; }
+  .moods button:disabled, .lengths button:disabled, .icon:disabled { opacity: .5; }
   :focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   h2:focus-visible { outline: none; }
   header { display: flex; align-items: center; min-height: 40px; margin: -4px 0 8px; }
@@ -198,24 +214,35 @@ const STYLE = `
   .outcome .icon { position: absolute; top: -8px; inset-inline-end: -8px; }
   .outcome .big { padding-inline-end: 28px; }
   .outcome .ring span { font-size: 22px; }
-  .outcome .ring .check { font-size: 28px; color: var(--primary-color); }
+  .answers { flex: none; display: flex; justify-content: center; width: 72px; }
+  .answer { position: relative; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px;
+    border: 2px solid var(--divider-color); border-radius: 50%; background: var(--card-background-color, #fff);
+    color: var(--secondary-text-color); font-size: 16px; font-weight: 500; }
+  .answer + .answer { margin-inline-start: -4px; }
+  .answer.yes { border-color: var(--primary-color); color: var(--primary-text-color); }
+  .answer svg { position: absolute; bottom: -7px; inset-inline-end: -5px; width: 20px; height: 20px; padding: 3px;
+    border-radius: 50%; background: var(--primary-color); fill: var(--frisky-on-primary, var(--text-primary-color, #fff)); }
   .plain-area { padding: 0; background: none; }
-  .own { position: relative; }
-  .own .icon { position: absolute; top: 4px; inset-inline-end: 4px; }
-  .own .icon svg { width: 22px; height: 22px; margin: -1px; }
-  .own:has(.icon) .texts { padding-inline-end: 32px; }
+  .partner { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px;
+    padding: 8px 12px; border: 0; border-radius: 16px; background: var(--frisky-area); text-align: start; }
+  .partner span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .partner svg { flex: none; width: 24px; height: 24px; fill: var(--secondary-text-color); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .buttons button { flex: 1 1 120px; }
   .action { min-height: 48px; padding: 8px 16px; border: 1px solid var(--divider-color); border-radius: 24px;
     background: none; font-weight: 500; }
   .action.main { border-color: transparent; background: var(--primary-color);
-    color: var(--text-primary-color, #fff); }
+    color: var(--frisky-on-primary, var(--text-primary-color, #fff)); }
+  .action:disabled, .action.main:disabled { border: 1px dashed var(--secondary-text-color); background: none;
+    color: var(--secondary-text-color); cursor: not-allowed; }
   .result .buttons { margin-top: 24px; }
   .result .action { min-height: 40px; padding: 6px 14px; border-radius: 20px; font-size: 14px; }
-  .result .action.main { background: color-mix(in srgb, var(--primary-color) 22%, transparent);
-    color: var(--primary-text-color); }
+  .result .plain { flex: none; min-height: 40px; margin-inline-start: 80px; padding: 6px 8px; font-size: 14px;
+    color: var(--primary-text-color); text-decoration: underline; text-underline-offset: 3px; }
+  .result .buttons:has(.plain) { margin-top: 4px; }
   .settings { margin-top: 24px; }
   .setting { display: flex; align-items: center; min-height: 48px; }
+  .hint { margin: -4px 0 8px; }
   .setting label { padding: 12px 0; cursor: pointer; }
   input[role=switch] { appearance: none; flex: none; position: relative; width: 44px; height: 24px; margin: 0 0 0 auto;
     border-radius: 12px; background: var(--disabled-color, #888); cursor: pointer; transition: background .15s; }
@@ -224,7 +251,9 @@ const STYLE = `
   input[role=switch]:checked { background: var(--primary-color); }
   input[role=switch]:checked::after { transform: translateX(20px); }
   .icon.stats { margin-inline: auto -8px; }
-  .stat { display: flex; flex-direction: column; padding: 4px 0; }
+  .stat { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 4px 0; }
+  .stat b { font-size: 24px; font-weight: 500; }
+  .note { margin-top: 16px; }
   dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px);
     margin: max(40px, env(safe-area-inset-top)) auto auto;
     overflow: auto; padding: 24px; border: 0; border-radius: 24px;
@@ -239,8 +268,8 @@ const STYLE = `
     min-height: 96px; padding: 12px 8px; border: 2px solid transparent; border-radius: 16px;
     background: var(--frisky-area); overflow-wrap: anywhere; line-height: 1.25; }
   .moods .emoji { font-size: 30px; line-height: 1; }
-  .lengths { display: flex; flex-wrap: wrap; gap: 8px; }
-  .lengths button { flex: 1 0 auto; min-height: 44px; padding: 8px 14px; border: 2px solid var(--divider-color);
+  .lengths { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+  .lengths button { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; min-height: 44px; padding: 8px 6px; border: 2px solid var(--divider-color);
     border-radius: 22px; background: none; }
   .moods [aria-checked=true], .lengths [aria-checked=true] { border-color: var(--primary-color); font-weight: 500; }
   .end { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -249,6 +278,9 @@ const STYLE = `
   .plain { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 22px; background: none;
     color: var(--primary-color); font-weight: 500; }
   .plain.danger { color: var(--error-color, #db4437); }
+  h3 + .small { margin-bottom: 8px; }
+  .question { margin: 24px 0 0; font-size: 16px; }
+  [hidden] { display: none !important; }
   .error { margin: 16px 0 0; color: var(--error-color, #db4437); }
 `;
 
@@ -272,7 +304,7 @@ export class FriskyCard extends Base {
     this._hass = hass;
     if (before?.connection !== hass.connection) this._connect();
     if (before?.language !== hass.language) this._loadTexts();
-    else if (before.locale !== hass.locale) this._render();
+    else if (before.locale !== hass.locale || before.themes !== hass.themes) this._render();
   }
 
   set preview(value) {
@@ -430,6 +462,7 @@ export class FriskyCard extends Base {
       this.shadowRoot.append(h("style", {}, STYLE), this._card, this._dialogs);
     }
     this._setHidden(this._denied && !this._preview); // CARD-2
+    this._readable();
     if (this._denied) this._closeDialog();
     const focus = this.shadowRoot.activeElement?.dataset?.key;
     this._card.replaceChildren(...this._content());
@@ -437,6 +470,15 @@ export class FriskyCard extends Base {
     if (focus && !this._dialogs.contains(this.shadowRoot.activeElement)) {
       this._card.querySelector(`[data-key="${focus}"]`)?.focus();
     }
+  }
+
+  /** Text on the main colour: themes do not always bring one that can be read (CARD-9). */
+  _readable() {
+    const probe = h("span", { style: "display: none; color: var(--primary-color)" });
+    this._dialogs.append(probe);
+    const color = readableOn(getComputedStyle(probe).color);
+    probe.remove();
+    if (color) this.style.setProperty("--frisky-on-primary", color);
   }
 
   _content() {
@@ -449,19 +491,27 @@ export class FriskyCard extends Base {
     );
     if (this._denied) return [header, h("div", { class: "small" }, this._t("only_partners"))];
     if (!this._view) return [header, h("div", { class: "small" }, this._t("loading"))];
-    return [header, h("div", { class: "own" }, this._moodButton(), this._partnerButton()), this._result(), ...this._settings()];
+    return [header, this._moodButton(), this._partnerButton(), this._result(), ...this._settings()].filter(Boolean);
   }
 
   /** Opens the partner's mood; only there while both show theirs (CARD-10). */
   _partnerButton() {
     const shared = this._view.partner_mood;
-    return shared && iconButton("partner", PERSON, shared.name, () => this._openPartnerMood());
+    return (
+      shared &&
+      h(
+        "button",
+        { class: "partner", type: "button", "data-key": "partner", "aria-haspopup": "dialog", onclick: () => this._openPartnerMood() },
+        h("span", {}, this._t("partner_mood", { name: shared.name })),
+        icon(CHEVRON),
+      )
+    );
   }
 
   _openPartnerMood() {
     const { name } = this._view.partner_mood;
     this._partner = h("div", { class: "mood plain-area" });
-    this._show(name, this._partner);
+    this._show(this._t("partner_mood", { name }), this._partner);
     this._updatePartnerMood();
   }
 
@@ -493,6 +543,7 @@ export class FriskyCard extends Base {
       ? [
           h("div", { class: "big" }, known?.name ?? mood.mood_id),
           h("div", { class: "small" }, this._t("until", { time: this._time(mood.expires_at) })),
+          mood.extended && h("div", { class: "small" }, this._t("extended")),
         ]
       : [
           h("div", { class: "big" }, this._t("no_mood")),
@@ -512,7 +563,7 @@ export class FriskyCard extends Base {
       h(
         "button",
         {
-          class: action === "decline" ? "action" : "action main",
+          class: { accept: "action main", decline: "action", withdraw: "plain" }[action],
           type: "button",
           "data-key": action,
           onclick: (event) => this._sendFromCard({ type: `${DOMAIN}/own_action`, action }, event.currentTarget),
@@ -526,16 +577,20 @@ export class FriskyCard extends Base {
       h(
         "div",
         { class: "outcome" },
-        h("span", { class: "ring" }, ring(resultShare(view)), h("span", { class: view.outcome === "match" ? "check" : "", "aria-hidden": "true" }, resultEmoji(view))),
+        view.outcome === "match"
+          ? h("span", { class: "answers", "aria-hidden": "true" }, ...answers(view).map(({ name, accepted }) =>
+              h("span", { class: accepted ? "answer yes" : "answer" }, initial(name), accepted && icon(CHECK))))
+          : h("span", { class: "ring" }, ring(0), h("span", { "aria-hidden": "true" }, "?")),
         h(
           "div",
           { class: "texts" },
           h("div", { class: "big" }, this._t(resultKey(view))),
           view.outcome === "match" && h("div", { class: "small" }, this._t("since", { time: this._time(view.outcome_since) })),
+          view.match_until && h("div", { class: "small" }, this._t("match_until", { time: this._time(view.match_until) })),
           acceptedKey(view) && h("div", { class: "small" }, ...this._acceptedBy(view)),
         ),
         iconButton("info-circle", INFO, `${this._t(resultKey(view))}: ${this._t("help")}`, () =>
-          this._explain(this._t("help"), ["help_circle", "help_circle_half", "help_circle_full"]),
+          this._explain(this._t("help"), ["help_circle", "help_match_end", "help_withdraw"]),
         ),
       ),
       actions.length > 0 && h("div", { class: "buttons" }, ...actions),
@@ -570,7 +625,16 @@ export class FriskyCard extends Base {
         input,
       );
     };
-    return [h("div", { class: "settings" }, toggle("show_mood"), toggle("count_matches"))];
+    const hint = [this._t("visible_hint"), this._view.show_mood_needs_both && this._t("visible_hint_both")];
+    return [
+      h(
+        "div",
+        { class: "settings" },
+        toggle("show_mood"),
+        h("div", { class: "small hint" }, hint.filter(Boolean).join(" ")),
+        toggle("count_matches"),
+      ),
+    ];
   }
 
   // --- dialogs ---------------------------------------------------------------------------------
@@ -615,11 +679,22 @@ export class FriskyCard extends Base {
   /** Numbers only exist while both count matches (STAT-19); otherwise say how to get them. */
   _openStatistics() {
     const { statistics } = this._view;
-    const line = (key) =>
-      h("div", { class: "stat" }, h("span", { class: "small" }, this._t(key)), h("span", {}, this._t("matches", { count: statistics[key].matches, accepted: statistics[key].accepted })));
+    const line = (key, value) =>
+      h("div", { class: "stat" }, h("span", {}, this._t(key)), h("b", {}, new Intl.NumberFormat(this._hass.locale.language).format(value)));
+    const period = (key) => [
+      h("h3", {}, this._t(key)),
+      line("stat_matches", statistics[key].matches),
+      line("stat_accepted", statistics[key].accepted),
+    ];
+    const numbers = () =>
+      statistics.last_30_days.matches > 0
+        ? [...period("last_7_days"), ...period("last_30_days")]
+        : [h("p", {}, this._t("stat_empty"))];
     this._show(
       this._t("statistics"),
-      ...(statistics ? [line("last_7_days"), line("last_30_days")] : [h("p", {}, this._t("help_count_matches"))]),
+      ...(statistics
+        ? [...numbers(), h("div", { class: "small note" }, this._t("stat_note"))]
+        : [h("p", {}, this._t("help_count_matches"))]),
     );
   }
 
@@ -627,7 +702,9 @@ export class FriskyCard extends Base {
   _openMoods() {
     const view = this._view;
     let mood = view.mood?.mood_id;
-    let length = view.default_duration;
+    // A running mood keeps its end unless a length is picked (LIFE-21)
+    const running = Boolean(view.mood);
+    let length = running ? undefined : view.default_duration;
 
     const choices = (label, className, items, isChosen, choose) => {
       const group = h("div", { class: className, role: "radiogroup", "aria-label": label });
@@ -658,10 +735,34 @@ export class FriskyCard extends Base {
       error.textContent = problem;
       error.hidden = false;
     };
-    const done = h("button", { class: "action main", type: "button", onclick: () => send(setMoodMessage(mood, length)) }, this._t("done"));
+    const done = h("button", { class: "action main", type: "button", onclick: () => finish() }, this._t("done"));
     done.disabled = !mood;
-    const cancel = h("button", { class: "action", type: "button", onclick: () => dialog.close() }, this._t("cancel"));
-    const clear = h("button", { class: "plain danger wide", type: "button", onclick: () => send(setMoodMessage(null)) }, this._t("clear"));
+    const clear = h("button", { class: "plain danger wide", type: "button", onclick: () => ask(null, this._t("clear")) }, this._t("clear"));
+    const finish = () => {
+      if (mood === view.mood?.mood_id && length === undefined) dialog.close();
+      else ask(mood, this._t("change_anyway"));
+    };
+    /** Send at once, or ask first if it ends the match that is on the card right now (CARD-12). */
+    const ask = (value, label) => {
+      const message = setMoodMessage(value, value === null ? undefined : length);
+      if (!endsMatch(this._view ?? view, value)) return send(message);
+      const back = () => {
+        question.remove();
+        form.hidden = false;
+        done.focus();
+      };
+      const yes = h("button", { class: "action main", type: "button", onclick: () => send(message) }, label);
+      const question = h(
+        "div",
+        { class: "confirm" },
+        h("p", { class: "question", role: "alert" }, this._t("ends_match")),
+        h("div", { class: "end" }, h("button", { class: "action", type: "button", onclick: back }, this._t("back")), yes),
+      );
+      form.hidden = true;
+      error.hidden = true;
+      form.after(question);
+      yes.focus();
+    };
 
     const moods = view.moods.map((item) => ({
       value: item.mood_id,
@@ -671,14 +772,18 @@ export class FriskyCard extends Base {
     if (view.until_reset) {
       lengths.push({ value: "until_reset", content: [this._t("until", { time: this._time(view.until_reset) })] });
     }
-    const dialog = this._show(
-      this._t("choose_mood"),
+    const form = h(
+      "div",
+      {},
       choices(this._t("choose_mood"), "moods", moods, (value) => value === mood, (value) => { mood = value; }),
       h("h3", {}, this._t("how_long")),
-      choices(this._t("how_long"), "lengths", lengths, (value) => value === length, (value) => { length = value; }),
-      error,
-      h("div", { class: "end" }, cancel, done, view.mood && clear),
+      running && h("div", { class: "small" }, this._t("runs_until", { time: this._time(view.mood.expires_at) })),
+      choices(this._t("how_long"), "lengths", lengths, (value) => value === length, (value) => {
+        length = running && value === length ? undefined : value; // a second tap takes it back
+      }),
+      h("div", { class: "end" }, done, running && clear),
     );
+    const dialog = this._show(this._t("choose_mood"), form, error);
   }
 }
 

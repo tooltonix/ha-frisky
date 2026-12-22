@@ -31,7 +31,8 @@ You can rename these, add your own and delete the ones you don't need.
 you can choose what it matches with. At first, every yes matches every yes.
 
 **3. Your mood stays private.** Your partner never sees what you picked – only the result. If you both want to,
-you can switch on *Show my mood*: then a small person on the card opens the other one's mood.
+you can switch on *Visible to everyone*: then *Mood: name* on the card opens the other one's mood. Everybody else who uses your
+Home Assistant can see it then, too.
 
 ## A typical evening
 
@@ -50,7 +51,8 @@ from both phones, without a new one. If one of you actively changes to 🧊 *Not
 ## Good to know
 
 - **Moods expire.** After 15 minutes, unless you pick 30 minutes or 1 or 2 hours (or until the daily reset) on the dashboard. You can change it while the mood is active: the new time counts from that moment. The next mood starts with 15 minutes again. For longer moods, Frisky asks half an hour before the end if you want to extend.
-- **A match gets time.** If you set your moods hours apart, the earlier one could expire right after the match. So when a match happens (or is accepted), both moods automatically stay active for at least 30 more minutes.
+- **A yes can be taken back.** As long as the other one has not answered, *Take back* on the card undoes your *Accept*. There is no message about it.
+- **A match gets time.** If you set your moods hours apart, the earlier one could expire right after the match. So when a match happens (or is accepted), both moods automatically stay active for at least 30 more minutes. Your card then says *extended by the match*. The match ends with the first of your two moods; the card shows when.
 - **New mood, new match.** If you pick another mood during a match, your card shows no match at once. A minute later Frisky compares again. If it still fits, you both get a new match and answer again.
 - When a match simply runs out, you get no message.
 - **Quiet hours.** Set up to three time windows when Frisky must not disturb you (work, night). Messages wait and arrive afterwards – but only if they are still true.

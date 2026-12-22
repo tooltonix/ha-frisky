@@ -5,38 +5,65 @@
         "title": "Eerste persoon",
         "data": {
           "name": "Weergavenaam",
-          "user_id": "Home Assistant-gebruiker",
-          "notify_service": "Telefoon voor meldingen"
+          "user_id": "Home Assistant-gebruiker"
         },
         "data_description": {
           "name": "Hoe deze persoon in entiteitsnamen verschijnt.",
-          "user_id": "Alleen deze gebruiker kan de stemming en instellingen van deze persoon wijzigen.",
-          "notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: Blauwe telefoon (Sam)."
+          "user_id": "Alleen deze gebruiker kan de stemming en instellingen van deze persoon wijzigen."
         }
       },
       "partner_b": {
         "title": "Tweede persoon",
         "data": {
           "name": "Weergavenaam",
-          "user_id": "Home Assistant-gebruiker",
-          "notify_service": "Telefoon voor meldingen"
+          "user_id": "Home Assistant-gebruiker"
         },
         "data_description": {
           "name": "Hoe deze persoon in entiteitsnamen verschijnt.",
-          "user_id": "Alleen deze gebruiker kan de stemming en instellingen van deze persoon wijzigen.",
+          "user_id": "Alleen deze gebruiker kan de stemming en instellingen van deze persoon wijzigen."
+        }
+      },
+      "partner_a_phone": {
+        "title": "Telefoon: {name}",
+        "data": {
+          "notify_service": "Telefoon voor meldingen"
+        },
+        "data_description": {
           "notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: Blauwe telefoon (Sam)."
+        }
+      },
+      "partner_b_phone": {
+        "title": "Telefoon: {name}",
+        "data": {
+          "notify_service": "Telefoon voor meldingen"
+        },
+        "data_description": {
+          "notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: Blauwe telefoon (Sam)."
+        }
+      },
+      "summary": {
+        "title": "Klopt alles?",
+        "description": "**{partner_a}**\n\nGebruiker: {partner_a_user}\n\nTelefoon: {partner_a_phone}\n\n**{partner_b}**\n\nGebruiker: {partner_b_user}\n\nTelefoon: {partner_b_phone}",
+        "menu_options": {
+          "finish": "Ja, Frisky instellen",
+          "partner_a": "{partner_a} wijzigen",
+          "partner_b": "{partner_b} wijzigen"
         }
       }
     },
     "error": {
       "same_user": "Er zijn twee verschillende gebruikers nodig.",
-      "same_notify": "Er zijn twee verschillende telefoons nodig."
+      "same_notify": "Er zijn twee verschillende telefoons nodig.",
+      "name_missing": "Vul een naam in.",
+      "same_name": "Er zijn twee verschillende namen nodig.",
+      "phone_missing": "Kies een telefoon.",
+      "user_missing": "Kies een gebruiker."
     },
     "abort": {
       "single_instance_allowed": "Frisky is al ingesteld. Er is één stel per Home Assistant."
     },
     "create_entry": {
-      "default": "Laat de voorgestelde apparaatnaam hieronder staan en kies geen ruimte: met een ruimte verschijnt het apparaat in ruimteoverzichten en bij spraakassistenten.\n\nLaad deze pagina daarna één keer opnieuw, zodat de kaart in de kaartkiezer verschijnt.\n\n&nbsp;"
+      "default": "Laat de naam staan en kies geen ruimte. Laad deze pagina daarna één keer opnieuw.\n\n&nbsp;"
     }
   },
   "options": {
@@ -55,12 +82,12 @@
       },
       "moods": {
         "title": "Stemmingen",
-        "description": "Kies een stemming om te bewerken, of + om er een toe te voegen.",
+        "description": "Kies een stemming om te wijzigen of te verwijderen, of voeg een nieuwe toe.",
         "data": {
           "mood": "Stemming"
         },
         "data_description": {
-          "mood": "Leeg laten om terug te gaan naar het menu."
+          "mood": "Er verandert pas iets als je op de volgende pagina opslaat."
         }
       },
       "mood_edit": {
@@ -69,15 +96,13 @@
           "name": "Naam",
           "emoji": "Emoji",
           "blocks_all": "Betekent altijd nee",
-          "matches_with": "Match met",
-          "delete": "Deze stemming verwijderen"
+          "matches_with": "Match met"
         },
         "data_description": {
           "name": "Staat zo in de stemmingenlijst op het dashboard. Voorbeeld: Filmavond.",
           "emoji": "Niet verplicht, staat voor de naam. Voorbeeld: 🎬",
           "blocks_all": "Aan: met deze stemming is er nooit een match, wat de ander ook kiest. De lijst hieronder telt dan niet.",
-          "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag.",
-          "delete": "Verwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht."
+          "matches_with": "Er is een match als de ander een van deze stemmingen of dezelfde kiest. In het begin is alles gekozen. Voorbeeld: alleen Ja, graag."
         },
         "submit": "Opslaan"
       },
@@ -141,36 +166,10 @@
       },
       "notifications": {
         "title": "Meldingen",
-        "description": "Houd teksten discreet: ze kunnen op het vergrendelscherm verschijnen.",
-        "data": {
-          "partner_a_self_confirmation": "{partner_a}: bevestig mijn stemming aan mij",
-          "partner_b_self_confirmation": "{partner_b}: bevestig mijn stemming aan mij",
-          "dashboard_path": "Pagina die opent",
-          "message_accept_pending": "Geaccepteerd, wacht op de ander",
-          "message_match": "Match",
-          "message_match_accepted": "Match bevestigd",
-          "message_match_declined": "Match afgewezen",
-          "message_match_ended": "Match voorbij",
-          "message_expiry_reminder": "Verloopt binnenkort",
-          "message_self_confirmation": "Bevestiging voor jezelf ({time} = tot)",
-          "message_summary_weekly": "Weekoverzicht ({count} = matches)",
-          "message_summary_monthly": "Maandoverzicht ({count} = matches)"
-        },
-        "data_description": {
-          "partner_a_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
-          "partner_b_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
-          "dashboard_path": "De dashboardpagina die opent als je op een melding tikt, bijv. /dashboard-us/stemming. Open de pagina met de kaart in je browser en kopieer het deel van het adres na de servernaam. Leeg: Home Assistant opent zoals gewoonlijk.",
-          "message_accept_pending": "Gaat naar jou nadat je hebt geaccepteerd, zolang de andere persoon nog niet heeft gereageerd.",
-          "message_match": "Gaat naar jullie allebei als jullie stemmingen bij elkaar passen.",
-          "message_match_accepted": "Gaat naar jullie allebei als jullie allebei hebben geaccepteerd.",
-          "message_match_declined": "Gaat naar de andere persoon als een van jullie weigert. Er wordt geen reden genoemd.",
-          "message_match_ended": "Gaat naar jullie allebei als een match eindigt omdat een van jullie de stemming heeft veranderd. Er staat niet bij wie. Loopt de match gewoon af, dan komt er geen bericht.",
-          "message_expiry_reminder": "Gaat naar jou kort voordat je stemming eindigt, met de knop „Verlengen”.",
-          "message_self_confirmation": "Komt alleen als de bevestiging hierboven aan staat. {time} wordt het eindtijdstip, bijv. 21:30.",
-          "message_summary_weekly": "Komt alleen als de wekelijkse samenvatting onder Statistieken aan staat. {count} wordt het aantal matches, bijv. 3.",
-          "message_summary_monthly": "Komt alleen als de maandelijkse samenvatting onder Statistieken aan staat. {count} wordt het aantal matches, bijv. 6."
-        },
-        "submit": "Opslaan"
+        "menu_options": {
+          "notification_settings": "Schakelaars en pagina",
+          "notification_messages": "Teksten van de berichten"
+        }
       },
       "statistics": {
         "title": "Statistieken",
@@ -230,6 +229,61 @@
           "partner_b_notify_service": "Kies de eigen telefoon van deze persoon, geen horloge of tablet. Voorbeeld: kies hier de nieuwe telefoon na een aankoop."
         },
         "submit": "Opslaan"
+      },
+      "mood": {
+        "title": "Wijzigen of verwijderen",
+        "description": "{mood}",
+        "menu_options": {
+          "mood_edit": "Bewerken",
+          "mood_delete": "Deze stemming verwijderen",
+          "moods": "Terug naar alle stemmingen"
+        }
+      },
+      "mood_delete": {
+        "title": "Deze stemming verwijderen",
+        "description": "‘{mood}’ echt verwijderen?\n\nVerwijdert de stemming uit de lijst. Is ze nu actief, dan stopt ze zonder bericht.",
+        "submit": "Verwijderen"
+      },
+      "notification_settings": {
+        "title": "Schakelaars en pagina",
+        "data": {
+          "partner_a_self_confirmation": "{partner_a}: bevestig mijn stemming aan mij",
+          "partner_b_self_confirmation": "{partner_b}: bevestig mijn stemming aan mij",
+          "dashboard_path": "Pagina die opent"
+        },
+        "data_description": {
+          "partner_a_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
+          "partner_b_self_confirmation": "Stuurt je een korte push dat je stemming is ingesteld en tot wanneer. Handig, omdat je eigen stemming op het dashboard verborgen is.",
+          "dashboard_path": "De dashboardpagina die opent als je op een melding tikt, bijv. /dashboard-us/stemming. Open de pagina met de kaart in je browser en kopieer het deel van het adres na de servernaam. Leeg: Home Assistant opent zoals gewoonlijk."
+        },
+        "submit": "Opslaan"
+      },
+      "notification_messages": {
+        "title": "Teksten van de berichten",
+        "description": "Houd teksten discreet: ze kunnen op het vergrendelscherm verschijnen.",
+        "data": {
+          "message_accept_pending": "Geaccepteerd, wacht op de ander",
+          "message_match": "Match",
+          "message_match_accepted": "Match bevestigd",
+          "message_match_declined": "Match afgewezen",
+          "message_match_ended": "Match voorbij",
+          "message_expiry_reminder": "Verloopt binnenkort",
+          "message_self_confirmation": "Bevestiging voor jezelf",
+          "message_summary_weekly": "Weekoverzicht",
+          "message_summary_monthly": "Maandoverzicht"
+        },
+        "data_description": {
+          "message_accept_pending": "Gaat naar jou nadat je hebt geaccepteerd, zolang de andere persoon nog niet heeft gereageerd.",
+          "message_match": "Gaat naar jullie allebei als jullie stemmingen bij elkaar passen.",
+          "message_match_accepted": "Gaat naar jullie allebei als jullie allebei hebben geaccepteerd.",
+          "message_match_declined": "Gaat naar de andere persoon als een van jullie weigert. Er wordt geen reden genoemd.",
+          "message_match_ended": "Gaat naar jullie allebei als een match eindigt omdat een van jullie de stemming heeft veranderd. Er staat niet bij wie. Loopt de match gewoon af, dan komt er geen bericht.",
+          "message_expiry_reminder": "Gaat naar jou kort voordat je stemming eindigt, met de knop „Verlengen”.",
+          "message_self_confirmation": "Komt alleen als de bevestiging onder ‘Schakelaars en pagina’ aan staat. {time} wordt de tijd, bijv. 21:30.",
+          "message_summary_weekly": "Komt alleen als de wekelijkse samenvatting onder Statistieken aan staat. {matches} wordt bijv. ‘3 matches’, {count} alleen het getal.",
+          "message_summary_monthly": "Komt alleen als de maandelijkse samenvatting onder Statistieken aan staat. {matches} wordt bijv. ‘3 matches’, {count} alleen het getal."
+        },
+        "submit": "Opslaan"
       }
     },
     "error": {
@@ -237,7 +291,11 @@
       "mood_count": "Het moeten er 2 tot 12 stemmingen zijn.",
       "invalid_path": "Vul een pagina van deze Home Assistant in die met / begint, bijv. /dashboard-us/stemming.",
       "same_notify": "Er zijn twee verschillende telefoons nodig.",
-      "name_missing": "Vul een naam in."
+      "name_missing": "Vul een naam in.",
+      "same_name": "Er zijn twee verschillende namen nodig.",
+      "phone_missing": "Kies een telefoon.",
+      "mood_missing": "Kies een van de opties.",
+      "invalid_placeholder": "Controleer de accolades: hier werken alleen de velden die eronder staan."
     }
   },
   "selector": {
@@ -264,6 +322,12 @@
         "accept": "Accepteren",
         "decline": "Afwijzen"
       }
+    },
+    "mood_choice": {
+      "options": {
+        "add-mood": "Nieuwe stemming toevoegen",
+        "back-to-menu": "Terug naar het menu"
+      }
     }
   },
   "entity": {
@@ -281,7 +345,7 @@
         }
       },
       "show_mood": {
-        "name": "{partner} stemming tonen",
+        "name": "{partner} stemming zichtbaar voor iedereen",
         "state": {
           "off": "Uit",
           "on": "Aan"
@@ -378,8 +442,8 @@
       }
     },
     "clear_mood": {
-      "name": "Stemming wissen",
-      "description": "Wist de stemming van een persoon.",
+      "name": "Stemming beëindigen",
+      "description": "Beëindigt de stemming van een persoon.",
       "fields": {
         "config_entry_id": {
           "name": "Stel",
@@ -471,21 +535,18 @@
     "card_result_accepted": "Match bevestigd",
     "card_since": "sinds {time}",
     "card_accepted_both": "geaccepteerd door jullie allebei",
-    "card_accepted_you": "geaccepteerd door jou",
     "card_accepted_partner": "geaccepteerd door {name}",
     "card_accept": "Accepteren",
     "card_decline": "Afwijzen",
-    "card_show_mood": "Mijn stemming tonen",
+    "card_show_mood": "Zichtbaar voor iedereen",
     "card_count_matches": "Onze matches tellen",
     "card_statistics": "Statistieken",
     "card_last_7_days": "Laatste 7 dagen",
     "card_last_30_days": "Laatste 30 dagen",
-    "card_matches": "Matches: {count}, geaccepteerd: {accepted}",
     "card_choose_mood": "Kies je stemming",
     "card_how_long": "Hoe lang?",
     "card_done": "Klaar",
-    "card_cancel": "Annuleren",
-    "card_clear": "Stemming wissen",
+    "card_clear": "Stemming beëindigen",
     "card_close": "Sluiten",
     "card_help": "Wat betekent dit?",
     "card_loading": "Laden …",
@@ -494,19 +555,39 @@
     "card_help_mood": "Stemming: alleen jij ziet je stemming hier. Tik erop om die te wijzigen. Er wordt niets verstuurd tot je op ‘Klaar’ tikt.",
     "card_help_duration": "Hoe lang: daarna stopt je stemming vanzelf. Voorbeeld: 15 minuten, gekozen om 21:00, eindigt om 21:15. De ring laat zien hoeveel tijd er over is.",
     "card_help_result": "Resultaat: ‘Match’ betekent dat jullie stemmingen bij elkaar passen. ‘Nog geen match’ betekent van niet, of dat een van jullie niets heeft gekozen. Er wordt niet verteld welke van de twee. Het resultaat komt ongeveer een minuut na de laatste wijziging, dus je kunt je nog bedenken.",
-    "card_help_circle": "De cirkel laat zien wie een match heeft geaccepteerd. Grijs: nog niemand, of er is geen match.",
-    "card_help_circle_half": "Half: een van jullie heeft geaccepteerd. Eronder staat wie.",
-    "card_help_circle_full": "Vol: jullie hebben allebei geaccepteerd. Het staat vast.",
-    "card_help_show_mood": "Uit betekent dat niemand anders je stemming ziet. Aan betekent dat iedereen die deze Home Assistant gebruikt die kan zien, ook zonder match. Zetten jullie het allebei aan, dan zie je met het poppetje rechtsboven de stemming van de ander.",
+    "card_help_circle": "De twee cirkels zijn jullie twee. Een vinkje betekent: deze persoon heeft geaccepteerd.",
+    "card_help_show_mood": "Uit betekent dat niemand anders je stemming ziet. Aan betekent dat iedereen die deze Home Assistant gebruikt die kan zien, ook zonder match. Is ze zichtbaar, dan kan de ander haar op de eigen kaart openen.",
     "card_help_count_matches": "Telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Het werkt alleen als jullie het allebei aanzetten.",
     "options_help_setup": "Hier geef je aan wie jullie zijn. Ieder heeft een eigen Home Assistant-gebruiker en een eigen telefoon nodig.\n\nVoorbeeld: Alex, gebruiker \"Alex\", telefoon \"Blauwe telefoon (Alex)\". Naam en telefoon kun je later wijzigen, de gebruiker niet.",
     "options_help_init": "Hier stel je alles in. Je hoeft niets te wijzigen, Frisky werkt zo al.\n\nStemmingen: hernoemen of zelf maken. Stille uren: wanneer niets mag storen. Meldingen: teksten wijzigen. Statistiek: hoe lang alles bewaard blijft. Geavanceerd: tijden en zichtbaarheid. Namen en telefoons: bijvoorbeeld bij een nieuwe telefoon.",
-    "options_help_moods": "Tik op een stemming om die te wijzigen of te verwijderen, of op + om er zelf een te maken.\n\nVoorbeeld: + → \"Filmavond\" 🎬. Jullie hebben er minstens twee nodig.",
+    "options_help_moods": "Tik op een stemming om die te wijzigen of te verwijderen, of op “Nieuwe stemming toevoegen” om er zelf een te maken.\n\nVoorbeeld: \"Filmavond\" 🎬. Jullie hebben er minstens twee nodig.",
     "options_help_mood_edit": "Hier bepaal je waar deze stemming bij past. Voorbeeld: \"Filmavond\" past alleen bij \"Ja, graag\". Kiest de ander \"Verras me\", dan is er geen match. De andere stemming past zich vanzelf aan.\n\nKiezen jullie dezelfde stemming, dan is het altijd een match. Een stemming die altijd nee betekent, geeft nooit een match. \"Knuffelen\" past altijd alleen bij \"Knuffelen\" en heeft daarom geen lijst.",
     "options_help_quiet_hours": "Tijdens stille uren komt er geen bericht op de telefoon. Het wacht en komt daarna, maar alleen als het dan nog klopt.\n\nVoorbeeld: stil van 22:00 tot 07:00. Een match van 23:00 is om 07:00 voorbij, dus de telefoon blijft stil. Ieder heeft eigen stille uren.",
-    "options_help_notifications": "Hier wijzig je de teksten van de berichten. Een leeg veld krijgt de standaardtekst terug.\n\nVoorbeeld: \"Het klikt 🔥\" wordt \"Kijk even in de app\". Bedenk dat de tekst op het vergrendelscherm kan staan.",
+    "options_help_notifications": "Twee pagina's: één voor de schakelaars en de pagina die een bericht opent, één voor de teksten.\n\nVoorbeeld: open de teksten om \"Het klikt 🔥\" te wijzigen.",
     "options_help_statistics": "Frisky telt hoe vaak jullie een match hadden, nooit jullie stemmingen. Dat werkt alleen als jullie allebei het tellen op de kaart aanzetten.\n\nVoorbeeld van een overzicht: \"Deze week: 2 matches 🔥\".",
     "options_help_advanced": "Deze waarden passen voor de meesten, laat ze gerust zo.\n\nVoorbeeld: een stemming duurt 15 minuten. Willen jullie meer tijd, vul dan 60 in. Na een wijziging wacht Frisky even, zodat een vergissing geen bericht verstuurt.",
-    "options_help_partners": "Hier wijzig je namen en telefoons, bijvoorbeeld bij een nieuwe telefoon. Al het andere blijft zoals het is.\n\nDe Home Assistant-gebruiker kun je niet wijzigen. Daarvoor moet je Frisky opnieuw instellen."
+    "options_help_partners": "Hier wijzig je namen en telefoons, bijvoorbeeld bij een nieuwe telefoon. Al het andere blijft zoals het is.\n\nDe Home Assistant-gebruiker kun je niet wijzigen. Daarvoor moet je Frisky opnieuw instellen.",
+    "card_extended": "verlengd door de match",
+    "card_match_until": "geldt tot {time}",
+    "card_waiting_for": "Wacht op {name}",
+    "card_withdraw": "Intrekken",
+    "card_partner_mood": "Stemming van {name}",
+    "card_visible_hint": "Iedereen die deze Home Assistant gebruikt, ziet dan je stemming, ook zonder match.",
+    "card_visible_hint_both": "Dit geldt pas als jullie het allebei aanzetten.",
+    "card_runs_until": "Loopt tot {time}. Tik alleen als je dat wilt wijzigen.",
+    "card_ends_match": "Dit beëindigt ook jullie match.",
+    "card_change_anyway": "Toch wijzigen",
+    "card_back": "Terug",
+    "card_stat_matches": "Matches",
+    "card_stat_accepted": "Door jullie allebei geaccepteerd",
+    "card_stat_empty": "Nog geen match geteld. De volgende verschijnt hier.",
+    "card_stat_note": "Alleen matches die begonnen toen jullie allebei het tellen aan hadden.",
+    "card_help_match_end": "Een match eindigt met de eerste van jullie twee stemmingen. Voorbeeld: die van jou loopt tot 17:22, de andere tot 17:52, dus de match geldt tot 17:22. Een nieuwe match verlengt beide stemmingen als ze te vroeg zouden eindigen.",
+    "card_help_withdraw": "Je kunt je ja intrekken zolang de ander nog niet heeft geantwoord. De match blijft en je kunt opnieuw antwoorden. Er komt geen bericht, alleen het vinkje op de andere kaart verdwijnt.",
+    "not_a_known_phone": "{name} – niet herkend als telefoon",
+    "options_help_notification_messages": "Hier wijzig je de teksten van de berichten. Een leeg veld krijgt de standaardtekst terug.\n\nVoorbeeld: \"Het klikt 🔥\" wordt \"Kijk even in de app\". Bedenk dat de tekst op het vergrendelscherm kan staan.",
+    "options_help_mood": "Tik op een stemming om die te wijzigen of te verwijderen, of op “Nieuwe stemming toevoegen” om er zelf een te maken.\n\nVoorbeeld: \"Filmavond\" 🎬. Jullie hebben er minstens twee nodig.",
+    "options_help_notification_settings": "De bevestiging vertelt je dat je eigen stemming is ingesteld. De pagina opent als je op een bericht tikt.\n\nVoorbeeld: /dashboard-us/stemming opent de pagina met jullie kaart.",
+    "options_help_mood_delete": "De stemming verdwijnt voor jullie allebei uit de lijst. Dat kan niet ongedaan worden gemaakt, maar je kunt haar opnieuw maken.\n\nVoorbeeld: jullie hebben \"Filmavond\" niet meer nodig. Er moeten er minstens twee overblijven."
   }
 }

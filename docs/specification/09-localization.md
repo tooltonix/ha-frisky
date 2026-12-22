@@ -24,13 +24,14 @@ Frisky is meant to be usable worldwide. English is the source language; every us
 - **I18N-12** Texts with a number MUST use plural forms: `{count, plural, one {# match} other {# matches}}`
   (ICU MessageFormat subset, `#` = the number). Plural categories follow the CLDR rules of the seed language
   (e.g. Polish `one`/`few`/`many`). The seed language is stored with the options (`language`).
-  This applies to seed texts. Translation files MUST NOT contain plural forms, because Home Assistant cannot parse
+  This applies to the word behind `{matches}` (`NOTIF-24`); texts the couple edits MUST NOT contain it. Translation files MUST NOT contain plural forms, because Home Assistant cannot parse
   them there and logs an error; use a wording that needs none (`Matches: {count}`).
 - **I18N-13** All texts MUST be gender-neutral: no gendered word for the other person. Use neutral nouns
   (e.g. *Schatz*, *pareja*, *ta moitié*, *la tua dolce metà*, *druga połówka*) or address the reader directly.
 - **I18N-14** Every `{placeholder}` in a flow step's texts (title, description, labels, field descriptions) MUST be
   supplied by that step's `description_placeholders`, otherwise Home Assistant shows *translation error*. Labels that
   name a token for the user (e.g. `{time}`) supply the token itself as its value.
+  The title of a menu MUST NOT contain a placeholder: Home Assistant fills them only in the text below it.
 - **I18N-11** User-facing texts (UI, notifications, README, [concept](../concept.md)) MUST use the plain terms below, never
   internal terms such as *outcome*, *episode*, *debounce* or *blocking*.
 
@@ -125,8 +126,9 @@ Titles are empty by default in all languages (`NOTIF-11`).
 
 | Key | en | de |
 |-----|----|----|
-| `summary_weekly` | This week: {count, plural, one {# match} other {# matches}} 🔥 | Diese Woche: {count, plural, one {# Match} other {# Matches}} 🔥 |
-| `summary_monthly` | This month: {count, plural, one {# match} other {# matches}} 🔥 | Diesen Monat: {count, plural, one {# Match} other {# Matches}} 🔥 |
+| `summary_weekly` | This week: {matches} 🔥 | Diese Woche: {matches} 🔥 |
+| `summary_monthly` | This month: {matches} 🔥 | Diesen Monat: {matches} 🔥 |
+| `{matches}` | {count, plural, one {# match} other {# matches}} | {count, plural, one {# Match} other {# Matches}} |
 
 Other languages follow the same pattern (see `core/defaults.py`); Polish uses `one`, `few` and `many`.
 Example: German *Diesen Monat: 1 Match 🔥* / *Diesen Monat: 6 Matches 🔥*.

@@ -103,6 +103,8 @@ class CoupleState:
     next_reset_at: datetime | None = None
     # The moods the current match is based on; None once a partner cleared theirs (MATCH-18).
     match_moods: Mapping[str, str | None] = field(default_factory=dict)
+    # When the match ends if nobody does anything (LIFE-20).
+    match_until: datetime | None = None
 
     def chose_again(self, partner_id: str) -> bool:
         """Whether the partner picked another mood since the match began (MATCH-18)."""
@@ -119,7 +121,6 @@ class CoupleState:
                 p: {
                     "notified_match": e.notified_match,
                     "response": e.response.value,
-                    "responded_at": _iso(e.responded_at),
                 }
                 for p, e in self.episode.items()
             },
@@ -143,6 +144,7 @@ class CoupleState:
             "evaluate_at": _iso(self.evaluate_at),
             "next_reset_at": _iso(self.next_reset_at),
             "match_moods": dict(self.match_moods),
+            "match_until": _iso(self.match_until),
         }
 
     @classmethod
@@ -154,7 +156,6 @@ class CoupleState:
                 p: PartnerEpisode(
                     notified_match=e["notified_match"],
                     response=Response(e["response"]),
-                    responded_at=_dt(e.get("responded_at")),
                 )
                 for p, e in data["episode"].items()
             },
@@ -179,6 +180,7 @@ class CoupleState:
             evaluate_at=_dt(data["evaluate_at"]),
             next_reset_at=_dt(data["next_reset_at"]),
             match_moods=dict(data.get("match_moods", {})),
+            match_until=_dt(data.get("match_until")),
         )
 
 
@@ -211,6 +213,7 @@ class _Tx:
             episode=self.episode,
             held={p: tuple(h) for p, h in self.held.items()},
         )
+        state = replace(state, match_until=self.engine.match_until(state))
         return Result(state=state, effects=tuple(self.effects))
 
     # --- notifications ---------------------------------------------------------------------
@@ -289,7 +292,12 @@ class Engine:
         return expires_at - lead
 
     def _with_expiry(self, mood: ActiveMood, expires_at: datetime, now: datetime) -> ActiveMood:
-        return replace(mood, expires_at=expires_at, remind_at=self._remind_at(expires_at, now))
+        return replace(
+            mood,
+            expires_at=expires_at,
+            remind_at=self._remind_at(expires_at, now),
+            extended=False,
+        )
 
     def initial_state(self, now: datetime) -> CoupleState:
         """Return an empty state."""
@@ -312,10 +320,21 @@ class Engine:
         *,
         duration: timedelta | None = None,
         until: datetime | None = None,
+        keep_end: bool = False,
     ) -> Result:
-        """Set a partner's mood (LIFE-2, LIFE-4). Evaluation follows after debounce (LIFE-9)."""
+        """Set a partner's mood (LIFE-2, LIFE-4). Evaluation follows after debounce (LIFE-9).
+
+        With ``keep_end`` a running mood keeps its end, and picking the same one changes nothing
+        (LIFE-21).
+        """
         tx = _Tx(self, state)
-        self._set(tx, partner_id, mood_id, now, duration=duration, until=until)
+        running = state.moods.get(partner_id) if keep_end else None
+        if running is None:
+            self._set(tx, partner_id, mood_id, now, duration=duration, until=until)
+        elif running.mood_id == mood_id:
+            return tx.result()
+        else:
+            self._activate(tx, partner_id, replace(running, mood_id=mood_id), now)
         if self.debounce <= timedelta(0):
             self._evaluate(tx, now)
         return tx.result()
@@ -385,9 +404,7 @@ class Engine:
             or state.chose_again(partner_id)
         ):
             return tx.result()  # MATCH-10, MATCH-14, MATCH-18
-        tx.episode[partner_id] = replace(
-            tx.episode[partner_id], response=response, responded_at=now
-        )
+        tx.episode[partner_id] = replace(tx.episode[partner_id], response=response)
         other = self.other(partner_id)
         if response is Response.DECLINED:
             self._decline(tx, partner_id, other, now)
@@ -395,6 +412,14 @@ class Engine:
             self._accept_both(tx, now)
         else:
             tx.notify(partner_id, NotificationType.ACCEPT_PENDING, now)  # NOTIF-19
+        return tx.result()
+
+    def withdraw(self, state: CoupleState, partner_id: str) -> Result:
+        """Take back an acceptance while the other partner has not answered (MATCH-19)."""
+        tx = _Tx(self, state)
+        if can_withdraw(state, partner_id):
+            tx.episode[partner_id] = replace(tx.episode[partner_id], response=Response.NONE)
+            tx.remove(partner_id)  # "You're in" is no longer true
         return tx.result()
 
     def sanitize(self, state: CoupleState, now: datetime) -> Result:
@@ -439,6 +464,20 @@ class Engine:
         candidates.extend(h.release_at for held in state.held.values() for h in held)
         return min(candidates) if candidates else None
 
+    def match_until(self, state: CoupleState) -> datetime | None:
+        """Return when the match ends by itself: with the first of the two moods (LIFE-20).
+
+        Once a partner chose again, the old value stays until the evaluation. Otherwise the other
+        partner would see the change before it leads to an outcome (PRIV-11).
+        """
+        if state.outcome is not Outcome.MATCH:
+            return None
+        if any(state.chose_again(partner_id) for partner_id in self.partners):
+            return state.match_until
+        ends = [mood.expires_at for mood in state.moods.values() if mood is not None]
+        ends += [at for at in (self._clear_after_match_at(state), state.next_reset_at) if at]
+        return min(ends, default=None)
+
     def tick(self, state: CoupleState, now: datetime) -> Result:
         """Process everything that is due at ``now``."""
         tx = _Tx(self, state)
@@ -466,10 +505,14 @@ class Engine:
         until: datetime | None = None,
     ) -> None:
         partner = self.partners[partner_id]
-        if self.rules.get(mood_id) is None:
-            raise ValueError("unknown_mood")
         expires = until or now + clamp_duration(duration or partner.default_duration)
-        tx.moods[partner_id] = ActiveMood(mood_id, now, expires, self._remind_at(expires, now))
+        mood = ActiveMood(mood_id, now, expires, self._remind_at(expires, now))
+        self._activate(tx, partner_id, mood, now)
+
+    def _activate(self, tx: _Tx, partner_id: str, mood: ActiveMood, now: datetime) -> None:
+        if self.rules.get(mood.mood_id) is None:
+            raise ValueError("unknown_mood")
+        tx.moods[partner_id] = mood
         tx.update(change_cause=ChangeCause.ACTIVE, evaluate_at=now + self.debounce)
         self._confirm(tx, partner_id, now)
 
@@ -570,16 +613,12 @@ class Engine:
         tx.update(match_started_at=None, response_result=Response.NONE, match_moods={})
 
     def _protect(self, tx: _Tx, anchor: datetime) -> None:
-        hold = self.settings.match_hold
-        tx.moods.update(
-            {
-                partner_id: self._with_expiry(
-                    mood, protected_expiry(mood.expires_at, anchor, hold), anchor
-                )
-                for partner_id, mood in tx.moods.items()
-                if mood is not None
-            }
-        )
+        for partner_id, mood in [(p, m) for p, m in tx.moods.items() if m is not None]:
+            expires = protected_expiry(mood.expires_at, anchor, self.settings.match_hold)
+            extended = mood.extended or expires > mood.expires_at
+            tx.moods[partner_id] = replace(
+                self._with_expiry(mood, expires, anchor), extended=extended
+            )
 
     def _accept_both(self, tx: _Tx, now: datetime) -> None:
         tx.update(response_result=Response.ACCEPTED)
@@ -635,6 +674,16 @@ class Engine:
                 tx.deliver(partner_id, best.type, best.actions, best.data)
 
 
+def can_withdraw(state: CoupleState, partner_id: str) -> bool:
+    """Whether the partner accepted and the other one has not answered yet (MATCH-19)."""
+    return (
+        state.outcome is Outcome.MATCH
+        and state.response_result is Response.NONE
+        and state.episode[partner_id].response is Response.ACCEPTED
+        and not state.chose_again(partner_id)
+    )
+
+
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
 
@@ -643,12 +692,13 @@ def _dt(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value) if value else None
 
 
-def _mood_to_dict(mood: ActiveMood) -> dict[str, str | None]:
+def _mood_to_dict(mood: ActiveMood) -> dict[str, str | bool | None]:
     return {
         "mood_id": mood.mood_id,
         "set_at": mood.set_at.isoformat(),
         "expires_at": mood.expires_at.isoformat(),
         "remind_at": _iso(mood.remind_at),
+        "extended": mood.extended,
     }
 
 
@@ -658,4 +708,5 @@ def _mood_from_dict(data: Mapping[str, Any]) -> ActiveMood:
         set_at=datetime.fromisoformat(data["set_at"]),
         expires_at=datetime.fromisoformat(data["expires_at"]),
         remind_at=_dt(data.get("remind_at")),
+        extended=data.get("extended", False),
     )

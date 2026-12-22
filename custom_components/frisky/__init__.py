@@ -14,7 +14,7 @@ from .card import async_setup_card
 from .const import DOMAIN, EVENT_MOBILE_APP_ACTION
 from .coordinator import FriskyConfigEntry, FriskyCoordinator
 from .notifier import parse_action_id
-from .options import migrate_from_0_1_0
+from .options import migrate_from_0_1_0, migrate_from_0_1_1
 from .services import async_setup_services
 from .websocket import async_setup_websocket
 
@@ -48,7 +48,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         if partner_id not in coordinator.partners:
             return
         try:
-            await coordinator.async_check_owner(event.context.user_id, partner_id)  # SC-60
+            coordinator.check_owner(event.context.user_id, partner_id)  # SC-60
         except ServiceValidationError:
             _LOGGER.debug("Ignored a notification action from a user who may not use it")
             return
@@ -72,12 +72,12 @@ async def async_migrate_entry(hass: HomeAssistant, entry: FriskyConfigEntry) -> 
     """Bring options stored by an older version up to date (CFG-13)."""
     if entry.version > 1:
         return False
+    options, language = dict(entry.options), hass.config.language
     if entry.minor_version < 4:
-        hass.config_entries.async_update_entry(
-            entry,
-            options=migrate_from_0_1_0(entry.options, hass.config.language),
-            minor_version=4,
-        )
+        options = migrate_from_0_1_0(options, language)
+    if entry.minor_version < 5:
+        options = migrate_from_0_1_1(options, language)
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=5)
     return True
 
 

@@ -125,11 +125,13 @@ class HomeAssistantClient:
         async with self.session.get(f"{self.url}{found[0]}") as resp:
             return resp.status
 
-    async def create_user(self, admin: str, name: str) -> tuple[str, str]:
-        """Create an ordinary user with random credentials and log in. Returns (id, token)."""
+    async def create_user(
+        self, admin: str, name: str, group: str = "system-users"
+    ) -> tuple[str, str]:
+        """Create a user with random credentials and log in. Returns (id, token)."""
         username, password = name.lower(), secrets.token_urlsafe(24)
         (user,) = await self.ws(
-            admin, {"type": "config/auth/create", "name": name, "group_ids": ["system-users"]}
+            admin, {"type": "config/auth/create", "name": name, "group_ids": [group]}
         )
         await self.ws(
             admin,
@@ -213,7 +215,8 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
         print("Starting checks against", url)  # noqa: T201
         await ha.wait_until_up()
         admin = await ha.onboard()
-        alex_id, alex = await ha.create_user(admin, "Alex")
+        # An admin, because only admins may fire the event of a tapped notification over REST
+        alex_id, alex = await ha.create_user(admin, "Alex", "system-admin")
         sam_id, sam = await ha.create_user(admin, "Sam")
         _, kid = await ha.create_user(admin, "Kid")  # SC-60: household member, no admin
 
@@ -222,18 +225,16 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
             "POST", "/api/config/config_entries/flow", admin, {"handler": DOMAIN}
         )
         check(flow["step_id"] == "partner_a", "config flow starts with partner A")
-        _, flow = await ha.request(
-            "POST",
-            f"/api/config/config_entries/flow/{flow['flow_id']}",
-            admin,
-            {"name": "Alex", "user_id": alex_id, "notify_service": "notify.mobile_app_alex"},
-        )
-        _, flow = await ha.request(
-            "POST",
-            f"/api/config/config_entries/flow/{flow['flow_id']}",
-            admin,
-            {"name": "Sam", "user_id": sam_id, "notify_service": "notify.mobile_app_sam"},
-        )
+        for data in (
+            {"name": "Alex", "user_id": alex_id},
+            {"notify_service": "notify.mobile_app_alex"},
+            {"name": "Sam", "user_id": sam_id},
+            {"notify_service": "notify.mobile_app_sam"},
+            {"next_step_id": "finish"},
+        ):
+            _, flow = await ha.request(
+                "POST", f"/api/config/config_entries/flow/{flow['flow_id']}", admin, data
+            )
         check(flow["type"] == "create_entry", "config entry created")
         entry_id = flow["result"]["entry_id"]
 
@@ -282,12 +283,18 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
         )
 
         print("Entities and privacy")  # noqa: T201
-        check(await ha.state(admin, MOOD_ALEX) == "not_set", "Alex's mood starts as not_set")
+
+        async def has_mood(token: str) -> bool:
+            view = await ha.own_view(token)
+            assert view is not None
+            return view["mood"] is not None
+
+        check(await ha.state(admin, MOOD_ALEX) == "unknown", "no mood looks like a hidden one")
         status, _ = await ha.service(
             alex, "select", "select_option", {"entity_id": MOOD_SAM, "option": "🔥 Yes please"}
         )
         check(
-            status >= 400 and await ha.state(admin, MOOD_SAM) == "not_set",
+            status >= 400 and not await has_mood(sam),
             f"Alex cannot set Sam's mood (ENT-7, HTTP {status})",
         )
         status, _ = await ha.service(
@@ -304,8 +311,15 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
             kid, DOMAIN, "set_mood", {"partner": "Sam", "mood": "yes_please"}
         )
         check(
-            status >= 400 and await ha.state(admin, MOOD_SAM) == "not_set",
+            status >= 400 and not await has_mood(sam),
             f"another household user cannot set Sam's mood (SC-60, HTTP {status})",
+        )
+        status, _ = await ha.service(
+            admin, DOMAIN, "set_mood", {"partner": "Sam", "mood": "yes_please"}
+        )
+        check(
+            status >= 400 and not await has_mood(sam),
+            f"not even an admin can set Sam's mood (SRV-1, HTTP {status})",
         )
         for token, name in ((alex, "alex"), (sam, "sam")):
             status, _ = await ha.service(
@@ -355,13 +369,12 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
         view_alex = await ha.own_view(alex)
         assert view_alex is not None
         check(view_alex["partner_accepted"], "Alex sees that Sam accepted (MATCH-16)")
-        # The Companion App fires this event inside HA; via REST only admins may fire events.
-        await ha.request(
-            "POST",
-            "/api/events/mobile_app_notification_action",
-            admin,
-            {"action": actions["mobile_app_alex"][0]["action"]},
-        )
+        accept = {"action": actions["mobile_app_alex"][0]["action"]}
+        path = "/api/events/mobile_app_notification_action"
+        await ha.request("POST", path, admin, accept)
+        await asyncio.sleep(1)
+        check(await ha.state(admin, ACCEPTED) == "off", "an admin cannot answer for Alex")
+        await ha.request("POST", path, alex, accept)  # what the phone of Alex sends
         await asyncio.sleep(1)
         check(await ha.state(admin, ACCEPTED) == "on", "match accepted by both")
         messages = [n["message"] for n in read_notifications(log)[2:]]

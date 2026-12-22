@@ -61,7 +61,9 @@ and its evaluation without weakening the privacy guarantees of [07 – Privacy a
   two partners and for calls without a user context (automations, scripts). Calls by other HA users MUST be rejected.
 - **STAT-13** Statistics MUST NOT be exposed as entities or entity attributes (household visibility, `PRIV-6`).
 - **STAT-19** The own view (`SRV-4`) contains `last_7_days` and `last_30_days` (including today), each with the number of
-  `matches` and how many were `accepted`, and only while **both** partners consent (`STAT-2`). No times and no entries.
+  `matches` and how many were `accepted`, and only while **both** partners consent (`STAT-2`). No times and no entries. *Accepted* counts matches both
+  partners accepted, however they ended. The dialog MUST say so, MUST say that only matches count that began while both had
+  counting on, and MUST show a friendly sentence instead of zeros while there is nothing to show.
 
 ## 5. Summary notification
 

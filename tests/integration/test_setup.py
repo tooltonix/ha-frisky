@@ -58,12 +58,14 @@ async def test_entities_are_created_hidden(hass: HomeAssistant, entry: MockConfi
 async def test_moods_are_masked_by_default(
     hass: HomeAssistant, entry: MockConfigEntry, users: dict[str, User]
 ) -> None:
-    # SC-20, PRIV-1
-    assert hass.states.get(MOOD_A).state == "not_set"
+    # SC-20, PRIV-1, SC-99, PRIV-5: whether a mood is set cannot be told either
+    before = hass.states.get(MOOD_A)
+    assert before.state == "unknown"
     await _select(hass, MOOD_A, "🧊 Not tonight", users["a"])
     state = hass.states.get(MOOD_A)
     assert state.state == "unknown"  # ENT-3
     assert "hidden" not in state.attributes["options"]
+    assert state is before
     assert set(state.attributes) == {"options", "friendly_name"}  # ENT-2: no hint in attributes
     assert hass.states.get("sensor.frisky_alex_mood_expires").state == "unknown"
 
@@ -106,7 +108,7 @@ async def test_partner_cannot_touch_other_entities(
     with pytest.raises(ServiceValidationError):
         await _select(hass, MOOD_B, "🔥 Yes please", users["a"])
     assert hass.states.get(SHARE_B).state == "off"
-    assert hass.states.get(MOOD_B).state == "not_set"
+    assert hass.states.get(MOOD_B).state == "unknown"
 
 
 async def test_hidden_option_cannot_be_selected(
@@ -305,7 +307,7 @@ async def test_buttons_select_and_services(
     await hass.services.async_call(DOMAIN, "extend_mood", {"partner": "partner_b"}, blocking=True)
     await hass.services.async_call(DOMAIN, "clear_mood", {"partner": "partner_b"}, blocking=True)
     await _debounce(hass, freezer)
-    assert hass.states.get(MOOD_B).state == "not_set"
+    assert entry.runtime_data.data.moods["partner_b"] is None
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(
             DOMAIN,
@@ -413,7 +415,7 @@ async def test_duration_presets(
 ) -> None:
     # LIFE-3, ENT-4
     state = hass.states.get(DURATION_A)
-    assert state.state == "15 min"
+    assert state.state == "unknown"  # PRIV-1: hidden together with the mood
     assert state.attributes["options"] == ["15 min", "30 min", "1 h", "2 h"]
     await hass.services.async_call(
         "select",
@@ -484,6 +486,8 @@ async def test_sc_67_duration_of_a_running_mood(
     def remaining() -> timedelta:
         return entry.runtime_data.data.moods["partner_a"].expires_at - dt_util.utcnow()
 
+    for pid in ("partner_a", "partner_b"):
+        await entry.runtime_data.async_set_switch(pid, "share", value=True)
     await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
     assert remaining() == timedelta(minutes=15)
     freezer.tick(timedelta(minutes=10))
@@ -507,6 +511,8 @@ async def test_sc_67_duration_of_a_running_mood(
 
 async def test_service_duration_is_shown(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     # LIFE-3: the select shows a duration passed to the service if it is one of the choices
+    for pid in ("partner_a", "partner_b"):
+        await entry.runtime_data.async_set_switch(pid, "share", value=True)
     for duration, shown in (("02:00:00", "2 h"), ("00:45:00", "15 min")):
         await hass.services.async_call(
             DOMAIN,
@@ -515,3 +521,49 @@ async def test_service_duration_is_shown(hass: HomeAssistant, entry: MockConfigE
             blocking=True,
         )
         assert hass.states.get(DURATION_A).state == shown
+
+
+async def test_sc_91_entities_do_not_tell_when_something_happened(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    users: dict[str, User],
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # PRIV-13: neither a changed state nor a new time stamp until the match itself
+    before = {s.entity_id: s for s in hass.states.async_all() if "frisky" in s.entity_id}
+    stamps = {entity_id: s.last_reported for entity_id, s in before.items()}
+    freezer.tick(timedelta(minutes=5))
+    await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
+    await _select(hass, DURATION_A, "2 h", users["a"])
+    freezer.tick(timedelta(minutes=5))
+    await _select(hass, MOOD_A, "🧊 Not tonight", users["a"])
+    await _debounce(hass, freezer)
+    after = {s.entity_id: s for s in hass.states.async_all() if "frisky" in s.entity_id}
+    assert {entity_id: s.last_reported for entity_id, s in after.items()} == stamps
+    assert {k: (s.state, s.attributes) for k, s in after.items()} == {
+        k: (s.state, s.attributes) for k, s in before.items()
+    }
+
+
+async def test_sc_91_buttons_do_not_tell_who_answered(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    users: dict[str, User],
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # PRIV-13: a button of Home Assistant normally shows when it was pressed last
+    await _select(hass, MOOD_A, "🔥 Yes please", users["a"])
+    await _select(hass, MOOD_B, "🔥 Yes please", users["b"])
+    await _debounce(hass, freezer)
+    button = "button.frisky_alex_accept_match"
+    before = hass.states.get(button)
+    await hass.services.async_call(
+        "button",
+        "press",
+        {"entity_id": button},
+        blocking=True,
+        context=Context(user_id=users["a"].id),
+    )
+    assert entry.runtime_data.own_view("partner_b")["partner_accepted"] is True
+    assert hass.states.get(button) is before
+    assert before.state == "unknown"

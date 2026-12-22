@@ -4,12 +4,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from .engine import CoupleState
+from .engine import CoupleState, can_withdraw
 from .models import Outcome, PartnerSettings, Response
 from .rules import RuleSet
 
 HIDDEN = "hidden"
 NOT_SET = "not_set"
+
+
+def shows_mood(owner: PartnerSettings, other: PartnerSettings, *, reciprocal: bool) -> bool:
+    """Whether ``owner``'s mood is visible to everybody (07 §1)."""
+    return owner.share and (other.share or not reciprocal)
 
 
 def visible_mood(
@@ -22,16 +27,13 @@ def visible_mood(
 ) -> str:
     """Return the label to expose for ``owner``'s mood, or ``hidden`` / ``not_set``.
 
-    This is the only function that may turn a real mood into a value everybody can see.
+    This is the only function that may turn a real mood into a value everybody can see. Without
+    sharing it is always ``hidden``, whether a mood is set or not (PRIV-5).
     """
+    if not shows_mood(owner, other, reciprocal=reciprocal):
+        return HIDDEN
     mood = rules.get(mood_id) if mood_id else None
-    if mood is None:
-        return NOT_SET
-    if not owner.share:
-        return HIDDEN
-    if reciprocal and not other.share:
-        return HIDDEN
-    return mood.label
+    return mood.label if mood else NOT_SET
 
 
 def own_view(state: CoupleState, partner_id: str) -> dict[str, Any]:
@@ -42,25 +44,25 @@ def own_view(state: CoupleState, partner_id: str) -> dict[str, Any]:
     """
     mood = state.moods.get(partner_id)
     match = state.outcome is Outcome.MATCH and not state.chose_again(partner_id)  # MATCH-18
-    since = state.outcome_since if match else None
     response = state.episode[partner_id].response if match else Response.NONE
     open_match = match and state.response_result is Response.NONE
     confirmed = match and state.response_result is Response.ACCEPTED
     accepted = [p for p, e in state.episode.items() if match and e.response is Response.ACCEPTED]
-    times = [at for p in accepted if (at := state.episode[p].responded_at) is not None]
-    if response is Response.ACCEPTED and not confirmed:
-        times = [at] if (at := state.episode[partner_id].responded_at) is not None else []
-    since = max(times) if times else since
+    since = state.outcome_since if match else None  # MATCH-20
+    until = state.match_until if match else None
     return {
         "mood": {
             "mood_id": mood.mood_id,
             "set_at": mood.set_at.isoformat(),
             "expires_at": mood.expires_at.isoformat(),
+            "extended": mood.extended,
         }
         if mood
         else None,
         "outcome": (Outcome.MATCH if match else Outcome.NONE).value,
         "outcome_since": since.isoformat() if since else None,
+        "match_until": until.isoformat() if until else None,
+        "can_withdraw": can_withdraw(state, partner_id),
         "can_respond": open_match and response is Response.NONE,
         "response": response.value,
         "partner_accepted": any(p != partner_id for p in accepted)

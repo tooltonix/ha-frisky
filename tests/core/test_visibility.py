@@ -23,8 +23,15 @@ from custom_components.frisky.core.visibility import (
 from .conftest import A, B, at
 
 
-def test_unset_mood_is_not_set(rules: RuleSet, partners: dict[str, PartnerSettings]) -> None:
-    assert visible_mood(None, partners[A], partners[B], rules, reciprocal=True) == NOT_SET
+def test_sc_99_unset_looks_like_hidden(
+    rules: RuleSet, partners: dict[str, PartnerSettings]
+) -> None:
+    # PRIV-5: without sharing, not even whether a mood is set can be told
+    a, b = partners[A], partners[B]
+    for mood in (None, "not_tonight", "yes_please", "deleted"):
+        assert visible_mood(mood, a, b, rules, reciprocal=True) == HIDDEN
+    shown = replace(a, share=True), replace(b, share=True)
+    assert visible_mood(None, *shown, rules, reciprocal=True) == NOT_SET
 
 
 def test_default_hides_everything(rules: RuleSet, partners: dict[str, PartnerSettings]) -> None:

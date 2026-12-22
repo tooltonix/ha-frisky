@@ -18,7 +18,6 @@ A separate sidebar panel was considered and dropped: the card covers daily use.
 
 - Actions on `match` notifications ("On my way", "Give me 20 min") – Q-NOTIF-2
 - Snooze / "ask me again at …" – Q-LIFE-1
-- Option to mask `not_set` – Q-PRIV-1
 - Diagnostics with redaction
 
 ## Later – Atmosphere

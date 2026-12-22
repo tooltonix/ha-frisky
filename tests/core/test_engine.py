@@ -667,11 +667,13 @@ def test_own_view_shows_who_accepted(matched: Harness) -> None:  # CARD-4, MATCH
     assert (first["response"], first["partner_accepted"]) == ("accepted", False)
     assert (second["response"], second["partner_accepted"]) == ("none", True)
     assert second["can_respond"] is True
-    assert first["outcome_since"] == second["outcome_since"] == t(20, 5).isoformat()
+    since = first["outcome_since"]
+    assert since == second["outcome_since"] == h.state.outcome_since.isoformat()
+    assert since < t(20, 5).isoformat()  # MATCH-20: the start of the match, not the answer
     h.respond(B, Response.ACCEPTED, t(20, 12))
     for partner in (A, B):
         view = own_view(h.state, partner)
-        assert (view["match_accepted"], view["outcome_since"]) == (True, t(20, 12).isoformat())
+        assert (view["match_accepted"], view["outcome_since"]) == (True, since)
     assert CoupleState.from_dict(h.state.to_dict()) == h.state
 
 
@@ -699,3 +701,85 @@ def test_state_of_v0_1_0_with_a_nudge_is_read(h: Harness) -> None:  # STORE-6
     result = h.engine.sanitize(state, t(19, 5))
     assert result.state.moods[B] is None
     assert [e for e in result.effects if isinstance(e, Notify)] == []
+
+
+# --- keep the end (LIFE-21), withdraw (MATCH-19), end of the match (LIFE-20) --------------------
+
+
+def test_sc_92_changing_the_mood_keeps_its_end(h: Harness) -> None:
+    h.set(A, "yes_please", t(19), timedelta(hours=3))
+    before = h.state.moods[A]
+    assert before is not None
+    h._take(h.engine.set_mood(h.state, A, "surprise_me", t(19, 30), keep_end=True))
+    after = h.state.moods[A]
+    assert after is not None
+    assert (after.mood_id, after.expires_at) == ("surprise_me", before.expires_at)
+    state = h.state
+    assert h._take(h.engine.set_mood(state, A, "surprise_me", t(19, 40), keep_end=True)) == []
+    assert h.state.moods == state.moods
+
+
+def test_sc_92_without_a_running_mood_the_usual_length_applies(h: Harness) -> None:
+    h._take(h.engine.set_mood(h.state, A, "yes_please", t(19), keep_end=True))
+    mood = h.state.moods[A]
+    assert mood is not None
+    assert mood.expires_at == t(23)
+
+
+def test_sc_94_an_answer_can_be_taken_back(matched: Harness) -> None:
+    h = matched
+    h.respond(A, Response.ACCEPTED, t(20, 5))
+    assert own_view(h.state, A)["can_withdraw"] is True
+    assert own_view(h.state, B)["can_withdraw"] is False
+    effects = h._take(h.engine.withdraw(h.state, A))
+    assert notes(effects) == []  # the other person gets no message
+    assert removed(effects) == [A]  # "accepted, waiting" is gone
+    first, second = own_view(h.state, A), own_view(h.state, B)
+    assert (first["outcome"], first["response"], first["can_respond"]) == ("match", "none", True)
+    assert second["partner_accepted"] is False
+    h.respond(A, Response.ACCEPTED, t(20, 6))
+    h.respond(B, Response.ACCEPTED, t(20, 7))
+    assert own_view(h.state, A)["match_accepted"] is True
+
+
+def test_sc_94_too_late_once_both_accepted(matched: Harness) -> None:
+    h = matched
+    assert h._take(h.engine.withdraw(h.state, A)) == []  # nothing to take back
+    h.respond(A, Response.ACCEPTED, t(20, 5))
+    h.respond(B, Response.ACCEPTED, t(20, 6))
+    state = h.state
+    assert own_view(state, A)["can_withdraw"] is False
+    assert h._take(h.engine.withdraw(state, A)) == []
+    assert h.state == state
+
+
+def test_sc_95_the_match_lasts_as_long_as_the_first_mood(h: Harness) -> None:
+    h.set(A, "yes_please", t(19), timedelta(hours=1))
+    h.set(B, "yes_please", t(19), timedelta(hours=3))
+    assert own_view(h.state, A)["match_until"] is None
+    h.tick(t(19, 2))
+    for partner in (A, B):
+        assert own_view(h.state, partner)["match_until"] == t(20).isoformat()
+        assert own_view(h.state, partner)["mood"]["extended"] is False
+    h.run_until(t(20))
+    assert h.state.outcome is Outcome.NONE
+    assert own_view(h.state, B)["match_until"] is None
+
+
+def test_sc_95_a_match_extends_moods_that_end_too_soon(h: Harness) -> None:
+    h.set(A, "yes_please", t(19), timedelta(minutes=15))
+    h.set(B, "yes_please", t(19), timedelta(hours=3))
+    h.tick(t(19, 1))
+    first, second = own_view(h.state, A), own_view(h.state, B)
+    assert (first["mood"]["extended"], second["mood"]["extended"]) == (True, False)
+    assert first["mood"]["expires_at"] == first["match_until"] == t(19, 31).isoformat()
+    # a length of their own replaces the extension
+    h.set(A, "yes_please", t(19, 5), timedelta(hours=1))
+    assert own_view(h.state, A)["mood"]["extended"] is False
+
+
+def test_sc_95_the_end_does_not_give_away_a_change_of_mind(matched: Harness) -> None:
+    h = matched  # PRIV-11
+    before = own_view(h.state, B)
+    h.clear(A, t(20, 10))
+    assert own_view(h.state, B) == before

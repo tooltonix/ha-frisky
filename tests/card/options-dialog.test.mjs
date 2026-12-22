@@ -28,7 +28,9 @@ test("CFG-12 one level up", () => {
   assert.equal(parentStep("notifications"), "init");
   assert.equal(parentStep("quiet_hours"), "init");
   assert.equal(parentStep("quiet_hours_partner_b"), "quiet_hours");
-  assert.equal(parentStep("mood_edit"), "moods");
+  for (const page of ["mood", "mood_edit", "mood_delete"]) assert.equal(parentStep(page), "moods");
+  assert.equal(parentStep("notification_settings"), "notifications");
+  assert.equal(parentStep("notification_messages"), "notifications");
 });
 
 test("CFG-12 going back opens the page above and ends the old flow", async () => {

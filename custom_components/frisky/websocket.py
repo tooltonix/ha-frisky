@@ -98,12 +98,13 @@ async def set_own_mood(
     if msg["mood"] is None:
         await coordinator.async_clear_mood(partner_id)
     else:
-        minutes = msg.get("minutes")
+        minutes, until_reset = msg.get("minutes"), msg.get("until_reset", False)
         await coordinator.async_set_mood(
             partner_id,
             msg["mood"],
             duration=timedelta(minutes=minutes) if minutes else None,
-            until_reset=msg.get("until_reset", False),
+            until_reset=until_reset,
+            keep_end=minutes is None and not until_reset,  # LIFE-21
         )
     connection.send_result(msg["id"])
 
@@ -112,7 +113,7 @@ async def set_own_mood(
     {
         "type": "frisky/own_action",
         vol.Required("action"): vol.All(
-            vol.In([Action.ACCEPT.value, Action.DECLINE.value]),
+            vol.In([Action.ACCEPT.value, Action.DECLINE.value, Action.WITHDRAW.value]),
             vol.Coerce(Action),
         ),
     }
@@ -121,7 +122,7 @@ async def set_own_mood(
 async def own_action(
     hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Do the same as the button of a notification."""
+    """Answer a match like the buttons of a notification, or take the answer back."""
     if (own := _own(hass, connection, msg["id"])) is None:
         return
     coordinator, partner_id = own
