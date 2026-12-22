@@ -15,7 +15,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml" };
 const { CHROME, SHOTS } = env;
 const skip = CHROME ? false : "set CHROME to the path of Chrome or Chromium";
 
@@ -345,16 +345,16 @@ test("SC-85 comes back after a restart of Home Assistant", { skip }, async () =>
 
 test("a picture replaces the emoji and falls back to it", { skip }, async () => {
   await open("view=empty");
-  const good = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><circle cx='4' cy='4' r='4'/></svg>";
   const show = (image) => run(`
-    push({ ...baseView, moods: [{ mood_id: "x", name: "Movie", emoji: "🎬", image: ${JSON.stringify(image)} }],
+    push({ ...baseView, moods: [...baseView.moods, { mood_id: "x", name: "Movie night", emoji: "🎬", image: ${JSON.stringify(image)} }],
       mood: { ...views.match.mood, mood_id: "x" } })`);
-  await show(good);
+  await show("/tests/card/movie-night.svg");
   await run(`$(".mood").click()`);
   await pause(200);
   assert.equal(await run(`$$(".mood .ring img").length`), 1);
   assert.equal(await run(`$$(".moods img").length`), 1);
   assert.doesNotMatch(await run(`$(".mood").textContent`), /🎬/);
+  await shot("picture");
   assert.deepEqual(await overflow(), []);
   await run(`$("dialog").close()`);
   await show("/missing.svg");
