@@ -415,6 +415,23 @@ async def run(url: str, config_dir: Path, restart_cmd: str | None) -> None:
             status, stats = await ha.service(sam, DOMAIN, "get_statistics", {}, response=True)
             check(stats["service_response"]["matches_total"] == 1, "statistics survive restart")
 
+        print("Message about a choice")  # noqa: T201
+        for token in (alex, sam):
+            await ha.ws(token, {"type": f"{DOMAIN}/set_own_mood", "mood": None})
+            await ha.ws(token, {"type": f"{DOMAIN}/set_own_settings", "choice_push": True})
+        await asyncio.sleep(3)
+        for mood, expected in (
+            ("not_tonight", []),
+            ("yes_please", [("mobile_app_sam", "Your turn: pick your mood 😊")]),
+        ):
+            count = len(read_notifications(log))
+            await ha.ws(alex, {"type": f"{DOMAIN}/set_own_mood", "mood": mood})
+            await asyncio.sleep(3)
+            new = [(n["service"], n["message"]) for n in read_notifications(log)[count:]]
+            check(
+                new == expected, f"{mood}: {len(expected)} message(s) to Sam (NOTIF-25, NOTIF-26)"
+            )
+
     print("ALL CHECKS PASSED")  # noqa: T201
 
 

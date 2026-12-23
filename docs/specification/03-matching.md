@@ -69,7 +69,7 @@ date; one decline is enough to call it off.
   their turn. It MUST NOT appear in an entity state and MUST NOT send them a notification.
 - **MATCH-18** *New mood, new match.* When a partner picks **another** mood during a match, or clears theirs, their own
   view MUST show no match at once, and their answers to the old match MUST be ignored. The other partner's view does not
-  change before the evaluation (`LIFE-9`, `PRIV-11`), except for a mood both show (`CARD-10`). If the moods still match then, a **new** match begins: both
+  change before the evaluation (`LIFE-9`, `PRIV-11`); a mood both show changes for the other one after the waiting time (`LIFE-22`). If the moods still match then, a **new** match begins: both
   receive `match` again and answer anew. Going back to the mood the match began with, or changing only the duration,
   keeps the match. The other partner can infer that somebody chose again, but not what; this is accepted.
 - **MATCH-19** *Taking an acceptance back.* As long as the other partner has not answered, a partner MAY take their

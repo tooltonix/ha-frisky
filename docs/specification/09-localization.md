@@ -55,6 +55,8 @@ Frisky is meant to be usable worldwide. English is the source language; every us
 | self confirmation | Confirm my mood to me | Mir bestätigen, dass meine Stimmung aktiv ist |
 | blocking mood | Always means no | Heißt immer nein |
 | statistics consent | Count our matches | Unsere Matches zählen |
+| `choice_push` | Push when {name} chooses | Push, wenn {name} wählt |
+| waiting time after a choice | Active in 42 seconds | Aktiv in 42 Sekunden |
 
 ## 2. Target languages for the first release
 
@@ -91,6 +93,7 @@ Titles are empty by default in all languages (`NOTIF-11`).
 | `match_accepted` | Match confirmed | Match bestätigt |
 | `match_declined` | Not tonight after all 💤 | Heute doch nicht 💤 |
 | `match_ended` | Maybe another time 💤 | Vielleicht ein andermal 💤 |
+| `partner_chose` | Your turn: pick your mood 😊 | Du bist dran: Wähle deine Stimmung 😊 |
 | `expiry_reminder` | Your mood expires soon. | Deine Stimmung läuft bald ab. |
 | `self_confirmation` | Your mood is set until {time}. | Deine Stimmung gilt bis {time}. |
 
@@ -101,6 +104,7 @@ Titles are empty by default in all languages (`NOTIF-11`).
 | `match_accepted` | Coincidencia confirmada | Match confirmé | Match confermato |
 | `match_declined` | Al final hoy no 💤 | Finalement pas ce soir 💤 | Alla fine stasera no 💤 |
 | `match_ended` | Quizás en otro momento 💤 | Une autre fois, peut-être 💤 | Magari un'altra volta 💤 |
+| `partner_chose` | Te toca: elige tu estado de ánimo 😊 | À toi : choisis ton humeur 😊 | Tocca a te: scegli il tuo umore 😊 |
 | `expiry_reminder` | Tu estado de ánimo caduca pronto. | Ton humeur expire bientôt. | Il tuo umore scade a breve. |
 | `self_confirmation` | Tu estado de ánimo está activo hasta las {time}. | Ton humeur est active jusqu'à {time}. | Il tuo umore è attivo fino alle {time}. |
 
@@ -111,6 +115,7 @@ Titles are empty by default in all languages (`NOTIF-11`).
 | `match_accepted` | Match bevestigd | Sintonia confirmada | Dopasowanie potwierdzone |
 | `match_declined` | Vanavond toch niet 💤 | Afinal hoje não 💤 | Jednak nie dziś 💤 |
 | `match_ended` | Misschien een andere keer 💤 | Talvez noutra altura 💤 | Może innym razem 💤 |
+| `partner_chose` | Jouw beurt: kies je stemming 😊 | É a tua vez: escolhe o teu estado de espírito 😊 | Twoja kolej: wybierz swój nastrój 😊 |
 | `expiry_reminder` | Je stemming verloopt binnenkort. | O teu estado de espírito expira em breve. | Twój nastrój wkrótce wygaśnie. |
 | `self_confirmation` | Je stemming staat tot {time}. | O teu estado de espírito está ativo até às {time}. | Twój nastrój jest ustawiony do {time}. |
 

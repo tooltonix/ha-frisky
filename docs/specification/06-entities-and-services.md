@@ -112,6 +112,7 @@ a dashboard card. Command: `frisky/subscribe_own`, without parameters.
   |-----|---------|
   | `partner`, `name` | Partner ID (for the services above) and display name of the viewer. |
   | `mood` | `mood_id`, `set_at`, `expires_at` and `extended` (`LIFE-18`) of the viewer's **own** mood, shared or not; `null` without a mood. |
+  | `pending` | `since`, `until` and `now` (time of the server when sent) of the viewer's **own** waiting time (`LIFE-22`); `null` without one. |
   | `outcome`, `outcome_since` | `none` or `match`, and since when (`MATCH-20`); `null` for `none`. |
   | `match_until` | When the match ends (`LIFE-20`); `null` without a match. |
   | `can_respond`, `response` | Whether the viewer can still answer the match, and their **own** answer (`none`, `accepted`). |
@@ -119,7 +120,7 @@ a dashboard card. Command: `frisky/subscribe_own`, without parameters.
   | `partner_accepted`, `partner_name` | Whether the other partner accepted (`MATCH-16`); their display name, always. |
   | `match_accepted` | Both accepted (`MATCH-11`). |
   | `partner_mood` | Name of the other partner and their `mood` (`name`, `emoji`, `image`, `set_at`, `expires_at`, or `null` without one), only while it is shared (`PRIV-10`); otherwise `null`. |
-  | `show_mood`, `count_matches` | The viewer's own two settings. |
+  | `show_mood`, `count_matches`, `choice_push` | The viewer's own settings. |
   | `show_mood_needs_both` | The couple's setting `reciprocal_sharing`. |
   | `statistics` | Counts, see `STAT-19`; `null` unless both partners count matches. |
   | `moods` | `mood_id`, `name`, `emoji`, `image` of all moods, in order. |
@@ -136,7 +137,8 @@ The dashboard card ([11](11-dashboard-card.md)) writes with these commands:
 |---------|--------|--------|
 | `frisky/set_own_mood` | `mood` (`mood_id` or `null`), and at most one of `minutes` (15 – 1440) and `until_reset` | Like `set_mood`; without a duration a running mood keeps its end (`LIFE-21`); `null` like `clear_mood`. |
 | `frisky/own_action` | `action`: `accept`, `decline` or `withdraw` | Like the button of a notification (`MATCH-9`); `withdraw` see `MATCH-19`. |
-| `frisky/set_own_settings` | `show_mood`, `count_matches` (both optional) | Like the two `select` entities. |
+| `frisky/own_pending` | `action`: `apply` or `cancel` | Ends the own waiting time (`LIFE-23`) or takes the choice back (`LIFE-24`); nothing without one. |
+| `frisky/set_own_settings` | `show_mood`, `count_matches`, `choice_push` (all optional) | The first two like the `select` entities; `choice_push` (`NOTIF-25`) exists on the card only. |
 
 - **SRV-7** These commands MUST act for the signed-in partner only, without a parameter for a partner. Everybody else,
   administrators included, MUST be rejected with `not_a_partner`. While the integration is not loaded the error is

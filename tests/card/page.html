@@ -48,6 +48,7 @@
     name: "Alex",
     partner_name: "Sam",
     mood: null,
+    pending: null,
     outcome: "none",
     outcome_since: null,
     match_until: null,
@@ -59,6 +60,7 @@
     show_mood_needs_both: true,
     show_mood: false,
     count_matches: false,
+    choice_push: false,
     statistics: null,
     moods: ["not_tonight", "yes_please", "surprise_me", "just_cuddle"].map((mood_id, index) => ({
       mood_id,
@@ -69,8 +71,15 @@
     default_duration: 15,
     until_reset: null,
   };
+  // The 20 seconds left of a minute, on a phone whose clock is 5 minutes ahead
+  const seconds = (count) => new Date(Date.now() - 300000 + count * 1000).toISOString();
+  window.pendingNow = () => ({
+    mood: { mood_id: "yes_please", set_at: minutes(0), expires_at: minutes(15) },
+    pending: { since: seconds(-40), until: seconds(20), now: seconds(0) },
+  });
   window.views = {
     empty: {},
+    pending: window.pendingNow(),
     shared: {
       mood: { mood_id: "not_tonight", set_at: minutes(-10), expires_at: minutes(20) },
       partner_mood: {
@@ -130,6 +139,7 @@
     callWS: async (message) => {
       window.sent.push(message);
       if (window.fail) throw { message: "Refused" };
+      if (window.reply) window.push({ ...window.baseView, ...window.reply() });
     },
   };
   document.body.append(card);

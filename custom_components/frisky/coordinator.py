@@ -62,6 +62,7 @@ type FriskyConfigEntry = ConfigEntry[FriskyCoordinator]
 
 SWITCH_SHARE = "share"
 SWITCH_STATISTICS = "statistics"
+SWITCH_CHOICE = "choice_push"
 UNTIL_RESET = "until_reset"
 
 
@@ -99,10 +100,12 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         }
         self.rules = RuleSet.from_moods(moods_from_options(entry.options))
         self.switches: dict[str, dict[str, bool]] = {
-            pid: {SWITCH_SHARE: False, SWITCH_STATISTICS: False} for pid in PARTNER_IDS
+            pid: {SWITCH_SHARE: False, SWITCH_STATISTICS: False, SWITCH_CHOICE: False}
+            for pid in PARTNER_IDS
         }
         self.match_log = MatchLog()
         self.durations: dict[str, str] = {}  # chosen for the running or next mood (LIFE-3)
+        self._durations_before: dict[str, str | None] = {}  # brought back by cancelling (LIFE-24)
         self.engine = self._build_engine()
         self.notifier = Notifier(
             hass,
@@ -295,7 +298,7 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
 
     def visible_mood(self, partner_id: str) -> str:
         """Masked mood state (PRIV-1)."""
-        mood = self.data.moods.get(partner_id)
+        mood = self.data.settled_mood(partner_id)  # LIFE-22
         return visible_mood(
             mood.mood_id if mood else None,
             self.engine.partners[partner_id],
@@ -308,7 +311,7 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         """Expiry, masked under the same rules as the mood."""
         if self.visible_mood(partner_id) in {STATE_HIDDEN, STATE_NOT_SET}:
             return None
-        mood = self.data.moods.get(partner_id)
+        mood = self.data.settled_mood(partner_id)
         return mood.expires_at if mood else None
 
     @property
@@ -342,6 +345,14 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         """The choice for the running or next mood, or the partner's default duration."""
         default = int(self.engine.partners[partner_id].default_duration.total_seconds() // 60)
         return self.durations.get(partner_id, duration_label(default))
+
+    def visible_duration(self, partner_id: str) -> str:
+        """What others may see: the choice before, while a mood can be cancelled (LIFE-22)."""
+        before = self._durations_before.get(partner_id)
+        if partner_id not in self.data.pending:
+            return self.current_duration(partner_id)
+        default = int(self.engine.partners[partner_id].default_duration.total_seconds() // 60)
+        return before or duration_label(default)
 
     async def async_set_duration(self, partner_id: str, option: str) -> None:
         """Choose a duration: for the running mood at once, otherwise for the next one (LIFE-3)."""
@@ -408,6 +419,7 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
             "show_mood_needs_both": self.engine.settings.reciprocal_sharing,
             "show_mood": self.switches[partner_id][SWITCH_SHARE],
             "count_matches": self.switches[partner_id][SWITCH_STATISTICS],
+            "choice_push": self.switches[partner_id][SWITCH_CHOICE],
             "statistics": self._statistics_overview() if self.statistics_consent else None,
             "moods": [
                 {"mood_id": m.mood_id, "name": m.name, "emoji": m.emoji, "image": m.image}
@@ -422,7 +434,7 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
         """A partner's mood for the other one's card, or None while it is hidden (PRIV-1)."""
         if not self.shows_mood(partner_id):
             return None
-        active = self.data.moods.get(partner_id)
+        active = self.data.settled_mood(partner_id)  # LIFE-22
         mood = self.rules.get(active.mood_id) if active else None
         shared: dict[str, Any] = {"name": self.partners[partner_id].name, "mood": None}
         if active and mood:
@@ -500,6 +512,8 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
                 )
             until = self.data.next_reset_at
         keep_end = keep_end and self.data.moods.get(partner_id) is not None
+        if partner_id not in self.data.pending:
+            self._durations_before[partner_id] = self.durations.get(partner_id)
         if not keep_end:
             self._remember_duration(partner_id, duration, until_reset=until_reset)
         now = dt_util.utcnow()
@@ -514,6 +528,21 @@ class FriskyCoordinator(DataUpdateCoordinator[CoupleState]):
                 keep_end=keep_end,
             )
         )
+
+    async def async_apply_pending(self, partner_id: str) -> None:
+        """Let the mood just picked count at once (LIFE-23)."""
+        await self._apply(self.engine.apply_pending(self.data, partner_id, dt_util.utcnow()))
+
+    async def async_cancel_pending(self, partner_id: str) -> None:
+        """Take back the mood just picked (LIFE-24)."""
+        if partner_id not in self.data.pending:
+            return
+        before = self._durations_before.pop(partner_id, None)
+        if before is None:
+            self.durations.pop(partner_id, None)
+        else:
+            self.durations[partner_id] = before
+        await self._apply(self.engine.cancel_pending(self.data, partner_id, dt_util.utcnow()))
 
     async def async_clear_mood(self, partner_id: str) -> None:
         """Clear a mood."""

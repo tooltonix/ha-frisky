@@ -90,6 +90,8 @@ def test_card_texts_exist_and_are_used() -> None:
     used |= {"help_show_mood", "help_show_mood_both", "help_count_matches"}  # info buttons
     used |= {"help_circle", "help_circle_half", "help_circle_full"}  # info button of the result
     used |= {"help_match_end", "help_withdraw"}
+    used |= {"choice_push", "help_choice_push"}
+    used |= {"help_choice_push_when", "help_choice_push_both"}
     strings = json.loads((BASE / "strings.json").read_text(encoding="utf-8"))
     assert {f"card_{key}" for key in used} == {
         key

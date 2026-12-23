@@ -75,7 +75,7 @@ async def test_entry_is_migrated_on_setup(hass: HomeAssistant, entry: Any) -> No
     hass.config_entries.async_update_entry(entry, options=_old(), minor_version=1)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.minor_version == 5
+    assert entry.minor_version == 6
     assert entry.options["match_hold_minutes"] == 30
 
 
@@ -124,6 +124,21 @@ async def test_sc_96_plural_code_of_0_1_1_is_replaced(hass: HomeAssistant, entry
     )
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.minor_version == 5
+    assert entry.minor_version == 6
     assert entry.options["messages"]["summary_weekly"] == seed
     assert entry.options["messages"]["summary_monthly"] == own
+
+
+async def test_text_about_a_choice_is_added(hass: HomeAssistant, entry: Any) -> None:
+    # CFG-13, NOTIF-25: stored by v0.1.4 without it
+    messages = {**entry.options["messages"], "match": "Hello"}
+    del messages["partner_chose"]
+    await hass.config_entries.async_unload(entry.entry_id)
+    hass.config_entries.async_update_entry(
+        entry, options={**entry.options, "messages": messages}, minor_version=5
+    )
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 6
+    assert entry.options["messages"]["partner_chose"] == "Your turn: pick your mood 😊"
+    assert entry.options["messages"]["match"] == "Hello"

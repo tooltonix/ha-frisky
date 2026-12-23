@@ -18,6 +18,7 @@
 | `match_accepted` | Both partners accepted (`MATCH-11`) | Both partners | – |
 | `match_declined` | A partner declined (`MATCH-12`) | The other partner only (`NOTIF-20`) | – |
 | `match_ended` | A notified `match` ends through an active mood change (`NOTIF-6`) | Both partners | – |
+| `partner_chose` | The other partner has picked a mood (`NOTIF-25`) | The partner without a mood only | – |
 | `expiry_reminder` | `LIFE-10` | Owner of the mood only | *Extend* |
 | `self_confirmation` | `NOTIF-15` | Owner of the mood only | – |
 
@@ -33,7 +34,7 @@
 - **NOTIF-8** The *Extend* action MUST use the Companion App actionable notification mechanism and be
   handled by the integration via the `mobile_app_notification_action` event. The action identifier MUST
   include the config entry ID so multiple couples cannot interfere.
-- **NOTIF-9** `accept_pending`, `match`, `match_accepted`, `match_declined` and `match_ended` MUST share one `tag` per couple (`frisky_<entry_id>_outcome`), so each
+- **NOTIF-9** `accept_pending`, `match`, `match_accepted`, `match_declined`, `match_ended` and `partner_chose` MUST share one `tag` per couple (`frisky_<entry_id>_outcome`), so each
   newer outcome notification replaces the previous one on the device. `expiry_reminder` and `self_confirmation` MUST
   share a second tag per couple and partner (`frisky_<entry_id>_<partner_id>_self`).
 
@@ -50,6 +51,7 @@
 | `match_accepted` | (empty) | Match confirmed |
 | `match_declined` | (empty) | Not tonight after all 💤 |
 | `match_ended` | (empty) | Maybe another time 💤 |
+| `partner_chose` | (empty) | Your turn: pick your mood 😊 |
 | `expiry_reminder` | (empty) | Your mood expires soon. |
 | `self_confirmation` | (empty) | Your mood is set until {time}. |
 
@@ -83,6 +85,13 @@ These rules keep the number of notifications low and make every notification say
 - **NOTIF-22** *Open the right page.* The couple MAY set `dashboard_path` (default: empty), a page of the same Home
   Assistant such as `/dashboard-us/mood`. Tapping any notification then opens it (Companion App `clickAction` on Android,
   `url` on iOS). Addresses of other servers MUST be refused.
+
+- **NOTIF-25** *The other one has chosen.* If **both** partners have turned on `choice_push` (default **off**), a partner without a mood
+  MUST get `partner_chose` once the other one's choice counts (`LIFE-22`, `LIFE-23`), so not for a cancelled one. It is sent
+  once per mood: neither another mood nor a new duration sends it again. The own view MUST NOT tell whether the other partner turned it on.
+- **NOTIF-26** `partner_chose` MUST NOT be sent for a mood that always means no, neither now nor later, so that a no looks like no mood.
+  It MUST NOT be sent to a partner who has a mood: without a match it would tell them that the two do not fit. It MUST NOT name the
+  mood or the partner (`NOTIF-7`). See ADR-0015.
 
 Typical evening: who accepts first receives 3 notifications (*Match*, *You're in*, *Match confirmed*), the other partner
 2 (*Match*, *Match confirmed*); each replaces the previous one on the device.

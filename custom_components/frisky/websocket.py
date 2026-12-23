@@ -17,9 +17,11 @@ from homeassistant.config_entries import (
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_PARTNERS, CONF_USER_ID, DOMAIN, PARTNER_IDS
 from .coordinator import (
+    SWITCH_CHOICE,
     SWITCH_SHARE,
     SWITCH_STATISTICS,
     FriskyConfigEntry,
@@ -40,6 +42,7 @@ def async_setup_websocket(hass: HomeAssistant) -> None:
     async_register_command(hass, subscribe_own)
     async_register_command(hass, set_own_mood)
     async_register_command(hass, own_action)
+    async_register_command(hass, own_pending)
     async_register_command(hass, set_own_settings)
 
 
@@ -132,20 +135,46 @@ async def own_action(
 
 @websocket_command(
     {
+        "type": "frisky/own_pending",
+        vol.Required("action"): vol.In(["apply", "cancel"]),
+    }
+)
+@async_response
+async def own_pending(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Apply the mood just picked at once, or take it back (LIFE-23, LIFE-24)."""
+    if (own := _own(hass, connection, msg["id"])) is None:
+        return
+    coordinator, partner_id = own
+    if msg["action"] == "apply":
+        await coordinator.async_apply_pending(partner_id)
+    else:
+        await coordinator.async_cancel_pending(partner_id)
+    connection.send_result(msg["id"])
+
+
+@websocket_command(
+    {
         "type": "frisky/set_own_settings",
         vol.Optional("show_mood"): bool,
         vol.Optional("count_matches"): bool,
+        vol.Optional("choice_push"): bool,
     }
 )
 @async_response
 async def set_own_settings(
     hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Change the own two settings."""
+    """Change the own settings."""
     if (own := _own(hass, connection, msg["id"])) is None:
         return
     coordinator, partner_id = own
-    for key, kind in (("show_mood", SWITCH_SHARE), ("count_matches", SWITCH_STATISTICS)):
+    for key, kind in (
+        ("show_mood", SWITCH_SHARE),
+        ("count_matches", SWITCH_STATISTICS),
+        ("choice_push", SWITCH_CHOICE),
+    ):
         if key in msg:
             await coordinator.async_set_switch(partner_id, kind, value=msg[key])
     connection.send_result(msg["id"])
@@ -231,4 +260,9 @@ class _Subscription:
         if view == self._last:
             return  # PRIV-11: even an identical message would tell that the other did something
         self._last = view
+        if view is not None and view["pending"] is not None:
+            # Lets the card count down right on a phone whose clock is off. Added after the
+            # comparison, so it never causes a message of its own.
+            now = dt_util.utcnow().isoformat()
+            view = {**view, "pending": {**view["pending"], "now": now}}
         self._connection.send_message(event_message(self._msg_id, view))

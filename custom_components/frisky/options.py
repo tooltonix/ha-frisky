@@ -142,6 +142,7 @@ def partner_settings(
             share=flags.get("share", False),
             self_confirmation=opts[P_SELF_CONFIRMATION],
             statistics_consent=flags.get("statistics", False),
+            choice_push=flags.get("choice_push", False),
             quiet_hours=quiet_windows(opts[P_QUIET_HOURS]),
         )
     return result
@@ -202,3 +203,9 @@ def migrate_from_0_1_1(options: Mapping[str, Any], language: str) -> dict[str, A
     code = match_count(options.get(OPT_LANGUAGE, language))
     messages = {k: t.replace(code, "{matches}") for k, t in options.get(OPT_MESSAGES, {}).items()}
     return {**options, OPT_MESSAGES: messages}
+
+
+def migrate_from_0_1_4(options: Mapping[str, Any], language: str) -> dict[str, Any]:
+    """Add the text of the message about a choice (CFG-13, NOTIF-25)."""
+    fresh = default_options(options.get(OPT_LANGUAGE, language))[OPT_MESSAGES]
+    return {**options, OPT_MESSAGES: {**fresh, **options.get(OPT_MESSAGES, {})}}

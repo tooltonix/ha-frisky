@@ -44,8 +44,9 @@ visible_state(p):
   under the rules of `visible_state`. A missing mood MUST look the same whatever the reason: not shared by one of the
   two, or by both. No match MUST look the same whether the other partner has no mood or one that does not fit.
 - **PRIV-11** The own view MUST only be sent when its content has changed, so that nobody can tell from a message that the
-  other partner just did something. A change by the other partner MUST NOT affect it before the evaluation (`LIFE-9`), except for a mood both show.
+  other partner just did something. A change by the other partner MUST NOT affect it before the evaluation (`LIFE-9`); a mood both show changes with the end of the waiting time (`LIFE-22`).
   Counts that change with the date (`STAT-19`) MUST be sent at midnight, not with the other partner's next action.
+  The only message about a choice of the other partner is the one both asked for (`NOTIF-25`, `NOTIF-26`).
 - **PRIV-12** *(withdrawn, ADR-0013)*
 
 ## 2. Recorder and history

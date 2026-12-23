@@ -14,7 +14,7 @@ from .card import async_setup_card
 from .const import DOMAIN, EVENT_MOBILE_APP_ACTION
 from .coordinator import FriskyConfigEntry, FriskyCoordinator
 from .notifier import parse_action_id
-from .options import migrate_from_0_1_0, migrate_from_0_1_1
+from .options import migrate_from_0_1_0, migrate_from_0_1_1, migrate_from_0_1_4
 from .services import async_setup_services
 from .websocket import async_setup_websocket
 
@@ -77,7 +77,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: FriskyConfigEntry) -> 
         options = migrate_from_0_1_0(options, language)
     if entry.minor_version < 5:
         options = migrate_from_0_1_1(options, language)
-        hass.config_entries.async_update_entry(entry, options=options, minor_version=5)
+    if entry.minor_version < 6:
+        options = migrate_from_0_1_4(options, language)
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=6)
     return True
 
 

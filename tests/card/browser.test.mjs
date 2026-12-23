@@ -246,6 +246,46 @@ test("CARD-9 buttons can be told apart in light and dark", { skip }, async () =>
   }
 });
 
+test("CARD-13 the waiting time after a choice", { skip }, async () => {
+  await open("view=empty&lang=de");
+  await run(`window.reply = pendingNow; $(".mood").click(); $$(".moods button")[1].click(); $("dialog .main").click()`);
+  await pause(300);
+  assert.equal(await run(`$("dialog h2").textContent`), "Gerne");
+  assert.match(await run(`$("dialog .active-in").textContent`), /^Aktiv in (19|20) Sekunden$/, "the server's clock counts");
+  assert.equal(await run(`$("dialog .close")`), null, "only one X");
+  const share = `parseFloat($("dialog .count .left").getAttribute("stroke-dasharray"))`;
+  const first = await run(share);
+  assert.ok(first > 25 && first < 34, `a third is left, not ${first}`);
+  await shot("pending");
+  await pause(1200);
+  assert.ok((await run(share)) < first, "gets smaller");
+  assert.match(await run(`$(".mood .active-in").textContent`), /^Aktiv in 1[789] Sekunden$/, "the card counts too");
+  await run(`$("dialog").close()`);
+  await shot("pending-card");
+  await run(`sent.length = 0; $(".mood").click()`);
+  await run(`$("dialog .main").click()`);
+  await run(`$("dialog")?.close(); $(".mood").click()`);
+  await run(`$("dialog .ring .cancel").click()`);
+  assert.deepEqual(await run("sent"), [
+    { type: "frisky/own_pending", action: "apply" },
+    { type: "frisky/own_pending", action: "cancel" },
+  ]);
+  await run(`$(".mood").click(); push(baseView)`);
+  assert.equal(await run(`$("dialog[open]")`), null, "closes when the time is up");
+});
+
+for (const lang of ["de", "en", "es", "fr", "it", "nl", "pl", "pt"]) {
+  test(`CARD-13 fits on a narrow phone: ${lang}`, { skip }, async () => {
+    await open(`view=pending&dark&lang=${lang}`, 320);
+    await run(`$(".mood").click()`);
+    assert.deepEqual(await overflow(), []);
+    await shot(`pending-narrow-${lang}`);
+    await run(`$("dialog").close(); $(".info-choice_push").click()`);
+    assert.deepEqual(await overflow(), []);
+    await shot(`choice-narrow-${lang}`);
+  });
+}
+
 test("lengths of any number fit", { skip }, async () => {
   for (const durations of [[15], [15, 30, 45, 60, 90, 120, 180], [75, 105, 1440]]) {
     await open("view=empty", 320);
@@ -310,9 +350,9 @@ test("SC-83 result, buttons and settings", { skip }, async () => {
 
 test("SC-83 every setting explains itself", { skip }, async () => {
   await open("view=empty");
-  assert.equal(await run(`$(".settings").textContent`), "Visible to everyoneCount our matches", "explained only behind the info button");
+  assert.equal(await run(`$(".settings").textContent`), "Visible to everyoneCount our matchesPush when Sam chooses", "explained only behind the info button");
   await shot("settings");
-  for (const [key, text] of [["show_mood", /^Visible to everyone.*nobody else sees.*even without a match.*once you have both/], ["count_matches", /^Count our matches.*never your moods/], ["circle", /^What does this mean.*Grey: nobody has yet.*Half: one of you.*Full: you both.*first of your two moods/]]) {
+  for (const [key, text] of [["show_mood", /^Visible to everyone.*nobody else sees.*even without a match.*once you have both/], ["count_matches", /^Count our matches.*never your moods/], ["choice_push", /^Push when Sam chooses.*Sam has picked.*a no stays private.*once you have both/], ["circle", /^What does this mean.*Grey: nobody has yet.*Half: one of you.*Full: you both.*first of your two moods/]]) {
     await run(`$(".info-${key}").click()`);
     assert.match(await run(`$("dialog").textContent`), text);
     await run(`$("dialog").close()`);
@@ -321,8 +361,11 @@ test("SC-83 every setting explains itself", { skip }, async () => {
   assert.deepEqual(await run("sent"), [], "the info button does not switch anything");
   await run(`$(".info").click()`);
   assert.doesNotMatch(await run(`$("dialog").textContent`), /never your moods/);
-  await run(`$("dialog").close(); $("label[for=count_matches]").click()`);
-  assert.deepEqual(await run("sent"), [{ type: "frisky/set_own_settings", count_matches: true }]);
+  await run(`$("dialog").close(); $("label[for=count_matches]").click(); $("label[for=choice_push]").click()`);
+  assert.deepEqual(await run("sent"), [
+    { type: "frisky/set_own_settings", count_matches: true },
+    { type: "frisky/set_own_settings", choice_push: true },
+  ]);
 });
 
 test("SC-83 statistics say how to turn them on", { skip }, async () => {

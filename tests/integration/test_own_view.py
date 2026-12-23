@@ -301,7 +301,11 @@ async def test_until_reset_and_settings_are_part_of_the_view(
 
 
 async def test_sc_88_shared_mood_is_in_the_partners_view(
-    hass: HomeAssistant, entry: MockConfigEntry, users: dict[str, User], connect: Connect
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    users: dict[str, User],
+    connect: Connect,
+    freezer: FrozenDateTimeFactory,
 ) -> None:
     # SC-88, CARD-10, PRIV-1, PRIV-10: only while both show theirs
     coordinator = entry.runtime_data
@@ -310,6 +314,9 @@ async def test_sc_88_shared_mood_is_in_the_partners_view(
     await coordinator.async_set_switch("partner_a", "share", value=True)
     assert coordinator.own_view("partner_b")["partner_mood"] is None
     await coordinator.async_set_switch("partner_b", "share", value=True)
+    shared = coordinator.own_view("partner_b")["partner_mood"]
+    assert shared == {"name": "Alex", "mood": None}  # LIFE-22: can still be cancelled
+    await _debounce(hass, freezer)
     shared = coordinator.own_view("partner_b")["partner_mood"]
     assert shared["name"] == "Alex"
     assert (shared["mood"]["name"], shared["mood"]["emoji"]) == ("Yes please", "🔥")
@@ -466,3 +473,100 @@ async def test_sc_101_decline_seen_by_the_other(
     assert (first["outcome"], second["outcome"]) == ("none", "none")
     assert first["mood"] is not None  # stays until it runs out
     assert second["mood"] is None
+
+
+async def test_pending_choice_over_the_card(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    users: dict[str, User],
+    connect: Connect,
+    notify: NotifyRecorder,
+) -> None:
+    # LIFE-22 to LIFE-24: seen only by the owner, cancelled or applied by the owner
+    coordinator = entry.runtime_data
+    for partner in (PARTNER_A, PARTNER_B):
+        await coordinator.async_set_switch(partner, "share", value=True)
+    alex, view = await _open(connect, users["a"])
+    sam, _ = await _open(connect, users["b"])
+    assert view["pending"] is None
+
+    async def send(viewer: Viewer, **data: Any) -> dict[str, Any]:
+        await viewer.client.send_json_auto_id(data)
+        view = None
+        while (reply := await viewer.client.receive_json())["type"] != "result":
+            view = reply["event"]
+        assert reply["success"]
+        await hass.async_block_till_done()
+        return view
+
+    choose = {"type": "frisky/set_own_mood", "mood": "yes_please"}
+    view = await send(alex, **choose)
+    assert set(view["pending"]) == {"since", "until", "now"}
+    assert await sam.drain() == []  # PRIV-11, although both show their mood
+    view = await send(alex, type="frisky/own_pending", action="cancel")
+    assert (view["mood"], view["pending"]) == (None, None)
+    assert await sam.drain() == []
+
+    await send(sam, **choose)
+    await send(sam, type="frisky/own_pending", action="apply")
+    await alex.drain()
+    await send(alex, **choose)
+    view = await send(alex, type="frisky/own_pending", action="apply")
+    assert (view["pending"], view["outcome"]) == (None, "match")
+
+
+@pytest.mark.usefixtures("entry")
+async def test_message_about_a_choice(
+    hass: HomeAssistant,
+    users: dict[str, User],
+    connect: Connect,
+    notify: NotifyRecorder,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    # NOTIF-25: both turn it on in their card, only the one without a mood hears of it
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    alex, view = await _open(connect, users["a"])
+    sam, _ = await _open(connect, users["b"])
+    assert view["choice_push"] is False
+    for viewer in (alex, sam):
+        await viewer.client.send_json_auto_id(
+            {"type": "frisky/set_own_settings", "choice_push": True}
+        )
+        replies = [await viewer.client.receive_json() for _ in range(2)]
+        assert next(r for r in replies if r["type"] == "event")["event"]["choice_push"] is True
+    assert await alex.drain() == []  # nothing tells whether the other one turned it on
+    await _call(hass, "set_mood", partner="Alex", mood="yes_please")
+    assert notify.messages() == []
+    await _debounce(hass, freezer)
+    assert notify.calls == [
+        (
+            "mobile_app_sam",
+            {
+                "message": "Your turn: pick your mood 😊",
+                "data": {"tag": f"frisky_{entry.entry_id}_outcome", "visibility": "private"},
+            },
+        )
+    ]
+
+
+async def test_duration_of_a_pending_choice_is_not_shown(
+    hass: HomeAssistant, entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
+    # LIFE-22: with a shared mood, the duration must not give the choice away either
+    coordinator = entry.runtime_data
+    for partner in (PARTNER_A, PARTNER_B):
+        await coordinator.async_set_switch(partner, "share", value=True)
+
+    def state() -> str:
+        return hass.states.get("select.frisky_alex_mood_duration").state
+
+    assert state() == "15 min"
+    await coordinator.async_set_mood(PARTNER_A, "yes_please", duration=timedelta(hours=1))
+    await hass.async_block_till_done()
+    assert state() == "15 min"
+    await _debounce(hass, freezer)
+    assert state() == "1 h"
+    await coordinator.async_set_mood(PARTNER_A, "surprise_me", duration=timedelta(hours=2))
+    await coordinator.async_cancel_pending(PARTNER_A)
+    await hass.async_block_till_done()
+    assert state() == "1 h"

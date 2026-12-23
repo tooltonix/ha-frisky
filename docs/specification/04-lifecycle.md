@@ -19,6 +19,7 @@ how it ends and how timing interacts with notifications.
   - Chosen while no mood is active, it applies to the next mood set on the dashboard.
   - A choice belongs to one mood only. The select shows it while that mood runs; when another mood is set or the mood
     ends, the default duration MUST be preselected again.
+  - Like the mood, a choice for a mood that can still be cancelled shows up only after the waiting time (`LIFE-22`).
 - **LIFE-4** Setting the same or another mood again MUST restart the expiry from *now*, except on the card without a new
   duration (`LIFE-21`).
 - **LIFE-5** When `expires_at` is reached, the mood MUST become unset and the outcome MUST be re-evaluated immediately (no debounce).
@@ -43,6 +44,16 @@ how it ends and how timing interacts with notifications.
 - **LIFE-9** After a mood is set or cleared by a partner, outcome evaluation MUST wait
   `debounce_seconds` (default **60**, range 0–300). Further changes during the wait restart the timer.
   Only the state after the wait counts.
+- **LIFE-22** *Time to think again:* picking another mood than the one that counts starts a waiting time of `debounce_seconds` for
+  **this partner only**. Picking again within it starts it over. Changing only the duration, or ending the mood, starts none.
+  Until it is over, everybody else MUST still see what was set before, also while the mood is shared, and the own view MUST
+  tell the partner when it ends (`pending`). The shared time of the evaluation (`LIFE-9`) MUST NOT be sent to anybody, because it
+  would tell that the other one just chose. The waiting time MUST survive a restart.
+- **LIFE-23** *Apply now:* the partner MAY end their own waiting time. The moods are compared at once, unless the other
+  partner is still within theirs; then at the end of it.
+- **LIFE-24** *Cancel:* the partner MAY take the choice back. The mood set before, its end, a running match and an answer already given MUST
+  be as if nothing had happened, and nobody is told. A mood that ran out in the meantime does not come back. If both have accepted by
+  then, the match is confirmed.
 
 ## 5. Expiry reminder
 
@@ -64,9 +75,10 @@ how it ends and how timing interacts with notifications.
     responded already (otherwise `accept_pending` is the relevant one);
   - `match_accepted` / `match_declined`: always delivered (they describe a final result of the episode);
   - match-ended notifications: delivered only if the corresponding match notification was delivered;
-  - expiry reminders: the mood is still active and not yet expired.
+  - expiry reminders: the mood is still active and not yet expired;
+  - `partner_chose`: everything in `NOTIF-25` and `NOTIF-26` still holds.
 - **LIFE-16** Multiple held notifications MUST be collapsed into the single most relevant one
-  (priority: match_declined > match_accepted > match > accept_pending > match-ended > expiry reminder).
+  (priority: match_declined > match_accepted > match > accept_pending > match-ended > partner_chose > expiry reminder).
 - **LIFE-17** Quiet hours affect only the partner they belong to. The other partner MAY receive their
   notification immediately.
 

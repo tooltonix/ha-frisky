@@ -783,3 +783,204 @@ def test_sc_95_the_end_does_not_give_away_a_change_of_mind(matched: Harness) -> 
     before = own_view(h.state, B)
     h.clear(A, t(20, 10))
     assert own_view(h.state, B) == before
+
+
+def _see(h: Harness, partner: str) -> dict:
+    return own_view(h.state, partner)
+
+
+def test_pending_is_only_in_the_own_view(h: Harness) -> None:
+    # LIFE-22, PRIV-11
+    before = _see(h, B)
+    h.set(A, "yes_please", t(20))
+    assert _see(h, A)["pending"]["until"] == t(20, 1).isoformat()
+    assert _see(h, B) == before
+    assert h.state.settled_mood(A) is None
+    h.set(B, "yes_please", t(20, 0, 30))
+    assert _see(h, A)["pending"]["until"] == t(20, 1).isoformat()  # not moved by B
+    assert h.engine.next_wakeup(h.state) == t(20, 1)
+
+
+def test_pending_ends_by_itself(h: Harness) -> None:
+    h.set(A, "yes_please", t(20))
+    result = h.engine.tick(h.state, t(20, 1))
+    assert not result.state.pending
+    assert result.state.settled_mood(A).mood_id == "yes_please"
+
+
+def test_apply_waits_for_the_other_partner(h: Harness) -> None:
+    # LIFE-23: B can still change their mind
+    h.set(B, "yes_please", t(20))
+    h.set(A, "yes_please", t(20, 0, 10))
+    h.state = h.engine.apply_pending(h.state, A, t(20, 0, 20)).state
+    assert h.state.outcome is Outcome.NONE
+    assert h.state.evaluate_at == t(20, 1)
+    result = h.engine.apply_pending(h.state, B, t(20, 0, 30))
+    assert result.state.outcome is Outcome.MATCH
+    assert result.state.evaluate_at is None
+
+
+def test_apply_keeps_a_later_change_of_the_other(h: Harness) -> None:
+    h.set(A, "yes_please", t(20))
+    h.set(B, "yes_please", t(20, 0, 30))
+    state = h.engine.apply_pending(h.state, A, t(20, 0, 40)).state
+    assert (state.outcome, state.evaluate_at) == (Outcome.NONE, t(20, 1, 30))
+
+
+def test_cancel_brings_back_mood_and_match(h: Harness) -> None:
+    # LIFE-24: also after several changes, and also an answer given before
+    h.set(A, "yes_please", t(20))
+    h.set(B, "yes_please", t(20))
+    h.state = h.engine.tick(h.state, t(20, 1)).state
+    h.respond(A, Response.ACCEPTED, t(20, 2))
+    before = h.state
+    h.set(A, "surprise_me", t(20, 3))
+    h.set(A, "not_tonight", t(20, 3, 20))
+    result = h.engine.cancel_pending(h.state, A, t(20, 3, 30))
+    assert result.state.moods == before.moods
+    assert _see(h, B) == own_view(result.state, B)
+    assert own_view(result.state, A) == own_view(before, A)
+    assert not result.effects
+
+
+def test_cancel_confirms_if_the_other_accepted_meanwhile(h: Harness) -> None:
+    h.set(A, "yes_please", t(20))
+    h.set(B, "yes_please", t(20))
+    h.state = h.engine.tick(h.state, t(20, 1)).state
+    h.respond(A, Response.ACCEPTED, t(20, 2))
+    h.set(A, "not_tonight", t(20, 3))
+    h.respond(B, Response.ACCEPTED, t(20, 3, 10))
+    result = h.engine.cancel_pending(h.state, A, t(20, 3, 20))
+    assert result.state.response_result is Response.ACCEPTED
+
+
+def test_cancel_does_not_revive_an_expired_mood(h: Harness) -> None:
+    h.set(A, "yes_please", t(20), timedelta(minutes=15))
+    h.state = h.engine.tick(h.state, t(20, 1)).state
+    h.set(A, "surprise_me", t(20, 14, 30))
+    assert h.engine.cancel_pending(h.state, A, t(20, 15)).state.moods[A] is None
+    late = h.engine.tick(h.state, t(20, 15)).state
+    assert late.settled_mood(A) is None
+    assert late.moods[A] is not None
+
+
+def test_no_pending_for_longer_or_ended(h: Harness) -> None:
+    h.set(A, "yes_please", t(20))
+    h.state = h.engine.tick(h.state, t(20, 1)).state
+    h.set(A, "yes_please", t(20, 2), timedelta(hours=1))
+    assert not h.state.pending
+    h.set(A, "surprise_me", t(20, 3))
+    h.clear(A, t(20, 3, 10))
+    assert not h.state.pending
+    assert h.state.settled_mood(A) is None  # hidden from others at once
+
+
+def test_pending_survives_a_restart(h: Harness) -> None:
+    h.set(A, "yes_please", t(20))
+    h.state = h.engine.tick(h.state, t(20, 1)).state
+    h.set(A, "surprise_me", t(20, 3))
+    assert CoupleState.from_dict(h.state.to_dict()) == h.state
+    old = h.state.to_dict()
+    del old["pending"]  # stored by v0.1.4
+    assert not CoupleState.from_dict(old).pending
+
+
+@pytest.fixture
+def telling(rules: RuleSet, partners: dict[str, PartnerSettings]) -> Harness:
+    """Both want to hear when the other one has picked a mood (NOTIF-25)."""
+    partners = {p: replace(s, choice_push=True) for p, s in partners.items()}
+    return Harness(
+        Engine(partners=partners, rules=rules, settings=CoupleSettings(), tz=TZ, debounce=DEBOUNCE)
+    )
+
+
+def _tick(h: Harness, now: datetime) -> list[tuple[str, T]]:
+    return notes(h._take(h.engine.tick(h.state, now)))
+
+
+def test_choice_is_told_once_after_the_wait(telling: Harness) -> None:
+    h = telling
+    assert not notes(h.set(A, "yes_please", t(20)))
+    h.set(A, "surprise_me", t(20, 0, 30))
+    assert not _tick(h, t(20, 1))
+    assert _tick(h, t(20, 1, 30)) == [(B, T.PARTNER_CHOSE)]
+    h.set(A, "just_cuddle", t(20, 5))  # another mood is no news
+    assert not _tick(h, t(20, 6))
+    h.set(A, "just_cuddle", t(20, 7), timedelta(hours=1))
+    assert not _tick(h, t(20, 8))
+
+
+def test_choice_is_told_when_applied_not_when_cancelled(telling: Harness) -> None:
+    h = telling
+    h.set(A, "yes_please", t(20))
+    assert not notes(h._take(h.engine.cancel_pending(h.state, A, t(20, 0, 10))))
+    assert not _tick(h, t(20, 1))
+    h.set(A, "yes_please", t(20, 2))
+    applied = h._take(h.engine.apply_pending(h.state, A, t(20, 2, 10)))
+    assert notes(applied) == [(B, T.PARTNER_CHOSE)]
+
+
+def test_a_no_is_never_told(telling: Harness) -> None:
+    # NOTIF-26
+    h = telling
+    h.set(A, "not_tonight", t(20))
+    assert not _tick(h, t(20, 1))
+    h.set(A, "yes_please", t(20, 2))
+    assert _tick(h, t(20, 3)) == [(B, T.PARTNER_CHOSE)]
+    h.set(A, "not_tonight", t(20, 4))
+    assert not _tick(h, t(20, 5))
+
+
+@pytest.mark.parametrize("own", ["not_tonight", "just_cuddle", "yes_please"])
+def test_nobody_with_a_mood_is_told(telling: Harness, own: str) -> None:
+    # NOTIF-26: a message without a match would say that the moods do not fit
+    h = telling
+    h.set(B, own, t(20))
+    _tick(h, t(20, 1))
+    h.effects.clear()
+    h.set(A, "yes_please", t(20, 2))
+    _tick(h, t(20, 3))
+    assert T.PARTNER_CHOSE not in [type_ for _, type_ in notes(h.effects)]
+
+
+def test_nobody_is_told_unless_both_want_it(
+    rules: RuleSet, partners: dict[str, PartnerSettings]
+) -> None:
+    for only in (A, B):
+        some = {**partners, only: replace(partners[only], choice_push=True)}
+        h = Harness(
+            Engine(partners=some, rules=rules, settings=CoupleSettings(), tz=TZ, debounce=DEBOUNCE)
+        )
+        h.set(A, "yes_please", t(20))
+        assert not _tick(h, t(20, 1))
+
+
+@pytest.mark.parametrize(("then", "told"), [(None, True), ("not_tonight", False), ("gone", False)])
+def test_choice_during_quiet_hours(
+    rules: RuleSet, partners: dict[str, PartnerSettings], then: str | None, told: bool
+) -> None:
+    # LIFE-15: only if it is still true at the end
+    partners = {p: replace(s, choice_push=True) for p, s in partners.items()}
+    partners[B] = replace(partners[B], quiet_hours=(QuietWindow(time(20), time(21)),))
+    h = Harness(
+        Engine(partners=partners, rules=rules, settings=CoupleSettings(), tz=TZ, debounce=DEBOUNCE)
+    )
+    h.set(A, "yes_please", t(20))
+    assert not _tick(h, t(20, 1))
+    if then == "gone":
+        h.clear(A, t(20, 30))
+    elif then:
+        h.set(A, then, t(20, 30))
+    _tick(h, t(20, 31))
+    assert _tick(h, t(21)) == ([(B, T.PARTNER_CHOSE)] if told else [])
+
+
+def test_choice_without_debounce(rules: RuleSet, partners: dict[str, PartnerSettings]) -> None:
+    partners = {p: replace(s, choice_push=True) for p, s in partners.items()}
+    h = Harness(
+        Engine(
+            partners=partners, rules=rules, settings=CoupleSettings(), tz=TZ, debounce=timedelta(0)
+        )
+    )
+    assert notes(h.set(A, "yes_please", t(20))) == [(B, T.PARTNER_CHOSE)]
+    assert T.PARTNER_CHOSE not in [type_ for _, type_ in notes(h.set(B, "yes_please", t(20, 1)))]

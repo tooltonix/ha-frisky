@@ -21,9 +21,9 @@ signed in, so both partners can use the same dashboard.
   partner accepted, or that both did (`MATCH-16`). While the viewer can answer, *Accept*, clearly the main button, and *Decline* are
   below it (`can_respond`); after an acceptance a small *Take back* (`MATCH-19`). *No match yet* MUST NOT say why. An info
   button in the area explains the circle, the end and taking back.
-- **CARD-5** *Visible to everyone* and *Count our matches* are below the result, set off by space, without a heading.
+- **CARD-5** *Visible to everyone*, *Count our matches* and *Push when (name) chooses* are below the result, set off by space, without a heading.
   Each has its own info button that explains only this setting. The one of *Visible to everyone* MUST say that every user of this
-  Home Assistant sees the mood then, even without a match, and when both have to switch it on. Statistics (`STAT-19`) open
+  Home Assistant sees the mood then, even without a match, and when both have to switch it on. The one of the push MUST say when none comes (`NOTIF-26`) and that both have to switch it on. Statistics (`STAT-19`) open
   in a dialog from a button with three bars at the top right. While not both partners count matches, the dialog says
   how to turn it on.
 - **CARD-6** All texts MUST come from the translation files (section `common`, `I18N-2`). Exception: name and description
@@ -38,9 +38,14 @@ signed in, so both partners can use the same dashboard.
 - **CARD-10** While both show their mood (`PRIV-10`), a person symbol at the top right of the own mood, labelled
   *Mood: name*, opens the other partner's mood in a dialog: name, symbol, time left as a ring, and when it ends, or that none is set. Otherwise the
   symbol MUST NOT be there, and an open dialog MUST close. Nothing says who switched it off.
-- **CARD-11** Dialogs open at the top of the screen, with the title on the left and an X on the right.
+- **CARD-11** Dialogs open at the top of the screen, with the title on the left and an X on the right, except for `CARD-13`.
 - **CARD-12** Ending the mood or picking another one while the card shows a match MUST first ask: *This also ends your match.* Without a
   match, nothing is asked.
+- **CARD-13** While the own choice can still be taken back (`LIFE-22`), the card shows the waiting time instead of the time left: as a ring that
+  runs out evenly, and as text, *Active in 42 seconds*. After *Done* a dialog with the name of the mood shows the same ring large, with an X in
+  the middle, and *Cancel* and *Apply now*. The X in the ring and *Cancel* do the same (`LIFE-24`). There is no second X at the top, because it would
+  mean something else; tapping beside the dialog closes it, and the mood still counts when the time is up. Tapping the mood opens it again.
+  It closes by itself at the end. The seconds MUST follow the clock of the server, not of the device. With reduced motion the ring moves in steps.
 
 ## Related issues
 
