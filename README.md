@@ -11,7 +11,8 @@
 [![HACS: custom](https://img.shields.io/badge/HACS-custom-orange.svg)](https://hacs.xyz/)
 
 > [!NOTE]
-> Frisky is an **alpha** (v0.1). It is fully tested, but not yet battle-tested in daily life.
+> Frisky is an **alpha** (v0.1). Every change runs through automated tests, but it is still new in daily life, and details
+> may change between versions. Six of the eight languages still need a review by native speakers.
 > See [implementation status](docs/implementation-status.md) for what is done and what is still missing.
 
 ## What it does
