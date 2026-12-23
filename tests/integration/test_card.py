@@ -101,8 +101,16 @@ async def test_sc_81_own_commands(
 
     assert (await send(users["a"], type=SETTINGS, show_mood=True))["success"]
     assert (await send(users["a"], type=SETTINGS, count_matches=True))["success"]
-    assert coordinator.switches[PARTNER_A] == {"share": True, "statistics": True}
-    assert coordinator.switches[PARTNER_B] == {"share": False, "statistics": False}
+    assert coordinator.switches[PARTNER_A] == {
+        "share": True,
+        "statistics": True,
+        "choice_push": False,
+    }
+    assert coordinator.switches[PARTNER_B] == {
+        "share": False,
+        "statistics": False,
+        "choice_push": False,
+    }
     assert (await send(users["a"], type=SET_MOOD, mood=None))["success"]
     assert coordinator.data.moods[PARTNER_A] is None
 

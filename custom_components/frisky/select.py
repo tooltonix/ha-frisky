@@ -92,7 +92,7 @@ class DurationSelect(FriskyEntity, SelectEntity):
         assert self.partner_id is not None  # noqa: S101
         if not self.coordinator.shows_mood(self.partner_id):
             return None
-        return self.coordinator.current_duration(self.partner_id)
+        return self.coordinator.visible_duration(self.partner_id)
 
     async def async_select_option(self, option: str) -> None:
         """Choose a preset; only the owning partner may (ENT-7)."""

@@ -50,6 +50,7 @@ def own_view(state: CoupleState, partner_id: str) -> dict[str, Any]:
     accepted = [p for p, e in state.episode.items() if match and e.response is Response.ACCEPTED]
     since = state.outcome_since if match else None  # MATCH-20
     until = state.match_until if match else None
+    pending = state.pending.get(partner_id)
     return {
         "mood": {
             "mood_id": mood.mood_id,
@@ -59,6 +60,9 @@ def own_view(state: CoupleState, partner_id: str) -> dict[str, Any]:
         }
         if mood
         else None,
+        "pending": {"since": pending.since.isoformat(), "until": pending.until.isoformat()}
+        if pending
+        else None,  # LIFE-22: only the own one, never that the other partner is choosing
         "outcome": (Outcome.MATCH if match else Outcome.NONE).value,
         "outcome_since": since.isoformat() if since else None,
         "match_until": until.isoformat() if until else None,

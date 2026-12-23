@@ -27,6 +27,7 @@ from .models import (
     Outcome,
     PartnerEpisode,
     PartnerSettings,
+    PendingMood,
     RemoveNotification,
     Response,
 )
@@ -49,6 +50,7 @@ _PRIORITY = (
     NotificationType.MATCH,
     NotificationType.ACCEPT_PENDING,
     NotificationType.MATCH_ENDED,
+    NotificationType.PARTNER_CHOSE,
     NotificationType.EXPIRY_REMINDER,
     NotificationType.SELF_CONFIRMATION,
     NotificationType.SUMMARY_MONTHLY,
@@ -105,6 +107,13 @@ class CoupleState:
     match_moods: Mapping[str, str | None] = field(default_factory=dict)
     # When the match ends if nobody does anything (LIFE-20).
     match_until: datetime | None = None
+    # Moods just picked that their owner can still cancel or apply at once (LIFE-22).
+    pending: Mapping[str, PendingMood] = field(default_factory=dict)
+
+    def settled_mood(self, partner_id: str) -> ActiveMood | None:
+        """Return the mood without a choice that can still be cancelled (LIFE-22)."""
+        pending = self.pending.get(partner_id)
+        return pending.previous if pending else self.moods.get(partner_id)
 
     def chose_again(self, partner_id: str) -> bool:
         """Whether the partner picked another mood since the match began (MATCH-18)."""
@@ -145,6 +154,14 @@ class CoupleState:
             "next_reset_at": _iso(self.next_reset_at),
             "match_moods": dict(self.match_moods),
             "match_until": _iso(self.match_until),
+            "pending": {
+                p: {
+                    "since": item.since.isoformat(),
+                    "until": item.until.isoformat(),
+                    "previous": _mood_to_dict(item.previous) if item.previous else None,
+                }
+                for p, item in self.pending.items()
+            },
         }
 
     @classmethod
@@ -181,6 +198,14 @@ class CoupleState:
             next_reset_at=_dt(data["next_reset_at"]),
             match_moods=dict(data.get("match_moods", {})),
             match_until=_dt(data.get("match_until")),
+            pending={
+                p: PendingMood(
+                    since=datetime.fromisoformat(item["since"]),
+                    until=datetime.fromisoformat(item["until"]),
+                    previous=_mood_from_dict(item["previous"]) if item["previous"] else None,
+                )
+                for p, item in data.get("pending", {}).items()
+            },
         )
 
 
@@ -200,6 +225,7 @@ class _Tx:
         self.moods = dict(state.moods)
         self.episode = dict(state.episode)
         self.held = {p: list(h) for p, h in state.held.items()}
+        self.pending = dict(state.pending)
         self.state = state
         self.effects: list[Effect] = []
 
@@ -212,6 +238,7 @@ class _Tx:
             moods=self.moods,
             episode=self.episode,
             held={p: tuple(h) for p, h in self.held.items()},
+            pending={p: item for p, item in self.pending.items() if self.moods.get(p) is not None},
         )
         state = replace(state, match_until=self.engine.match_until(state))
         return Result(state=state, effects=tuple(self.effects))
@@ -339,6 +366,70 @@ class Engine:
             self._evaluate(tx, now)
         return tx.result()
 
+    def apply_pending(self, state: CoupleState, partner_id: str, now: datetime) -> Result:
+        """End the own waiting time now (LIFE-23). The other partner's still counts."""
+        tx = _Tx(self, state)
+        pending = tx.pending.pop(partner_id, None)
+        if pending is not None:
+            self._stop_waiting(tx, pending, now)
+            self._tell_choice(tx, partner_id, pending.previous, now)
+        return tx.result()
+
+    def cancel_pending(self, state: CoupleState, partner_id: str, now: datetime) -> Result:
+        """Bring back what was set before the choice, as if it never happened (LIFE-24)."""
+        tx = _Tx(self, state)
+        pending = tx.pending.pop(partner_id, None)
+        if pending is None:
+            return tx.result()
+        previous = pending.previous
+        if previous is not None and previous.expires_at <= now:
+            previous = None
+            tx.update(change_cause=ChangeCause.EXPIRED)
+        tx.moods[partner_id] = previous
+        self._stop_waiting(tx, pending, now)
+        if (
+            tx.state.outcome is Outcome.MATCH
+            and tx.state.response_result is Response.NONE
+            and all(e.response is Response.ACCEPTED for e in tx.episode.values())
+            and not self._chose_again(tx)
+        ):
+            self._accept_both(tx, now)  # the other one accepted in the meantime
+        return tx.result()
+
+    def _may_tell(self, tx: _Tx, chooser: str) -> bool:
+        """Whether the other partner may hear that ``chooser`` picked a mood (NOTIF-25, NOTIF-26).
+
+        Never for a mood that always means no. And never to somebody who has a mood, because a
+        message without a match would tell them that the two do not fit.
+        """
+        mood = tx.moods.get(chooser)
+        definition = self.rules.get(mood.mood_id) if mood else None
+        return (
+            all(partner.choice_push for partner in self.partners.values())
+            and definition is not None
+            and not definition.blocks_all
+            and chooser not in tx.pending
+            and tx.moods.get(self.other(chooser)) is None
+        )
+
+    def _tell_choice(
+        self, tx: _Tx, chooser: str, previous: ActiveMood | None, now: datetime
+    ) -> None:
+        """Invite the other partner once the choice counts, not again for a change of mood."""
+        before = self.rules.get(previous.mood_id) if previous else None
+        if (before is None or before.blocks_all) and self._may_tell(tx, chooser):
+            tx.notify(self.other(chooser), NotificationType.PARTNER_CHOSE, now)
+
+    def _stop_waiting(self, tx: _Tx, pending: PendingMood, now: datetime) -> None:
+        """Evaluate now, unless the other partner is still within their own waiting time."""
+        planned = tx.state.evaluate_at
+        if planned is not None and planned > pending.until:
+            return  # the other partner changed something later
+        if tx.pending:
+            tx.update(evaluate_at=max(item.until for item in tx.pending.values()))
+        else:
+            self._evaluate(tx, now)
+
     def clear_mood(self, state: CoupleState, partner_id: str, now: datetime) -> Result:
         """Clear a partner's mood actively."""
         self.partners[partner_id]
@@ -430,6 +521,9 @@ class Engine:
             if mood is not None and self.rules.get(mood.mood_id) is None:
                 tx.moods[partner_id] = None
                 changed = True
+        for partner_id, item in state.pending.items():
+            if item.previous is not None and self.rules.get(item.previous.mood_id) is None:
+                tx.pending[partner_id] = replace(item, previous=None)
         if changed:
             tx.update(change_cause=ChangeCause.SYSTEM)
             self._evaluate(tx, now)
@@ -456,6 +550,10 @@ class Engine:
                 candidates.append(mood.expires_at)
                 if mood.remind_at:
                     candidates.append(mood.remind_at)
+        for item in state.pending.values():
+            candidates.append(item.until)
+            if item.previous is not None:
+                candidates.append(item.previous.expires_at)
         clear_at = self._clear_after_match_at(state)
         if clear_at:
             candidates.append(clear_at)
@@ -481,6 +579,12 @@ class Engine:
     def tick(self, state: CoupleState, now: datetime) -> Result:
         """Process everything that is due at ``now``."""
         tx = _Tx(self, state)
+        settled: dict[str, ActiveMood | None] = {}
+        for partner_id, item in state.pending.items():
+            if item.until <= now:
+                settled[partner_id] = tx.pending.pop(partner_id).previous
+            elif item.previous is not None and item.previous.expires_at <= now:
+                tx.pending[partner_id] = replace(item, previous=None)
         cause = self._expire_and_reset(tx, now)
         if cause is not None:
             if tx.state.evaluate_at is None:
@@ -488,6 +592,8 @@ class Engine:
             self._evaluate(tx, now)
         elif tx.state.evaluate_at is not None and now >= tx.state.evaluate_at:
             self._evaluate(tx, now)
+        for partner_id, previous in settled.items():
+            self._tell_choice(tx, partner_id, previous, now)
         self._send_reminders(tx, now)
         self._release_held(tx, now)
         return tx.result()
@@ -512,9 +618,17 @@ class Engine:
     def _activate(self, tx: _Tx, partner_id: str, mood: ActiveMood, now: datetime) -> None:
         if self.rules.get(mood.mood_id) is None:
             raise ValueError("unknown_mood")
+        settled = replace(tx.state, moods=tx.moods, pending=tx.pending).settled_mood(partner_id)
+        changed = settled is None or settled.mood_id != mood.mood_id
+        if not changed:
+            tx.pending.pop(partner_id, None)  # only the end changes, nothing to think about
+        elif self.debounce > timedelta(0):
+            tx.pending[partner_id] = PendingMood(now, now + self.debounce, settled)
         tx.moods[partner_id] = mood
         tx.update(change_cause=ChangeCause.ACTIVE, evaluate_at=now + self.debounce)
         self._confirm(tx, partner_id, now)
+        if changed and self.debounce <= timedelta(0):
+            self._tell_choice(tx, partner_id, settled, now)
 
     def _confirm(self, tx: _Tx, partner_id: str, now: datetime) -> None:
         mood = tx.moods[partner_id]
@@ -558,7 +672,8 @@ class Engine:
             mood_a.mood_id if mood_a else None, mood_b.mood_id if mood_b else None, self.rules
         )
         old = tx.state.outcome
-        tx.update(evaluate_at=None)
+        waiting = [item.until for item in tx.pending.values() if item.until > now]
+        tx.update(evaluate_at=max(waiting, default=None))
         if new is old:
             if new is Outcome.MATCH and self._chose_again(tx):
                 self._restart_match(tx, now)
@@ -654,6 +769,8 @@ class Engine:
             return open_match and tx.episode[partner_id].response is Response.NONE
         if type_ is NotificationType.ACCEPT_PENDING:
             return open_match and tx.episode[partner_id].response is Response.ACCEPTED
+        if type_ is NotificationType.PARTNER_CHOSE:
+            return self._may_tell(tx, self.other(partner_id))
         if type_ in {NotificationType.EXPIRY_REMINDER, NotificationType.SELF_CONFIRMATION}:
             return tx.moods[partner_id] is not None
         return True  # accepted, declined, ended, summaries (LIFE-15)

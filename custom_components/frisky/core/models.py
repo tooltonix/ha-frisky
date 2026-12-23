@@ -41,6 +41,7 @@ class NotificationType(StrEnum):
     MATCH_ACCEPTED = "match_accepted"
     MATCH_DECLINED = "match_declined"
     MATCH_ENDED = "match_ended"
+    PARTNER_CHOSE = "partner_chose"
     EXPIRY_REMINDER = "expiry_reminder"
     SELF_CONFIRMATION = "self_confirmation"
     SUMMARY_WEEKLY = "summary_weekly"
@@ -96,6 +97,7 @@ class PartnerSettings:
     share: bool = False
     self_confirmation: bool = False
     statistics_consent: bool = False
+    choice_push: bool = False  # only works while both want it (NOTIF-25)
     quiet_hours: tuple[QuietWindow, ...] = ()
 
 
@@ -108,6 +110,18 @@ class ActiveMood:
     expires_at: datetime
     remind_at: datetime | None = None
     extended: bool = False  # a match moved the end (LIFE-18)
+
+
+@dataclass(frozen=True, slots=True)
+class PendingMood:
+    """The time a partner has to think again after picking a mood (LIFE-22).
+
+    One per partner: the shared evaluation time would tell that the other one did something.
+    """
+
+    since: datetime
+    until: datetime
+    previous: ActiveMood | None = None  # what others still see, and what cancelling brings back
 
 
 @dataclass(frozen=True, slots=True)

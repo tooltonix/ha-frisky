@@ -22,6 +22,9 @@ When both moods are compatible, both partners receive a discreet push notificati
 - **Private by default** – the other partner never sees your mood unless you choose to share it.
 - **Your own moods** – names, emojis and which moods match are fully configurable in the UI.
 - **A match or nothing** – when it fits, both get a push 🔥 with *Accept* / *Decline*. Both accept → "Match confirmed".
+- **Time to think again** – a ring shows when your choice starts to count. Until then you can cancel it unnoticed, or apply it at once.
+- **A nudge to choose** – optional and only if you both want it: a push when the other one has picked a mood and you have not.
+  It never says which one, and a no stays private.
 - **Time-aware** – moods expire, can be extended, and notifications respect quiet hours.
 - **Local only** – no cloud, no external service; notifications use the Home Assistant Companion App.
 - **Optional statistics** – if you both agree: when and how often you matched, with retention and one-tap deletion.
@@ -55,9 +58,11 @@ Home Assistant **2026.11 and newer** has HACS built in as **Marketplace**; older
 
 | A match | Both have accepted |
 |:---:|:---:|
-| <img src="docs/images/card.png" width="300" alt="Card with the own mood, the time left, a match with Accept and Decline, two settings and the statistics button"> | <img src="docs/images/card-confirmed.png" width="300" alt="The same card after both have accepted: the circle around the check mark is full"> |
+| <img src="docs/images/card.png" width="300" alt="Card with the own mood, the time left, a match with Accept and Decline, three settings and the statistics button"> | <img src="docs/images/card-confirmed.png" width="300" alt="The same card after both have accepted: the circle around the check mark is full"> |
 | **Tap your mood to change it** | **A mood of your own with a picture** |
 | <img src="docs/images/card-dialog.png" width="300" alt="Dialog with four moods as large buttons and the duration"> | <img src="docs/images/card-picture.png" width="300" alt="Dialog with a fifth mood, Movie night, that shows a popcorn picture instead of an emoji"> |
+| **Time to think again** | **The card keeps counting** |
+| <img src="docs/images/card-pending.png" width="300" alt="Dialog with a large ring that runs out, an X in the middle, the text Active in 43 seconds, and the buttons Cancel and Apply now"> | <img src="docs/images/card-counting.png" width="300" alt="The card while the choice can still be cancelled: ring and text show the seconds left"> |
 
 1. Open the dashboard → ✏️ *Edit* → *Add card* → search for **Frisky**. In YAML:
    `type: custom:frisky-card`. If the card is not listed right after the installation, reload the page (in the
@@ -70,7 +75,7 @@ Home Assistant **2026.11 and newer** has HACS built in as **Marketplace**; older
 
 One card is enough for both of you: each partner sees only their own mood. If **both** of you switch on *Visible to everyone*, the person
 symbol at the top right of your mood opens the other one's mood. For children, guests and everybody else the
-card is invisible. The ⓘ next to the title explains every part.
+card is invisible. *Push when … chooses* also works only once you have **both** switched it on. The ⓘ next to the title explains every part.
 
 The entities described below are only needed for automations or if you want to build your own dashboard.
 

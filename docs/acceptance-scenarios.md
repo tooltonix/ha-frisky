@@ -542,3 +542,19 @@ With sharing on, every mood is shown, including *Not tonight*.
 - **When** B declines
 - **Then** A gets "Not tonight after all 💤" without a name, and B only sees the notification disappear
 - Covers: MATCH-12, MATCH-15, NOTIF-20
+
+### SC-102 Cancel or apply a choice
+- **Given** A and B have a match and A picks another mood
+- **When** A cancels within the waiting time
+- **Then** mood, match and answers are as before, and B was not told anything
+- **When** A picks a mood and applies it at once
+- **Then** the moods are compared at once, or once B's own waiting time is over
+- Covers: LIFE-22, LIFE-23, LIFE-24, CARD-13
+
+### SC-103 The other one has chosen
+- **Given** both turned on the push for a choice, and B has no mood
+- **When** A picks a mood and the waiting time is over
+- **Then** B gets "Your turn: pick your mood 😊" once, without a name or a mood
+- **And** B gets nothing if A cancels, picks a mood that always means no, or only one of them turned it on
+- **And** B gets nothing about it if B already has a mood
+- Covers: NOTIF-25, NOTIF-26, LIFE-15

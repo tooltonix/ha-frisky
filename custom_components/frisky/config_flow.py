@@ -166,7 +166,7 @@ class FriskyConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up a couple."""
 
     VERSION = 1
-    MINOR_VERSION = 5
+    MINOR_VERSION = 6
 
     def __init__(self) -> None:
         """Initialize."""

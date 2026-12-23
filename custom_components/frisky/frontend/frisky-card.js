@@ -34,6 +34,14 @@ export function formatMinutes(minutes, language) {
     .join(" ");
 }
 
+/** "42 seconds" in the user's language. */
+export function formatSeconds(seconds, language) {
+  return new Intl.NumberFormat(language, { style: "unit", unit: "second", unitDisplay: "long" }).format(seconds);
+}
+
+/** Whole seconds until a moment, never below 0. */
+export const secondsLeft = (until, now) => Math.max(0, Math.ceil((Date.parse(until) - now) / 1000));
+
 /** Clock time as set in the user's profile; with the weekday if it is not today. */
 export function formatTime(iso, now, locale, serverZone) {
   const zone = locale.time_zone === "server" ? serverZone : undefined;
@@ -180,8 +188,15 @@ function clock(mood) {
   return svg;
 }
 
+/** The waiting time after a choice (CARD-13). Always one second ahead: the transition fills it. */
+function countdown(pending, skew) {
+  const svg = clock({ set_at: pending.since, expires_at: pending.until, skew: skew - REFRESH_MS });
+  svg.classList.add("count");
+  return svg;
+}
+
 function drain(svg) {
-  const share = shareLeft(svg.mood, Date.now());
+  const share = shareLeft(svg.mood, Date.now() - (svg.mood.skew ?? 0));
   const circle = svg.querySelector(".left");
   circle.setAttribute("stroke-dasharray", `${share * 100} 100`);
   circle.setAttribute("stroke-dashoffset", `${(share - 1) * 100}`);
@@ -213,6 +228,16 @@ const STYLE = `
   .ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
     font-size: 30px; line-height: 1; }
   .ring img { width: 40px; height: 40px; object-fit: contain; }
+  .count .left { transition: stroke-dasharray 1s linear, stroke-dashoffset 1s linear; }
+  @media (prefers-reduced-motion: reduce) { .count .left { transition: none; } }
+  .settle { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 0; text-align: center;
+    font-variant-numeric: tabular-nums; }
+  .settle .ring { width: 160px; height: 160px; }
+  .settle .ring circle { stroke-width: 4; }
+  .settle .cancel { position: absolute; inset: 24px; display: flex; align-items: center; justify-content: center;
+    padding: 0; border: 0; border-radius: 50%; background: none; }
+  .settle + .end button { flex: 1 1 auto; white-space: nowrap; }
+  .settle .cancel svg { width: 48px; height: 48px; transform: none; fill: currentColor; }
   .texts { min-width: 0; overflow-wrap: anywhere; }
   .big { font-size: 18px; font-weight: 500; line-height: 1.3; }
   .small { font-size: 14px; line-height: 1.4; color: var(--secondary-text-color); }
@@ -321,6 +346,7 @@ export class FriskyCard extends Base {
 
   disconnectedCallback() {
     clearInterval(this._timer);
+    clearTimeout(this._beat);
     this._disconnect();
   }
 
@@ -395,7 +421,10 @@ export class FriskyCard extends Base {
   _received(view) {
     this._denied = false;
     this._view = view;
+    // How far this device's clock is ahead of the server's
+    if (view?.pending) this._skew = Date.now() - Date.parse(view.pending.now);
     this._render();
+    if (view?.pending) this._tick();
   }
 
   async _loadTexts() {
@@ -452,6 +481,13 @@ export class FriskyCard extends Base {
 
   _tick() {
     this.shadowRoot?.querySelectorAll(".clock").forEach(drain);
+    clearTimeout(this._beat);
+    if (!this._view?.pending || !this._localize) return;
+    const left = Date.parse(this._view.pending.until) - (Date.now() - this._skew);
+    // Changes the number right when a second is over, not up to a second later
+    if (left > 0) this._beat = setTimeout(() => this._tick(), (left % 1000) + 5);
+    const text = this._activeIn();
+    this.shadowRoot.querySelectorAll(".active-in").forEach((el) => { el.textContent = text; });
   }
 
   _render() {
@@ -468,6 +504,7 @@ export class FriskyCard extends Base {
     const focus = this.shadowRoot.activeElement?.dataset?.key;
     this._card.replaceChildren(...this._content());
     this._updatePartnerMood();
+    this._updatePending();
     if (focus && !this._dialogs.contains(this.shadowRoot.activeElement)) {
       this._card.querySelector(`[data-key="${focus}"]`)?.focus();
     }
@@ -529,13 +566,73 @@ export class FriskyCard extends Base {
     ];
   }
 
+  // --- waiting time after a choice (CARD-13) ---------------------------------------------------
+
+  _activeIn() {
+    const seconds = secondsLeft(this._view.pending.until, Date.now() - this._skew);
+    return this._t("active_in", { time: formatSeconds(seconds, this._hass.locale.language) });
+  }
+
+  /** Cancel or apply at once. Closing changes nothing: the mood counts when the time is up. */
+  _openPending() {
+    const { pending, mood, moods } = this._view;
+    const error = h("p", { class: "error", role: "alert", hidden: true });
+    const act = (action) => async () => {
+      const buttons = [...dialog.querySelectorAll("button")];
+      buttons.forEach((button) => { button.disabled = true; });
+      const problem = await this._send({ type: `${DOMAIN}/own_pending`, action });
+      if (problem === null) {
+        dialog.close();
+        return;
+      }
+      buttons.forEach((button) => { button.disabled = false; });
+      error.textContent = problem;
+      error.hidden = false;
+    };
+    const cancel = this._t("cancel");
+    const dialog = this._show(
+      moods.find((item) => item.mood_id === mood.mood_id)?.name ?? mood.mood_id,
+      h(
+        "div",
+        { class: "settle" },
+        h(
+          "span",
+          { class: "ring" },
+          countdown(pending, this._skew),
+          h("button", { class: "cancel", type: "button", "aria-label": cancel, title: cancel, onclick: act("cancel") }, icon(CLOSE)),
+        ),
+        h("div", { class: "big active-in", role: "timer" }, this._activeIn()),
+      ),
+      h(
+        "div",
+        { class: "end" },
+        h("button", { class: "action", type: "button", onclick: act("cancel") }, cancel),
+        h("button", { class: "action main", type: "button", onclick: act("apply") }, this._t("apply_now")),
+      ),
+      error,
+    );
+    dialog.querySelector(".close").remove(); // a second X would mean something else than the one in the ring
+    this._pendingDialog = { dialog, until: pending.until };
+    requestAnimationFrame(() => this._tick()); // start moving at once
+  }
+
+  /** Closes the dialog when the time is up, and starts over after a new choice elsewhere. */
+  _updatePending() {
+    if (!this._pendingDialog?.dialog.isConnected) return;
+    const pending = this._view?.pending;
+    if (!pending) this._closeDialog();
+    else if (pending.until !== this._pendingDialog.until) this._openPending();
+  }
+
   _moodButton() {
-    const { mood, moods } = this._view;
+    const { mood, moods, pending } = this._view;
     const known = mood && moods.find((item) => item.mood_id === mood.mood_id);
     const texts = mood
       ? [
           h("div", { class: "big" }, known?.name ?? mood.mood_id),
-          h("div", { class: "small" }, this._t("until", { time: this._time(mood.expires_at) })),
+          pending
+            ? h("div", { class: "small active-in" }, this._activeIn())
+            : h("div", { class: "small" }, this._t("until", { time: this._time(mood.expires_at) })),
           mood.extended && h("div", { class: "small" }, this._t("extended")),
         ]
       : [
@@ -544,8 +641,8 @@ export class FriskyCard extends Base {
         ];
     return h(
       "button",
-      { class: "mood", type: "button", "data-key": "mood", "aria-haspopup": "dialog", onclick: () => this._openMoods() },
-      h("span", { class: "ring" }, clock(mood), h("span", { "aria-hidden": "true" }, mood ? symbol(known) : "+")),
+      { class: "mood", type: "button", "data-key": "mood", "aria-haspopup": "dialog", onclick: () => (pending ? this._openPending() : this._openMoods()) },
+      h("span", { class: "ring" }, pending ? countdown(pending, this._skew) : clock(mood), h("span", { "aria-hidden": "true" }, mood ? symbol(known) : "+")),
       h("span", { class: "texts" }, ...texts),
     );
   }
@@ -603,6 +700,7 @@ export class FriskyCard extends Base {
   }
 
   _settings() {
+    const name = this._view.partner_name ?? "";
     const toggle = (key, more = []) => {
       const input = h("input", {
         type: "checkbox",
@@ -615,12 +713,13 @@ export class FriskyCard extends Base {
         },
       });
       input.checked = this._view[key];
-      const label = `${this._t(key)}: ${this._t("help")}`;
+      const text = this._t(key, { name });
+      const label = `${text}: ${this._t("help")}`;
       return h(
         "div",
         { class: "setting" },
-        h("label", { for: key }, this._t(key)),
-        iconButton(`info-${key}`, INFO, label, () => this._explain(this._t(key), [`help_${key}`, ...more])),
+        h("label", { for: key }, text),
+        iconButton(`info-${key}`, INFO, label, () => this._explain(text, [`help_${key}`, ...more], { name })),
         input,
       );
     };
@@ -631,6 +730,7 @@ export class FriskyCard extends Base {
         { class: "settings" },
         toggle("show_mood", both),
         toggle("count_matches"),
+        toggle("choice_push", ["help_choice_push_when", "help_choice_push_both"]),
       ),
     ];
   }
@@ -666,8 +766,8 @@ export class FriskyCard extends Base {
     return dialog;
   }
 
-  _explain(title, keys) {
-    this._show(title, ...keys.map((key) => h("p", {}, this._t(key))));
+  _explain(title, keys, values) {
+    this._show(title, ...keys.map((key) => h("p", {}, this._t(key, values))));
   }
 
   _openHelp() {
@@ -727,6 +827,7 @@ export class FriskyCard extends Base {
       const problem = await this._send(message);
       if (problem === null) {
         dialog.close();
+        if (this._view?.pending) this._openPending(); // the new state arrives before the answer
         return;
       }
       buttons.forEach((button) => { button.disabled = false; });

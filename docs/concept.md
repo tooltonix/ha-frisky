@@ -56,7 +56,8 @@ from both phones, without a new one. If one of you actively changes to 🧊 *Not
 - **New mood, new match.** If you pick another mood during a match, your card shows no match at once. A minute later Frisky compares again. If it still fits, you both get a new match and answer again.
 - When a match simply runs out, you get no message.
 - **Quiet hours.** Set up to three time windows when Frisky must not disturb you (work, night). Messages wait and arrive afterwards – but only if they are still true.
-- **One minute to change your mind.** Frisky waits a minute after every change before it compares, so a quick correction does not trigger a push.
+- **One minute to change your mind.** After you pick a mood, a ring on your card runs out. Until then nobody notices anything: *Cancel* brings back what was set before, *Apply now* skips the wait. If the other one is still choosing, Frisky waits for them too.
+- **A nudge to choose, if you both want it.** With *Push when Sam chooses* you get a message once Sam has picked a mood and you have not. It never says which one, and nothing comes for *Not tonight*. It only works if you have both turned it on.
 - **Few messages.** On a typical evening you get two or three messages, and each one replaces the previous one – your phone only ever shows the latest.
 - **Statistics, if you both want.** Frisky can count your matches (when, how often, how many were accepted) – only with both of you agreeing, and either of you can delete it at any time.
 - **Only the two of you.** Children, guests and everybody else at home cannot change your moods or settings, and they see *Unknown* unless you share. More: [Families and other people in your home](household.md).

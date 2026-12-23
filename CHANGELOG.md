@@ -5,6 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 
 ## [Unreleased]
 
+## [0.1.5] – 2026-12-23
+
+### Added
+
+- After picking a mood, a ring shows how long you can still think again, with *Cancel* and *Apply now*. The card keeps counting when
+  you close the dialog (LIFE-22 to LIFE-24, CARD-13).
+- *Push when … chooses*: an optional message when the other one has picked a mood and you have not. Only if you have both turned it
+  on; never for a mood that always means no, and never says which one (NOTIF-25, NOTIF-26, ADR-0015).
+
+### Changed
+
+- A mood that is visible to everyone now shows up for others after the waiting time, not at once, so that it can be cancelled
+  unnoticed (LIFE-22).
+
 ## [0.1.4] – 2026-12-22
 
 ### Changed
@@ -97,7 +111,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 - Only the two partners can change anything; moods stay hidden unless their owner shares them (PRIV-*).
 - Supports Home Assistant 2025.4 and newer (ADR-0008).
 
-[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/tooltonix/ha-frisky/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/tooltonix/ha-frisky/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/tooltonix/ha-frisky/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/tooltonix/ha-frisky/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/tooltonix/ha-frisky/compare/v0.1.1...v0.1.2

@@ -71,7 +71,10 @@ async def test_moods_are_masked_by_default(
 
 
 async def test_reciprocal_sharing_reveals(
-    hass: HomeAssistant, entry: MockConfigEntry, users: dict[str, User]
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    users: dict[str, User],
+    freezer: FrozenDateTimeFactory,
 ) -> None:
     # SC-21
     await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
@@ -90,6 +93,8 @@ async def test_reciprocal_sharing_reveals(
         blocking=True,
         context=Context(user_id=users["b"].id),
     )
+    assert hass.states.get(MOOD_A).state == "not_set"  # LIFE-22: can still be cancelled
+    await _debounce(hass, freezer)
     assert hass.states.get(MOOD_A).state == "🎲 Surprise me"
 
 
@@ -448,6 +453,7 @@ async def test_duration_presets(
     )
     before = dt_util.utcnow()
     await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
+    await _debounce(hass, freezer)  # LIFE-22
     expires = dt_util.parse_datetime(hass.states.get("sensor.frisky_alex_mood_expires").state)
     assert timedelta(minutes=59) < expires - before <= timedelta(minutes=61)
     assert hass.states.get(DURATION_A).state == "1 h"
@@ -490,13 +496,15 @@ async def test_sc_67_duration_of_a_running_mood(
         await entry.runtime_data.async_set_switch(pid, "share", value=True)
     await _select(hass, MOOD_A, "🎲 Surprise me", users["a"])
     assert remaining() == timedelta(minutes=15)
-    freezer.tick(timedelta(minutes=10))
+    await _debounce(hass, freezer)  # LIFE-22: shown once the choice counts
+    freezer.tick(timedelta(minutes=9))
     await _select(hass, DURATION_A, "2 h", users["a"])
     assert remaining() == timedelta(hours=2)
     assert hass.states.get(DURATION_A).state == "2 h"
 
     await _select(hass, MOOD_A, "🔥 Yes please", users["a"])
     assert remaining() == timedelta(minutes=15)
+    await _debounce(hass, freezer)
     assert hass.states.get(DURATION_A).state == "15 min"
 
     await _select(hass, DURATION_A, "1 h", users["a"])
@@ -509,7 +517,9 @@ async def test_sc_67_duration_of_a_running_mood(
     assert hass.states.get(DURATION_A).state == "15 min"  # reset on expiry
 
 
-async def test_service_duration_is_shown(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+async def test_service_duration_is_shown(
+    hass: HomeAssistant, entry: MockConfigEntry, freezer: FrozenDateTimeFactory
+) -> None:
     # LIFE-3: the select shows a duration passed to the service if it is one of the choices
     for pid in ("partner_a", "partner_b"):
         await entry.runtime_data.async_set_switch(pid, "share", value=True)
@@ -520,6 +530,7 @@ async def test_service_duration_is_shown(hass: HomeAssistant, entry: MockConfigE
             {"partner": "partner_a", "mood": "surprise_me", "duration": duration},
             blocking=True,
         )
+        await _debounce(hass, freezer)
         assert hass.states.get(DURATION_A).state == shown
 
 
